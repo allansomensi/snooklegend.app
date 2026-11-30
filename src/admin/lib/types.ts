@@ -159,7 +159,7 @@ export interface UserDetail {
   career?: { shots?: number; potting_shots?: number; best_run?: number };
   computer?: Computer;
   presence?: { status: string; rules: RulesId } | null;
-  /** What their game last ran on, and when (0.13.2; null before). */
+  /** What their game last ran on, and when (0.14.0; null before). */
   client?: (ClientInfo & { at: number }) | null;
   payment_email?: string | null;
   private_hidden?: boolean;
@@ -285,7 +285,7 @@ export interface Live {
   rooms: Room[];
   players: LivePlayer[];
   tournaments: Tournament[];
-  /** What each online player's game runs on, by name (0.13.2). */
+  /** What each online player's game runs on, by name (0.14.0). */
   clients?: Record<string, ClientInfo>;
 }
 
@@ -875,7 +875,7 @@ export interface Sellers {
   never_sold: { code: string; name: string; category: string; price: number | null }[];
 }
 
-/** What a player's game runs on (the game says it since 0.13.2; an older
+/** What a player's game runs on (the game says it since 0.14.0; an older
  * one counts as "unknown"). */
 export type PlatformId = "windows" | "macos" | "linux" | "android" | "unknown";
 
@@ -893,7 +893,7 @@ export interface ClientInfo {
 }
 
 /** Players of one platform and channel: online now, and the accounts whose
- * game signed in during the last 7 and 30 days and ever (since 0.13.2). */
+ * game signed in during the last 7 and 30 days and ever (since 0.14.0). */
 export interface PlatformRow {
   platform: PlatformId;
   channel: ChannelId;
