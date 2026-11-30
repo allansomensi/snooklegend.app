@@ -49,9 +49,9 @@ const pt: Dict = {
     allPlatforms: "Todas as plataformas",
     meta: "Versão {version} · {size}",
     perks: ["Grátis", "Código aberto", "Sem conta para jogar offline"],
-    mobileTitle: "Snook Legend é feito para o computador",
+    mobileTitle: "Em breve no Android",
     mobileText:
-      "Ele roda no Windows, no macOS e no Linux. Mande esta página para você mesmo e instale quando estiver no computador.",
+      "Snook Legend chega ao Google Play em breve. Por enquanto, ele roda no Windows, no macOS e no Linux: mande esta página para você mesmo e instale quando estiver no computador.",
     share: "Me mandar o link",
     copied: "Link copiado",
     scroll: "Ver mais",

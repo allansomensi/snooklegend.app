@@ -79,7 +79,7 @@ function Meta({ text, light }: { text: string; light?: boolean }) {
   return <p className={`text-[13px] ${light ? "text-white/75" : "text-mist/80"}`}>{text}</p>;
 }
 
-/** On a phone: the game is for computers, so offer to send the link. */
+/** On a phone: the game is for computers until it is on Google Play, so offer to send the link. */
 export function MobileNotice({ t }: { t: Pick<Dict, "hero"> }) {
   const { os, ready } = usePlatform();
   const [copied, setCopied] = useState(false);

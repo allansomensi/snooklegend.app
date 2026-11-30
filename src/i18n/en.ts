@@ -46,9 +46,9 @@ const en = {
     allPlatforms: "All platforms",
     meta: "Version {version} · {size}",
     perks: ["Free", "Open source", "No account to play offline"],
-    mobileTitle: "Snook Legend is made for the computer",
+    mobileTitle: "Coming soon to Android",
     mobileText:
-      "It runs on Windows, macOS and Linux. Send this page to yourself and install it when you're at your desk.",
+      "Snook Legend is coming to Google Play soon. For now it runs on Windows, macOS and Linux: send this page to yourself and install it when you're at your desk.",
     share: "Send me the link",
     copied: "Link copied",
     scroll: "See more",
