@@ -257,4 +257,9 @@
     .cal-items { gap: 4px; }
     .cal-item { min-width: 26px; min-height: 26px; justify-content: center; }
   }
+
+  /* A platform's or a channel's name after its icon (Analytics → Platforms,
+     a player's page, the players online): on one line. */
+  .labeled { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .labeled .icon { flex: none; color: var(--text-3); }
 }

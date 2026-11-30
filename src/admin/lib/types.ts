@@ -159,6 +159,8 @@ export interface UserDetail {
   career?: { shots?: number; potting_shots?: number; best_run?: number };
   computer?: Computer;
   presence?: { status: string; rules: RulesId } | null;
+  /** What their game last ran on, and when (0.13.2; null before). */
+  client?: (ClientInfo & { at: number }) | null;
   payment_email?: string | null;
   private_hidden?: boolean;
   /** The latest 50 notifications sent to them (0.12). */
@@ -283,6 +285,8 @@ export interface Live {
   rooms: Room[];
   players: LivePlayer[];
   tournaments: Tournament[];
+  /** What each online player's game runs on, by name (0.13.2). */
+  clients?: Record<string, ClientInfo>;
 }
 
 export interface System {
@@ -869,6 +873,39 @@ export interface Sellers {
   }[];
   categories: { category: string; sales: number; coins: number; coins_30d: number }[];
   never_sold: { code: string; name: string; category: string; price: number | null }[];
+}
+
+/** What a player's game runs on (the game says it since 0.13.2; an older
+ * one counts as "unknown"). */
+export type PlatformId = "windows" | "macos" | "linux" | "android" | "unknown";
+
+/** How a player's game was installed. "archive": the portable .zip, the
+ * .tar.xz or a one-line installer; "apk": an Android app installed by hand,
+ * not from Google Play; "development": a build of the source. */
+export type ChannelId = "microsoft_store" | "msi" | "archive" | "flatpak" | "google_play" | "apk" | "development" | "unknown";
+
+/** A game's platform and channel, its version and processor. */
+export interface ClientInfo {
+  platform: PlatformId;
+  channel: ChannelId;
+  version?: string;
+  arch?: string;
+}
+
+/** Players of one platform and channel: online now, and the accounts whose
+ * game signed in during the last 7 and 30 days and ever (since 0.13.2). */
+export interface PlatformRow {
+  platform: PlatformId;
+  channel: ChannelId;
+  online: number;
+  days_7: number;
+  days_30: number;
+  ever: number;
+}
+
+export interface PlatformAnalytics {
+  rows: PlatformRow[];
+  online: number;
 }
 
 export interface CountryRow {

@@ -1,7 +1,8 @@
 "use client";
 
-import { Clock, Coins, Crown, Globe, Lock, Package, ShoppingBag, Star, TrendingDown, TrendingUp, UserPlus, Users, Wallet } from "lucide-react";
+import { Clock, Coins, Crown, Globe, Lock, MonitorSmartphone, Package, ShoppingBag, Star, TrendingDown, TrendingUp, UserPlus, Users, Wallet } from "lucide-react";
 import { RarityBadge, useItemWords } from "@/admin/components/items";
+import { Labeled, PLATFORMS, channelIcon, platformIcon, usePlatformWords } from "@/admin/components/platform";
 import { useLocale } from "@/admin/components/providers/locale";
 import {
   AlertBox, Badge, Card, CardHead, Country, DataTable, Empty, Kpi, PageHead, PersonLink, Segmented, Tabs, TimeAgo, Updated,
@@ -13,7 +14,7 @@ import { useApi, useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
 import {
   ZONES, browserZone, healthTone, heatLevel, offsetLabel, seriesKeys, seriesValue, sinkParts, topWithRest, weekOrder, weekStartOf, zoneOffset,
 } from "@/admin/lib/ops";
-import type { CoinAnalytics, CountryRow, PeakHours, SalesPeriod, Sellers, VipAnalytics, VipSource } from "@/admin/lib/types";
+import type { CoinAnalytics, CountryRow, PeakHours, PlatformAnalytics, PlatformRow, SalesPeriod, Sellers, VipAnalytics, VipSource } from "@/admin/lib/types";
 import "@/admin/styles/business.css";
 import "@/admin/styles/ops.css";
 
@@ -45,7 +46,7 @@ export default function AnalyticsPage() {
   const tab = get("tab", "coins");
   return (
     <div>
-      <PageHead title={t("Analytics")} sub={t("The coin economy, what sells, where players are, when they play, VIP members")} />
+      <PageHead title={t("Analytics")} sub={t("The coin economy, what sells, where players are, what they play on, when they play, VIP members")} />
       <Tabs
         current={tab}
         onChange={(id) => set({ tab: id === "coins" ? null : id })}
@@ -53,11 +54,12 @@ export default function AnalyticsPage() {
           { id: "coins", label: t("Coins"), icon: Coins },
           { id: "sellers", label: t("Best and worst sellers"), icon: ShoppingBag },
           { id: "countries", label: t("Players by country"), icon: Globe },
+          { id: "platforms", label: t("Platforms"), icon: MonitorSmartphone },
           { id: "hours", label: t("Peak hours"), icon: Clock },
           ...(admin ? [{ id: "vip", label: t("VIP members"), icon: Star }] : []),
         ]}
       />
-      {tab === "sellers" ? <SellersTab /> : tab === "countries" ? <CountriesTab /> : tab === "hours" ? <HoursTab /> : tab === "vip" ? (admin ? <VipTab /> : <Card><Empty icon={Lock} title={t("Visible to administrators only")} /></Card>) : <CoinsTab />}
+      {tab === "sellers" ? <SellersTab /> : tab === "countries" ? <CountriesTab /> : tab === "platforms" ? <PlatformsTab /> : tab === "hours" ? <HoursTab /> : tab === "vip" ? (admin ? <VipTab /> : <Card><Empty icon={Lock} title={t("Visible to administrators only")} /></Card>) : <CoinsTab />}
     </div>
   );
 }
@@ -289,6 +291,79 @@ function CountriesTab() {
                 </DataTable>
               ) : (
                 <Empty icon={Globe} title={t("Nobody yet")} />
+              )}
+            </Card>
+          </div>
+        );
+      }}
+    </Loaded>
+  );
+}
+
+// -------------------------------------------------------------- platforms
+
+type Span = "online" | "days_7" | "days_30" | "ever";
+
+/** Players by what their game runs on (Windows, macOS, Linux, Android) and
+ * how it was installed (Microsoft Store, .msi, an archive, Flathub, Google
+ * Play…): online now, and the accounts whose game signed in over a span. */
+function PlatformsTab() {
+  const { t, fmtNum, fmtPct } = useLocale();
+  const words = usePlatformWords();
+  const { get, set } = useQueryParams();
+  const span = get("span", "days_30") as Span;
+  const q = useApi<PlatformAnalytics>("/analytics/platforms", { refetchInterval: 60000 });
+  return (
+    <Loaded queries={[q]}>
+      {(d) => {
+        const total = d.rows.reduce((a, r) => a + r[span], 0);
+        const byPlatform = PLATFORMS.map((p) => ({ p, n: d.rows.filter((r) => r.platform === p).reduce((a, r) => a + r[span], 0) }));
+        const rows = [...d.rows].filter((r) => r.online || r.days_7 || r.days_30 || r.ever).sort((a, b) => b[span] - a[span] || b.ever - a.ever);
+        const max = Math.max(1, ...rows.map((r) => r[span]));
+        const share = (n: number) => (total ? fmtPct((n * 100) / total, 1) : "—");
+        const cell = (r: PlatformRow, k: Span) => (r[k] ? <b>{fmtNum(r[k])}</b> : <span className="faint">0</span>);
+        return (
+          <div className="stack">
+            <div className="row between">
+              <Segmented<string> name={t("Players")} value={span} onChange={(v) => set({ span: v === "days_30" ? null : v })}
+                options={[["online", t("Online now")], ["days_7", t("Last 7 days")], ["days_30", t("Last 30 days")], ["ever", t("Ever")]]} />
+              <Updated at={updatedAt(q)} onRefresh={() => void q.refetch()} />
+            </div>
+            <div className="kpis">
+              {byPlatform.filter((x) => x.p !== "unknown").map(({ p, n }) => (
+                <Kpi key={p} label={words.platform(p)} value={fmtNum(n)} icon={platformIcon(p)} tone={n ? "info" : ""} sub={share(n)} />
+              ))}
+            </div>
+            <div className="hint">{t("Older versions of the game don't say what they run on: they count as unknown until the player updates.")}</div>
+            <Card>
+              <CardHead title={t("By platform")} sub={span === "online" ? t("Players online now") : t("Accounts whose game signed in during the span")} />
+              <div className="card-body">
+                <BarList rows={byPlatform.filter((x) => x.n || x.p !== "unknown").map(({ p, n }) => (
+                  { key: p, label: <Labeled icon={platformIcon(p)}>{words.platform(p)}</Labeled>, value: n }
+                ))} />
+              </div>
+            </Card>
+            <Card>
+              <CardHead title={t("By platform and way of installing")} sub={t("Online now, and the accounts whose game signed in during the last 7 and 30 days and ever")} />
+              {rows.length ? (
+                <DataTable className="platforms" lead={2} headers={[t("Platform"), t("Installed from"), "", { label: t("Share"), cls: "num" }, { label: t("Online now"), cls: "num" }, { label: t("7 days"), cls: "num" }, { label: t("30 days"), cls: "num" }, { label: t("Ever"), cls: "num" }]}>
+                  {rows.map((r) => {
+                    return (
+                      <tr key={r.platform + "/" + r.channel}>
+                        <td><Labeled icon={platformIcon(r.platform)}>{words.platform(r.platform)}</Labeled></td>
+                        <td><Labeled icon={channelIcon(r.channel)} title={words.channelHint(r.channel)}>{words.channel(r.channel)}</Labeled></td>
+                        <td className="bar-cell hide-xs"><div className="bl-track"><div className="bl-fill" style={{ width: Math.max(r[span] ? 1.5 : 0, (r[span] * 100) / max) + "%" }} /></div></td>
+                        <td className="num faint">{share(r[span])}</td>
+                        <td className="num">{r.online ? <Badge kind="success dot">{fmtNum(r.online)}</Badge> : <span className="faint">0</span>}</td>
+                        <td className="num">{cell(r, "days_7")}</td>
+                        <td className="num">{cell(r, "days_30")}</td>
+                        <td className="num">{cell(r, "ever")}</td>
+                      </tr>
+                    );
+                  })}
+                </DataTable>
+              ) : (
+                <Empty icon={MonitorSmartphone} title={t("Nobody yet")} />
               )}
             </Card>
           </div>

@@ -8,6 +8,7 @@ import { parseDoublesRatings } from "@/admin/lib/modes";
 import { RULES, recordOf } from "@/admin/lib/rules";
 import type { DoublesRecord, RulesId, User, UserDetail } from "@/admin/lib/types";
 import { usePlayerActions } from "../player-dialogs";
+import { PlatformBadge } from "../platform";
 import { useLocale } from "../providers/locale";
 import {
   AdminOnly, Badge, Btn, Card, CardHead, Country, HealthRow, Kpi, RulesBadge, RulesMark, playerHref, useRoleLabel, useRulesNames,
@@ -115,6 +116,17 @@ export function PlayerOverview({ d }: { d: UserDetail }) {
               <dd>{fmtDate(u.created_at)}</dd>
               <dt>{t("Last seen")}</dt>
               <dd>{u.online ? t("online now") : fmtDate(u.last_seen)}</dd>
+              <dt>{t("Plays on")}</dt>
+              <dd>
+                {d.client ? (
+                  <span className="row">
+                    <PlatformBadge client={d.client} />
+                    {d.client.version ? <span className="faint">{d.client.version}{d.client.arch ? " · " + d.client.arch : ""}</span> : null}
+                  </span>
+                ) : (
+                  <span className="faint">{t("Not known yet (an older version of the game)")}</span>
+                )}
+              </dd>
               {presence && d.presence ? (
                 <>
                   <dt>{t("Right now")}</dt>

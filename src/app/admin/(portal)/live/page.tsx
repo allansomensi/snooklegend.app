@@ -1,6 +1,7 @@
 "use client";
 
 import { Activity, Eye, ListOrdered, Square, Star, Table, Trophy, Users, UsersRound } from "lucide-react";
+import { PlatformBadge } from "@/admin/components/platform";
 import Link from "next/link";
 import { usePlayerActions } from "@/admin/components/player-dialogs";
 import { useRefresh } from "@/admin/components/providers";
@@ -135,7 +136,7 @@ function PlayersTab({ d }: { d: Live }) {
         ) : !rows.length ? (
           <Empty icon={Users} title={t("No players found")} text={t("Try another name, or another filter.")} />
         ) : (
-          <DataTable headers={[t("Player"), t("Doing"), t("Rules"), { label: t("Rating"), cls: "num" }, t("Country")]}>
+          <DataTable headers={[t("Player"), t("Doing"), t("Rules"), { label: t("Rating"), cls: "num" }, t("Country"), t("Plays on")]}>
             {rows.map((p) => (
               <tr key={p.username} className="click" {...clickable(() => router.push(playerHref(p.username)))}>
                 <td>
@@ -155,6 +156,7 @@ function PlayersTab({ d }: { d: Live }) {
                 <td><RulesBadge rules={p.rules} /></td>
                 <td className="num">{p.guest ? <span className="faint">—</span> : fmtNum(recordOf(p, p.rules).rating)}</td>
                 <td><Country code={p.country} /></td>
+                <td><PlatformBadge client={d.clients?.[p.username]} /></td>
               </tr>
             ))}
           </DataTable>
