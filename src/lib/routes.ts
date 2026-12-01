@@ -13,6 +13,8 @@ export const PAGE_SLUGS = {
   rating: { en: "rating", pt: "rating", es: "rating" },
   supporters: { en: "supporters", pt: "apoiadores", es: "mecenas" },
   tournaments: { en: "tournaments", pt: "torneios", es: "torneos" },
+  // The test on Android (Google Play's closed test): short, for the game's board.
+  android: { en: "android", pt: "android", es: "android" },
   // Opened from the game server's e-mails (crates/server/src/mail.rs in the
   // game's repository has these addresses too): change them together.
   resetPassword: { en: "reset-password", pt: "redefinir-senha", es: "restablecer-contrasena" },

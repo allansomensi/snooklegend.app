@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
-import type { Dict } from "@/i18n";
+import { isLocale, type Dict } from "@/i18n";
+import { pagePath } from "@/lib/routes";
 import { Ball } from "./Ball";
 import { ReleaseBadge } from "./ReleaseBadge";
 import { AllPlatformsLink, DownloadButton, MobileNotice } from "./DownloadButton";
@@ -61,7 +62,7 @@ export function Hero({ t, locale, shotsDir }: Props) {
           <AllPlatformsLink label={t.hero.allPlatforms} />
         </div>
 
-        <MobileNotice t={{ hero: t.hero }} />
+        <MobileNotice t={{ hero: t.hero, android: t.android }} testPath={pagePath(isLocale(locale) ? locale : "en", "android")} />
 
         <ul
           style={{ ["--reveal-delay" as string]: "320ms" }}

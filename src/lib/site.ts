@@ -38,6 +38,12 @@ export const latestAsset = (name: string) => `${GITHUB_URL}/releases/latest/down
 /** The game in the Microsoft Store (`NEXT_PUBLIC_MS_STORE_URL` replaces it when building). */
 export const MS_STORE_URL = process.env.NEXT_PUBLIC_MS_STORE_URL || "https://apps.microsoft.com/detail/9NZ15BNMZPTG";
 
+/** Google Play's closed test of the Android app: the testers' group (joining it lets one in), the test's
+ * page (where one becomes a tester) and the game's page on Google Play. */
+export const TESTERS_GROUP_URL = "https://groups.google.com/g/snook-legend-testers";
+export const PLAY_TESTING_URL = "https://play.google.com/apps/testing/app.snooklegend";
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=app.snooklegend";
+
 /** The game's page on itch.io. */
 export const ITCH_URL = "https://allansomensi.itch.io/snook-legend";
 

@@ -1,5 +1,5 @@
 // The metadata and pages of the download page, the rules guide, the rating
-// calculator and the supporters, shared by their address in each language.
+// calculator, the supporters and the test on Android, shared by their address in each language.
 
 import type { Metadata } from "next";
 import { getDict, type Locale } from "@/i18n";
@@ -8,6 +8,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { pagePath } from "@/lib/routes";
 import { RULES_UPDATED } from "@/lib/rules-guide";
 import { fetchSupporters } from "@/lib/supporters";
+import { AndroidPage } from "./AndroidPage";
 import { DownloadPage } from "./DownloadPage";
 import { RatingPage } from "./RatingPage";
 import { RulesGuide } from "./RulesGuide";
@@ -38,6 +39,15 @@ export function ratingMetadata(locale: Locale): Metadata {
 export function supportersMetadata(locale: Locale): Metadata {
   const s = getDict(locale).supporters;
   return pageMetadata({ locale, pathOf: (l) => pagePath(l, "supporters"), title: s.title, description: s.description });
+}
+
+export function androidMetadata(locale: Locale): Metadata {
+  const a = getDict(locale).android;
+  return pageMetadata({ locale, pathOf: (l) => pagePath(l, "android"), title: a.title, description: a.description });
+}
+
+export function AndroidRoutePage({ locale }: { locale: Locale }) {
+  return <AndroidPage locale={locale} />;
 }
 
 export function DownloadRoutePage({ locale }: { locale: Locale }) {

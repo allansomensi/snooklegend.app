@@ -720,6 +720,32 @@ const en = {
     also: "And thanks to everyone who plays, reports problems, translates the game and sends ideas: that keeps it going too.",
     cta: "Join them: become VIP in the game's shop.",
   },
+  android: {
+    title: "Test Snook Legend on Android",
+    shortTitle: "Android test",
+    description: "Help bring Snook Legend to Google Play: join the test, install the game on your Android phone and keep it for 14 days. Free, in a minute.",
+    kicker: "Android · early access",
+    heading: "Play on your phone before everyone else.",
+    sub: "Google lets a new game into the Play Store once at least 12 testers have had it for 14 days. It's the same game as on the computer, with the same account and ranking, and more players mean more opponents in the lounge for everyone.",
+    step: "Step {n}",
+    steps: [
+      { title: "Join the testers' group", text: "Signed in with your phone's Google account (the one in the Play Store), tap Join group.", button: "Open the group" },
+      { title: "Become a tester", text: "With the same account, open the test's page and tap Become a tester.", button: "Become a tester" },
+      { title: "Install it and keep it for 14 days", text: "Install Snook Legend from Google Play and keep it for 14 days. Play a game now and then: Google counts the testers who open it.", button: "Open in Google Play" },
+    ],
+    faqTitle: "Questions",
+    faq: [
+      { q: "Does it cost anything?", a: "No. The game is free, the test too, and nothing is charged." },
+      { q: "Google Play says the game isn't available.", a: "The Play Store on your phone uses another Google account than the one in the group. Join the group with the account your phone uses, or switch the Play Store's account (tap your picture in its corner), then open the test's page again." },
+      { q: "Can I uninstall it later?", a: "Yes, after the 14 days. When the game is out, the same install gets its updates from Google Play." },
+      { q: "And on iPhone?", a: "Not yet: Snook Legend runs on Android, Windows, macOS and Linux." },
+      { q: "Found a problem?", a: "Write to support@snooklegend.app with what happened and your phone's model: it goes straight to the developer." },
+    ],
+    thanks: "Thank you for helping a small independent game reach more players.",
+    mobileTitle: "Snook Legend is in testing on Android",
+    mobileText: "Be one of the first to play on your phone: join the test in a minute.",
+    mobileButton: "Be a tester",
+  },
   account: {
     reset: {
       title: "Forgot your password",

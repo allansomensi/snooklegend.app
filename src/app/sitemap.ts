@@ -63,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ["tournaments", "daily", 0.7, undefined],
       ["rating", "monthly", 0.6, undefined],
       ["supporters", "weekly", 0.4, undefined],
+      ["android", "weekly", 0.5, undefined],
     ] as [PageKey, Entry["changeFrequency"], number, string | undefined][]
   ).flatMap(([page, changeFrequency, p, lastModified]) =>
     everyLanguage((l) => pagePath(l, page), { changeFrequency, ...(lastModified ? { lastModified } : {}) }, same(p)),

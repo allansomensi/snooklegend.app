@@ -722,6 +722,32 @@ const es: Dict = {
     also: "Y gracias a todos los que juegan, informan de problemas, traducen el juego y envían ideas: eso también lo mantiene vivo.",
     cta: "Únete a ellos: hazte VIP en la tienda del juego.",
   },
+  android: {
+    title: "Prueba Snook Legend en Android",
+    shortTitle: "Prueba en Android",
+    description: "Ayuda a llevar Snook Legend a Google Play: únete a la prueba, instala el juego en tu Android y mantenlo 14 días. Gratis, en un minuto.",
+    kicker: "Android · acceso anticipado",
+    heading: "Juega en el móvil antes que nadie.",
+    sub: "Google solo deja entrar un juego nuevo en la Play Store cuando al menos 12 testers lo han tenido durante 14 días. Es el mismo juego del ordenador, con la misma cuenta y el mismo ranking, y más jugadores son más rivales en el salón para todos.",
+    step: "Paso {n}",
+    steps: [
+      { title: "Únete al grupo de testers", text: "Con la cuenta de Google de tu móvil (la de la Play Store), toca Unirse al grupo.", button: "Abrir el grupo" },
+      { title: "Hazte tester", text: "Con la misma cuenta, abre la página de la prueba y toca Convertirse en tester.", button: "Hacerme tester" },
+      { title: "Instálalo y mantenlo 14 días", text: "Instala Snook Legend desde Google Play y mantenlo 14 días. Juega una partida de vez en cuando: Google cuenta los testers que lo abren.", button: "Abrir en Google Play" },
+    ],
+    faqTitle: "Dudas",
+    faq: [
+      { q: "¿Cuesta algo?", a: "No. El juego es gratis, la prueba también, y no se cobra nada." },
+      { q: "Google Play dice que el juego no está disponible.", a: "La Play Store de tu móvil usa otra cuenta de Google, no la del grupo. Únete al grupo con la cuenta que usa el móvil, o cambia la cuenta de la Play Store (toca tu foto en su esquina), y vuelve a abrir la página de la prueba." },
+      { q: "¿Puedo desinstalarlo después?", a: "Sí, después de los 14 días. Cuando el juego salga, la misma instalación recibe las actualizaciones desde Google Play." },
+      { q: "¿Y en iPhone?", a: "Todavía no: Snook Legend funciona en Android, Windows, macOS y Linux." },
+      { q: "¿Encontraste un problema?", a: "Escribe a support@snooklegend.app contando qué pasó y el modelo de tu móvil: llega directo al desarrollador." },
+    ],
+    thanks: "Gracias por ayudar a un juego pequeño e independiente a llegar a más gente.",
+    mobileTitle: "Snook Legend está en prueba en Android",
+    mobileText: "Sé de los primeros en jugar en el móvil: únete a la prueba en un minuto.",
+    mobileButton: "Quiero probar",
+  },
   account: {
     reset: {
       title: "Olvidé la contraseña",
