@@ -1,4 +1,7 @@
-/* The moderation and community pages: what the shared stylesheet lacks. */
+/* The moderation and community pages: what the shared stylesheet lacks.
+   The moderation pages' own parts are named "mod-…" (this file is also
+   imported by the community, tournaments, events, promotions and auctions
+   pages, which use the classes before them). */
 @layer components {
   /* How far a running event is. */
   .event-progress { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
@@ -7,12 +10,359 @@
   .event-progress > div.warning { background: var(--warning); }
   .event-progress > div.info { background: var(--info); }
 
-  /* A chat line's actions show to the keyboard as well as the mouse. */
-  .chat-line .line-actions .btn:focus-visible { opacity: 1; }
+  /* ============================================================ reports */
+  /* The queue beside its summary; one column below a laptop's width. */
+  .mod-triage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; transition: opacity .15s; }
+  .mod-triage.stale { opacity: .6; pointer-events: none; }
+  .mod-side { position: sticky; top: calc(var(--topbar-h) + 20px); }
+  .mod-toolbar .input.wide { max-width: 340px; }
+  .mod-results { font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; margin-bottom: -6px; }
 
-  /* A report's answers wrap cleanly on a phone. */
-  @media (max-width: 600px) {
-    .report-card .resolve .input { flex-basis: 100%; }
-    .report-card .report-top .when { margin-left: 0; }
+  /* A report: who is reported (and by whom) on top, the evidence, the answer. */
+  .mod-report { display: grid; min-width: 0; }
+  .mod-report-head { padding: 14px 18px 0; }
+  .mod-who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  .mod-who-text { display: grid; gap: 1px; min-width: 0; }
+  .mod-who-line { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; min-width: 0; }
+  .mod-name { color: var(--text); font-weight: 600; text-decoration: none; }
+  .mod-name:hover { color: var(--accent); text-decoration: none; }
+  .mod-target { font-size: 15px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .mod-who-sub { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-3); }
+  .mod-who-sub .mod-name { font-weight: 560; color: var(--text-2); }
+  .mod-who-sub .mod-name:hover { color: var(--accent); }
+  .mod-who-sub .mono { font-size: 11.5px; }
+  .mod-reason { align-self: start; padding-top: 2px; }
+  button.mod-about { border: 0; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 600; }
+  button.mod-about:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); }
+  button.mod-about:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+  .mod-report-body { display: grid; gap: 10px; padding: 12px 18px 16px; min-width: 0; }
+  .mod-details {
+    margin: 0; padding: 2px 0 2px 12px; border-left: 2px solid var(--border-strong); color: var(--text);
+    white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.55;
+  }
+  .mod-report-foot {
+    border-top: 1px solid var(--border); padding: 12px 18px; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+  }
+  /* The note first (it goes with whichever answer closes the report), then
+     the sanctions on the player at the left, the report's outcome at the right. */
+  .mod-resolve { display: grid; gap: 10px; }
+  .mod-resolve .mod-note { width: 100%; min-width: 0; }
+  .mod-answers { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .mod-sanctions, .mod-outcome { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mod-outcome { margin-left: auto; }
+  .mod-note-line { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
+  .mod-note-line .icon { width: 15px; height: 15px; color: var(--info); flex: none; }
+  .mod-resolved { display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .mod-resolution { color: var(--text-2); overflow-wrap: anywhere; min-width: 0; }
+  .mod-resolution::before { content: "“"; }
+  .mod-resolution::after { content: "”"; }
+  .mod-reopen { margin-left: auto; }
+  .mod-report.closed .mod-target { color: var(--text-2); }
+  /* Inside a player's page: no one to name at the top, the reporter instead. */
+  .mod-report.compact .mod-report-head { padding: 12px 14px 0; }
+  .mod-report.compact .mod-report-body { padding: 10px 14px 12px; }
+  .mod-report.compact > .row, .mod-report.compact > .mod-resolved { padding: 0 14px 12px; }
+
+  /* The game a report came with. */
+  .mod-game {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .mod-game-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-3); color: var(--text-2); }
+  .mod-game-icon .icon { width: 16px; height: 16px; }
+  .mod-game.live .mod-game-icon { background: var(--success-soft); color: var(--success); }
+  .mod-game-main { display: grid; gap: 3px; min-width: 0; }
+  .mod-game-main b { font-size: 13px; font-weight: 620; }
+  .mod-game-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
+  .mod-game-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .mod-game.none {
+    display: flex; gap: 8px; align-items: center; background: transparent; border-style: dashed; color: var(--text-3);
+    font-size: 12.5px; padding: 8px 12px;
+  }
+  .mod-game.none .icon { width: 15px; height: 15px; flex: none; }
+
+  /* The chat kept with a report, folded. */
+  .mod-context { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2); min-width: 0; }
+  .mod-context > summary {
+    display: flex; gap: 8px; align-items: center; padding: 8px 12px; cursor: pointer; list-style: none; font-size: 13px;
+    font-weight: 560; color: var(--text-2); border-radius: var(--radius); user-select: none;
+  }
+  .mod-context > summary::-webkit-details-marker { display: none; }
+  .mod-context > summary:hover { color: var(--text); }
+  .mod-context > summary:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+  .mod-context .mod-chev { width: 15px; height: 15px; color: var(--text-3); transition: transform .15s var(--ease); flex: none; }
+  .mod-context[open] .mod-chev { transform: rotate(90deg); }
+  .mod-context[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+  .mod-count { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .mod-context-lines { list-style: none; margin: 0; padding: 6px 0; max-height: 260px; overflow: auto; overscroll-behavior: contain; font-size: 13px; }
+  .mod-context-lines li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 4px 12px; align-items: baseline; }
+  .mod-context-lines li.raw { display: block; color: var(--text-2); overflow-wrap: anywhere; }
+  .mod-context-lines li.target { background: var(--warning-soft); }
+  .mod-context-lines li.target b { color: var(--warning); }
+  .mod-where { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+  .mod-line-text { overflow-wrap: anywhere; color: var(--text); }
+  .mod-line-text b { font-weight: 620; margin-right: 2px; }
+
+  /* The summary beside the queue: reasons and players that filter it. */
+  .mod-facets { list-style: none; margin: 0; padding: 6px; display: grid; gap: 1px; }
+  .mod-facet {
+    width: 100%; display: flex; gap: 10px; align-items: center; padding: 7px 8px; border: 0; border-radius: var(--radius);
+    background: none; color: var(--text); cursor: pointer; text-align: left; font: inherit; font-size: 13px; min-height: 40px;
+  }
+  .mod-facet:hover { background: var(--surface-2); }
+  .mod-facet:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+  .mod-facet.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .mod-facet-icon { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--text-2); }
+  .mod-facet-icon .icon { width: 14px; height: 14px; }
+  .mod-facet-icon.danger { background: var(--danger-soft); color: var(--danger); }
+  .mod-facet-icon.warning { background: var(--warning-soft); color: var(--warning); }
+  .mod-facet-icon.info { background: var(--info-soft); color: var(--info); }
+  .mod-facet-icon.violet { background: var(--violet-soft); color: var(--violet); }
+  .mod-facet-main { display: grid; gap: 5px; flex: 1; min-width: 0; }
+  .mod-facet-label { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex: 1; min-width: 0; }
+  .mod-facet-label b { font-weight: 650; font-size: 13px; }
+  .mod-facet .meter { height: 4px; }
+  .mod-facet .meter > i { background: var(--text-3); }
+  .mod-facet .meter.danger > i { background: var(--danger); }
+  .mod-facet .meter.warning > i { background: var(--warning); }
+  .mod-facet .meter.info > i { background: var(--info); }
+  .mod-facet .meter.violet > i { background: var(--violet); }
+  .mod-how { display: grid; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+  .mod-how b { color: var(--text); font-size: 13px; font-weight: 620; }
+  .mod-how ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .mod-how li { position: relative; padding-left: 14px; line-height: 1.5; }
+  .mod-how li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); }
+
+
+  /* ======================================================= lounge chat */
+  .mod-pinned {
+    display: flex; gap: 12px; align-items: center; padding: 12px 18px; background: var(--accent-soft);
+    border-bottom: 1px solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .mod-pinned-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--on-accent); }
+  .mod-pinned-icon .icon { width: 14px; height: 14px; }
+  .mod-pinned-main { display: grid; gap: 1px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .mod-pinned-hint { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+  .mod-pinned b { font-weight: 640; }
+  .mod-log { display: grid; padding: 4px 0 8px; }
+  .mod-day {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px 6px; font-size: 11px; font-weight: 650; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .mod-day::before, .mod-day::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+  .mod-line {
+    display: grid; grid-template-columns: 44px 24px minmax(0, 1fr) auto; gap: 0 12px; align-items: start;
+    padding: 7px 18px; position: relative; transition: background .08s;
+  }
+  .mod-line.joined { padding-top: 0; margin-top: -3px; }
+  .mod-line:hover, .mod-line:focus-within { background: color-mix(in srgb, var(--surface-2) 75%, transparent); }
+  .mod-time { color: var(--text-3); font-size: 11.5px; font-variant-numeric: tabular-nums; padding-top: 3px; white-space: nowrap; }
+  .mod-line.joined .mod-time { padding-top: 1px; opacity: .7; }
+  .mod-line-mark { display: grid; padding-top: 1px; }
+  .mod-line-icon { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); }
+  .mod-line-icon .icon { width: 12px; height: 12px; }
+  .mod-line.announcement .mod-line-icon { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .mod-line-body { display: grid; gap: 1px; min-width: 0; }
+  .mod-line-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; line-height: 1.45; }
+  .mod-head-time { display: none; }
+  .mod-from { font-weight: 640; font-size: 13.5px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+  a.mod-from:hover { color: var(--accent); text-decoration: none; }
+  .mod-from.staff { color: var(--danger); }
+  .mod-line-head .badge { height: 18px; font-size: 11px; }
+  .mod-line-text { font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; color: var(--text); }
+  .mod-line-text .badge { margin-left: 8px; vertical-align: 1px; height: 19px; font-size: 11px; }
+  .mod-line.system .mod-text { color: var(--text-2); font-style: italic; }
+  .mod-line.announcement .mod-text { color: var(--accent); font-weight: 560; }
+  .mod-line.deleted .mod-text { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--text-3) 70%, transparent); color: var(--text-3); }
+  .mod-line.pinned { background: var(--accent-soft); }
+  .mod-mention { color: var(--accent); font-weight: 620; text-decoration: none; }
+  .mod-mention:hover { text-decoration: underline; }
+  .mod-mark { background: var(--warning-soft); color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--warning) 40%, transparent); }
+  /* A line's actions: buttons over the line with a mouse (or the keyboard
+     in it), a menu with a finger. */
+  .mod-line-tools { display: flex; align-self: start; margin: -2px -6px -2px 0; }
+  .mod-tools-row { display: flex; gap: 2px; }
+  .mod-tools-menu { display: none; }
+  .btn.mod-danger:hover { color: var(--danger); background: var(--danger-soft); }
+  @media (hover: hover) and (pointer: fine) {
+    .mod-tools-row { opacity: 0; transition: opacity .12s; }
+    .mod-line:hover .mod-tools-row, .mod-line:focus-within .mod-tools-row { opacity: 1; }
+  }
+  @media (hover: none), (pointer: coarse), (max-width: 640px) {
+    .mod-tools-row { display: none; }
+    .mod-tools-menu { display: inline-flex; }
+  }
+  /* ====================================================== banned words */
+  /* The tester: the message on the left, the answer on the right. */
+  .mod-tester-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .mod-tester .textarea { min-height: 112px; height: 100%; font-size: 14px; }
+  .mod-verdict { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: var(--radius); background: var(--bg-2); border: 1px solid var(--border); min-height: 112px; }
+  .mod-verdict-idle { display: flex; gap: 10px; align-items: flex-start; color: var(--text-3); font-size: 13px; }
+  .mod-verdict-idle .icon { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+  .mod-verdict-head { display: flex; gap: 10px; align-items: flex-start; }
+  .mod-verdict-head > .icon { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+  .mod-verdict-head > div { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+  .mod-verdict-head b { font-size: 14.5px; font-weight: 650; }
+  .mod-verdict-head span { font-size: 12.5px; color: var(--text-2); }
+  .mod-verdict-head.danger > .icon, .mod-verdict-head.danger b { color: var(--danger); }
+  .mod-verdict-head.success > .icon, .mod-verdict-head.success b { color: var(--success); }
+  .mod-tokens { display: grid; gap: 6px; }
+  .mod-tokens ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+  .mod-tokens li {
+    display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 6px; font: 12.5px var(--font-mono);
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+  }
+  .mod-tokens li.hit { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); font-weight: 600; }
+  .mod-tokens li .icon { width: 12px; height: 12px; }
+
+  /* The list, one group per language, each word a chip to take off. */
+  .card-head .input.mod-find { width: 220px; height: 32px; }
+  .mod-langbar { border-bottom: 1px solid var(--border); }
+  .mod-langs { display: grid; }
+  .mod-lang { padding: 14px 18px 16px; display: grid; gap: 10px; }
+  .mod-lang + .mod-lang { border-top: 1px solid var(--border); }
+  .mod-lang-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .mod-lang-head h4 { font-size: 13px; font-weight: 640; margin: 0; }
+  .mod-lang-head .faint { font-size: 12px; }
+  .mod-lang-n { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 0 7px; line-height: 20px; }
+  .mod-words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .mod-word {
+    display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 3px 0 10px; border-radius: 8px; max-width: 100%;
+    background: var(--surface-2); border: 1px solid var(--border); font: 12.5px var(--font-mono); color: var(--text);
+  }
+  .mod-word.added { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
+  .mod-word-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .mod-word .btn.icon-only { width: 24px; height: 24px; border-radius: 6px; color: var(--text-3); flex: none; position: relative; }
+  .mod-word .btn.icon-only:hover { color: var(--danger); background: var(--danger-soft); }
+  .mod-word .btn .icon { width: 13px; height: 13px; }
+  .mod-legend { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-3); }
+  .mod-legend i { width: 12px; height: 12px; border-radius: 4px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+  .mod-added { list-style: none; margin: 0; padding: 4px 0; }
+  .mod-added li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 18px; font-size: 13px; }
+  .mod-added li + li { border-top: 1px solid var(--border); }
+  .mod-added-word { display: grid; min-width: 0; }
+  .mod-added-word b { font: 600 13px var(--font-mono); overflow-wrap: anywhere; }
+  .mod-added-word .faint, .mod-added-by .faint { font-size: 12px; }
+  .mod-added-by { display: grid; justify-items: end; text-align: right; flex: none; }
+  .mod-add-foot { display: grid; gap: 10px; }
+  .mod-add-foot .btn { justify-self: start; }
+  .mod-add-hint { display: flex; gap: 7px; align-items: flex-start; }
+  .mod-add-hint .icon { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+
+  /* ========================================================= fair play */
+  /* The signal in three steps: what counts, against whom, what it means. */
+  .mod-signal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mod-signal-step { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; min-width: 0; }
+  .mod-signal-step + .mod-signal-step { border-left: 1px solid var(--border); }
+  .mod-signal-step > div { display: grid; gap: 3px; min-width: 0; }
+  .mod-signal-step b { font-size: 13.5px; font-weight: 640; }
+  .mod-signal-step span { font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+  .mod-signal-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+  .mod-signal-icon .icon { width: 16px; height: 16px; }
+  .mod-signal-step.calm .mod-signal-icon { background: var(--success-soft); color: var(--success); border-color: transparent; }
+  .mod-signal-step.calm b { color: var(--success); }
+  /* A player's rate as a bar, their tier's average as a tick on it. */
+  .mod-rate { display: grid; grid-template-columns: 38px minmax(80px, 140px); gap: 10px; align-items: center; }
+  .mod-rate b { font-weight: 650; text-align: right; }
+  .mod-rate-bar { position: relative; height: 8px; border-radius: 4px; background: var(--surface-3); }
+  .mod-rate-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--warning); }
+  .mod-rate-bar > i.danger { background: var(--danger); }
+  .mod-rate-mean { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text); box-shadow: 0 0 0 1.5px var(--surface); }
+  .mod-signal-foot { justify-content: flex-start; align-items: flex-start; gap: 8px 18px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+  .mod-signal-foot .grow { flex: 1 1 320px; }
+  .mod-rate-key { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding-top: 1px; }
+  .mod-rate-key i.bar { width: 18px; height: 6px; border-radius: 3px; background: var(--warning); }
+  .mod-rate-key i.mean { width: 2px; height: 12px; border-radius: 1px; background: var(--text); }
+
+  /* ========================================================= audit log */
+  .mod-audit-card { transition: opacity .15s; }
+  .mod-audit-card.fetching { opacity: .65; }
+  .mod-audit { list-style: none; margin: 0; padding: 0 0 6px; }
+  .mod-audit > .mod-day:first-child { padding-top: 12px; }
+  .mod-entry {
+    display: grid; grid-template-columns: 44px minmax(120px, 160px) minmax(170px, 220px) minmax(110px, 190px) minmax(0, 1fr);
+    gap: 4px 14px; align-items: center; padding: 8px 18px; font-size: 13px; min-height: 44px;
+  }
+  .mod-entry:hover { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+  .mod-entry .mod-time { padding-top: 0; }
+  .mod-entry-staff, .mod-entry-target { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mod-entry-staff .person { max-width: 100%; }
+  .mod-entry-staff .person .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mod-entry-action { min-width: 0; }
+  .mod-entry-action .badge { max-width: 100%; overflow: hidden; white-space: nowrap; }
+  .mod-entry-target { color: var(--text); font-weight: 520; }
+  .mod-entry-target .mono { font-size: 12.5px; }
+  .mod-entry-details { color: var(--text-2); overflow-wrap: anywhere; min-width: 0; }
+  .mod-filter-chip {
+    display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 12px; border-radius: 16px; font-size: 13px; font-weight: 560;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .mod-filter-chip .btn.icon-only { height: 24px; width: 24px; border-radius: 12px; color: inherit; position: relative; }
+  .mod-action-select { max-width: 280px; }
+
+  @media (max-width: 1180px) {
+    .mod-entry { grid-template-columns: 44px minmax(110px, 150px) minmax(160px, 210px) minmax(0, 1fr); }
+    .mod-entry-details { grid-column: 2 / -1; font-size: 12.5px; }
+    .mod-entry-details:empty { display: none; }
+    .mod-triage { grid-template-columns: minmax(0, 1fr); }
+    .mod-side { position: static; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  }
+  @media (max-width: 920px) {
+    .kpis.cols-3.mod-kpis > :nth-child(3) { grid-column: 1 / -1; }
+    .mod-signal { grid-template-columns: minmax(0, 1fr); }
+    .mod-signal-step + .mod-signal-step { border-left: 0; border-top: 1px solid var(--border); }
+  }
+  @media (max-width: 640px) {
+    .mod-report-head { padding: 14px 14px 0; }
+    .mod-report-body { padding: 12px 14px 14px; }
+    .mod-report-foot { padding: 12px 14px; }
+    .mod-who { grid-template-columns: auto minmax(0, 1fr); }
+    .mod-reason { grid-column: 1 / -1; grid-row: 1; justify-self: start; padding: 0; }
+    .mod-game { grid-template-columns: auto minmax(0, 1fr); }
+    .mod-game-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    .mod-outcome { margin-left: 0; width: 100%; }
+    .mod-outcome .btn { flex: 1 1 auto; justify-content: center; }
+    .mod-context-lines li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .mod-toolbar .input.wide { max-width: none; }
+    /* The statuses two by two, the width of the screen. */
+    .mod-toolbar .segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .mod-toolbar .segmented button { justify-content: center; min-width: 0; }
+    .mod-toolbar > .select { flex: 1 1 100%; }
+    .mod-tester-body { grid-template-columns: minmax(0, 1fr); }
+    .mod-tester .textarea { min-height: 84px; }
+    .mod-verdict { min-height: 0; }
+    .card-head .input.mod-find { width: 100%; }
+    .card-head:has(.mod-find) > .row { width: 100%; }
+    .mod-lang { padding: 14px 16px; }
+    .mod-added li { padding: 9px 16px; }
+
+    .mod-pinned { padding: 12px 14px; flex-wrap: wrap; }
+    .mod-day { padding: 14px 14px 6px; }
+    .mod-line { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 10px 8px 14px; }
+    .mod-time { display: none; }
+    .mod-head-time { display: inline; margin-left: auto; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .mod-line-tools { margin: -6px -4px -6px 0; }
+    /* An entry as a short card: what was done and when; who, on whom; the details. */
+    .mod-entry {
+      grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "action action time" "staff target target" "details details details";
+      gap: 6px 8px; padding: 11px 16px; align-items: center;
+    }
+    .mod-entry .mod-time { display: block; grid-area: time; padding-top: 0; }
+    .mod-entry-action { grid-area: action; }
+    .mod-entry-staff { grid-area: staff; }
+    .mod-entry-target { grid-area: target; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mod-entry-target::before { content: "→"; color: var(--text-3); font-weight: 400; }
+    .mod-entry-target:has(> .faint) { display: none; }
+    .mod-entry-details { grid-area: details; grid-column: 1 / -1; font-size: 13px; }
+    .mod-action-select { max-width: none; }
+  }
+  /* Fingers: the small buttons in a chip keep their look, with a larger target. */
+  @media (pointer: coarse) {
+    .mod-word { height: 36px; }
+    .mod-word .btn.icon-only, .mod-filter-chip .btn.icon-only { width: 28px; height: 28px; }
+    .mod-word .btn.icon-only::after, .mod-filter-chip .btn.icon-only::after { content: ""; position: absolute; inset: -6px; }
+    .mod-filter-chip { height: 38px; border-radius: 19px; }
+    .mod-facet { min-height: 44px; }
   }
 }

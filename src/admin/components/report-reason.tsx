@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleHelp, Crosshair, MessageSquareWarning, Repeat2, UserX, type LucideIcon } from "lucide-react";
 import { msg } from "@/admin/i18n";
 import { useLocale } from "./providers/locale";
 import { Badge } from "./ui/bits";
@@ -13,9 +14,28 @@ export const REPORT_REASONS: [string, string][] = [
   ["Other", msg("Other")],
 ];
 
-const TONE: Record<string, string> = { "Cheating or abuse": "danger", Harassment: "warning", "Offensive name": "info", Spam: "accent" };
+/** Each reason's tone and icon (the icon too, so colour is never the only sign). */
+const LOOK: Record<string, [string, LucideIcon]> = {
+  "Cheating or abuse": ["danger", Crosshair],
+  Harassment: ["warning", MessageSquareWarning],
+  "Offensive name": ["info", UserX],
+  Spam: ["violet", Repeat2],
+};
+
+export const reasonLook = (reason: string): [string, LucideIcon] => LOOK[reason] || ["", CircleHelp];
+
+/** A reason's name in the language chosen. */
+export function useReasonName() {
+  const { t } = useLocale();
+  return (reason: string) => t(REPORT_REASONS.find(([v]) => v === reason)?.[1] || reason);
+}
 
 export function ReasonBadge({ reason }: { reason: string }) {
-  const { t } = useLocale();
-  return <Badge kind={TONE[reason] || ""}>{t(REPORT_REASONS.find(([v]) => v === reason)?.[1] || reason)}</Badge>;
+  const name = useReasonName();
+  const [tone, Icon] = reasonLook(reason);
+  return (
+    <Badge kind={tone} icon={Icon}>
+      {name(reason)}
+    </Badge>
+  );
 }

@@ -77,6 +77,68 @@ export function usePlatformWords() {
   return { platform, channel, channelHint };
 }
 
+/** Each platform's colour of the charts' palette (p1…p8, globals.css): a
+ * platform keeps its colour on every chart, whatever its rank. */
+export const PLATFORM_COLOR: Record<PlatformId, string> = { windows: "p3", macos: "p4", linux: "p6", android: "p2", unknown: "p8" };
+
+/** Counts by platform (an API's record) on the portal's platforms: a key
+ * the portal doesn't know counts as unknown. */
+export function platformCounts(counts?: Partial<Record<string, number>> | null): Record<PlatformId, number> {
+  const out: Record<PlatformId, number> = { windows: 0, macos: 0, linux: 0, android: 0, unknown: 0 };
+  for (const [k, v] of Object.entries(counts || {})) {
+    const p = (PLATFORMS as string[]).includes(k) ? (k as PlatformId) : "unknown";
+    out[p] += Number(v) || 0;
+  }
+  return out;
+}
+
+/**
+ * Players by platform as a ring, each platform in its own colour, the total
+ * in the middle, and a legend with each platform's icon, number and share
+ * (the platforms with none are left out; "unknown" last).
+ */
+export function PlatformDonut({ counts, totalLabel }: { counts: Partial<Record<string, number>> | null | undefined; totalLabel?: string }) {
+  const { fmtNum, fmtPct, t } = useLocale();
+  const words = usePlatformWords();
+  const by = platformCounts(counts);
+  const parts = PLATFORMS.filter((p) => by[p] > 0).sort((a, b) => Number(a === "unknown") - Number(b === "unknown") || by[b] - by[a]);
+  const sum = parts.reduce((a, p) => a + by[p], 0);
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  // Each part's arc: its length and where it starts on the ring.
+  const arcs = parts.map((p, k) => ({ p, len: (by[p] / sum) * C, from: (parts.slice(0, k).reduce((a, q) => a + by[q], 0) / sum) * C }));
+  return (
+    <div className="donut geo-pdonut">
+      <svg viewBox="0 0 128 128" role="img" aria-label={parts.map((p) => words.platform(p) + " " + fmtNum(by[p])).join(", ") || t("None")}>
+        <circle cx={64} cy={64} r={R} className="donut-track" strokeWidth={14} />
+        {arcs.map(({ p, len, from }) => {
+          const gap = arcs.length > 1 ? Math.min(2, len / 3) : 0;
+          return (
+            <circle key={p} cx={64} cy={64} r={R} strokeWidth={14} className={"donut-seg " + PLATFORM_COLOR[p]}
+              strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-from} transform="rotate(-90 64 64)" />
+          );
+        })}
+        <text x={64} y={64} textAnchor="middle" className="donut-total">{fmtNum(sum)}</text>
+        {totalLabel ? <text x={64} y={80} textAnchor="middle" className="donut-label">{totalLabel}</text> : null}
+      </svg>
+      <div className="donut-legend">
+        {parts.length ? (
+          parts.map((p) => (
+            <div key={p} className="dl-row">
+              <i className={PLATFORM_COLOR[p]} />
+              <span className="ellipsis"><Labeled icon={platformIcon(p)}>{words.platform(p)}</Labeled></span>
+              <b>{fmtNum(by[p])}</b>
+              <span className="faint">{fmtPct((by[p] * 100) / sum)}</span>
+            </div>
+          ))
+        ) : (
+          <span className="faint">{t("Nobody yet")}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** A game's platform and channel, as a badge (its version and processor
  * on hover). `short`: the platform alone. */
 export function PlatformBadge({ client, short = false }: { client?: ClientInfo | null; short?: boolean }) {

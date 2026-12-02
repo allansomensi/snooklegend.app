@@ -79,6 +79,27 @@ export const auditLook = (action: string): [string, LucideIcon] => {
 export const PLAYER_ACTIONS = new Set(["ban", "unban", "mute", "unmute", "kick", "warn", "note", "logout-all", "role", "password-reset", "coins", "item",
   "vip", "revoke", "rename", "clear-status", "remove-seek", "chat-delete", "message", "rating", "gift", "match-void", "match-end", "doubles-void", "time-attack-remove"]);
 
+/** The actions in groups, for the log's filter. */
+export const AUDIT_GROUPS: [string, string[]][] = [
+  [msg("Players"), ["ban", "unban", "mute", "unmute", "kick", "warn", "note", "note-remove", "logout-all", "role", "password-reset", "rename", "clear-status", "message", "rating"]],
+  [msg("Reports, chat and lounge"), ["report", "chat-delete", "chat-pin", "chat-unpin", "clear-chat", "announce", "motd", "pin", "unpin", "remove-seek", "banned-word", "banned-word-remove"]],
+  [msg("Economy"), ["coins", "item", "vip", "revoke", "gift", "gift-batch", "payment", "msstore-retry", "promotion", "promotion-edit", "promotion-cancel", "auction", "auction-cancel"]],
+  [msg("Games and events"), ["match-void", "match-end", "doubles-void", "time-attack-remove", "tournament-cancel", "event", "event-cancel"]],
+  [msg("Server and portal"), ["setting", "setting-reset", "maintenance", "maintenance-cancel", "export", "login"]],
+];
+
+/** "Today", "Yesterday" or the date of a moment (the viewer's own day). */
+export function useDayLabel() {
+  const { t, fmtDateOnly } = useLocale();
+  return (at: number) => {
+    const day = new Date(at * 1000).toDateString();
+    const now = new Date();
+    if (day === now.toDateString()) return t("Today");
+    if (day === new Date(now.getTime() - 86400000).toDateString()) return t("Yesterday");
+    return fmtDateOnly(at);
+  };
+}
+
 const PLACES: Record<string, string> = { lounge: msg("the lounge"), board: msg("the board"), batch: msg("many players") };
 
 export function useAuditWords() {

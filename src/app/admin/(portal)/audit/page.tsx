@@ -2,15 +2,16 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Download, FileText, X } from "lucide-react";
-import { AUDIT, PLAYER_ACTIONS, auditLook, useAuditWords } from "@/admin/components/audit";
+import { Fragment, type ReactNode } from "react";
+import { AUDIT, AUDIT_GROUPS, PLAYER_ACTIONS, auditLook, useAuditWords, useDayLabel } from "@/admin/components/audit";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";
-import { Badge, Btn, Card, DataTable, Empty, ErrorPage, PageHead, PageLoading, PersonLink } from "@/admin/components/ui/bits";
+import { Badge, Btn, Card, Empty, ErrorPage, PageHead, PageLoading, PersonLink } from "@/admin/components/ui/bits";
 import { api } from "@/admin/lib/api";
 import { saveFile } from "@/admin/lib/download";
 import { useDebouncedParam, useQueryParams } from "@/admin/lib/hooks";
 import type { AuditEntry } from "@/admin/lib/types";
-import "@/admin/styles/business.css";
+import "@/admin/styles/moderation.css";
 
 interface AuditPage {
   entries: AuditEntry[];
@@ -31,10 +32,10 @@ function exportCsv(entries: AuditEntry[]) {
 }
 
 export default function AuditPage() {
-  const { t, tf, tn, lang, fmtDate } = useLocale();
+  const { t, tf, tn, lang } = useLocale();
   const { toast } = useToasts();
   const { get, set } = useQueryParams();
-  const { auditLabel, auditTarget } = useAuditWords();
+  const { auditLabel } = useAuditWords();
   const [search, setSearch] = useDebouncedParam("q", 350);
   const q = get("q");
   const action = get("action");
@@ -50,7 +51,10 @@ export default function AuditPage() {
   });
 
   const entries = log.data?.pages.flatMap((p) => p.entries) ?? [];
-  const actions = Object.keys(AUDIT).sort((a, b) => auditLabel(a).localeCompare(auditLabel(b), lang));
+  const byName = (a: string, b: string) => auditLabel(a).localeCompare(auditLabel(b), lang);
+  const grouped = new Set(AUDIT_GROUPS.flatMap(([, as]) => as));
+  const others = Object.keys(AUDIT).filter((a) => !grouped.has(a)).sort(byName);
+  const filtered = !!(q || action || target);
   const loadMore = async () => {
     const r = await log.fetchNextPage();
     if (r.isError) toast(r.error instanceof Error ? r.error.message : String(r.error), "error");
@@ -61,62 +65,109 @@ export default function AuditPage() {
   else if (!log.data) body = <PageLoading />;
   else
     body = (
-      <Card className={log.isFetching && !log.isFetchingNextPage ? "loading-soft" : ""}>
+      <Card className={"mod-audit-card" + (log.isFetching && !log.isFetchingNextPage ? " fetching" : "")}>
         {entries.length ? (
           <>
-            <DataTable lead={3} headers={[t("When"), t("Staff"), t("Action"), t("Target"), t("Details")]}>
-              {entries.map((e) => {
-                const [tone, Icon] = auditLook(e.action);
-                const login = e.action === "login";
-                return (
-                  <tr key={e.id}>
-                    <td className="nowrap">{fmtDate(e.at)}</td>
-                    <td><PersonLink name={e.staff} /></td>
-                    <td><Badge kind={tone} icon={Icon}>{auditLabel(e.action)}</Badge></td>
-                    <td>
-                      {PLAYER_ACTIONS.has(e.action) && e.target ? (
-                        <PersonLink name={e.target} avatar={false} />
-                      ) : (
-                        <span className={/^#?\d+$/.test(e.target || "") ? "mono" : ""}>{login ? "—" : auditTarget(e)}</span>
-                      )}
-                    </td>
-                    {/* Moderators get no address for a sign-in: nothing to show then. */}
-                    <td className="wrap muted">{login ? (e.details ? tf("from {ip}", { ip: e.details }) : null) : e.details}</td>
-                  </tr>
-                );
-              })}
-            </DataTable>
+            <ol className="mod-audit" aria-label={t("Audit log")}>
+              {entries.map((e, k) => (
+                <Fragment key={e.id}>
+                  {k === 0 || new Date(entries[k - 1].at * 1000).toDateString() !== new Date(e.at * 1000).toDateString() ? <DayHead at={e.at} /> : null}
+                  <Entry e={e} />
+                </Fragment>
+              ))}
+            </ol>
             <div className="pager">
               <span>{tn(entries.length, "{n} entry shown", "{n} entries shown")}</span>
-              <div className="row">
-                <Btn label={t("Export CSV")} kind="sm" icon={Download} onClick={() => exportCsv(entries)} />
-                {log.hasNextPage ? <Btn label={t("Load more")} kind="sm primary" busy={log.isFetchingNextPage} onClick={() => void loadMore()} /> : null}
-              </div>
+              {log.hasNextPage ? (
+                <Btn label={t("Load more")} kind="sm" busy={log.isFetchingNextPage} onClick={() => void loadMore()} />
+              ) : (
+                <span className="faint">{t("The beginning of the log")}</span>
+              )}
             </div>
           </>
         ) : (
-          <Empty icon={FileText} title={t("Nothing found")} text={q || action || target ? t("Try other words or another action.") : t("Every staff action is written here.")} />
+          <Empty icon={FileText} title={filtered ? t("Nothing found") : t("Nothing yet")} text={filtered ? t("Try other words or another action.") : t("Every staff action is written here.")} />
         )}
       </Card>
     );
 
   return (
     <div>
-      <PageHead title={t("Audit log")} sub={t("Every staff action, newest first")} />
+      <PageHead title={t("Audit log")} sub={t("Every staff action, newest first")}>
+        <Btn label={t("Export CSV")} icon={Download} disabled={!entries.length} title={tn(entries.length, "The {n} entry shown, as a spreadsheet", "The {n} entries shown, as a spreadsheet")}
+          onClick={() => exportCsv(entries)} />
+      </PageHead>
       <div className="toolbar">
         <input className="input wide" type="search" placeholder={t("Staff, player or words")} aria-label={t("Search")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className="select" aria-label={t("Action")} value={action} onChange={(e) => set({ action: e.target.value })}>
+        <select className="select mod-action-select" aria-label={t("Action")} value={action} onChange={(e) => set({ action: e.target.value })}>
           <option value="">{t("Every action")}</option>
-          {actions.map((a) => <option key={a} value={a}>{auditLabel(a)}</option>)}
+          {AUDIT_GROUPS.map(([label, actions]) => (
+            <optgroup key={label} label={t(label)}>
+              {actions.slice().sort(byName).map((a) => <option key={a} value={a}>{auditLabel(a)}</option>)}
+            </optgroup>
+          ))}
+          {others.map((a) => <option key={a} value={a}>{auditLabel(a)}</option>)}
+          {action && !AUDIT[action] ? <option value={action}>{action}</option> : null}
         </select>
         {target ? (
-          <span className="badge accent">
+          <span className="mod-filter-chip">
             {tf("Player: {name}", { name: target })}
             <Btn label={t("Clear")} kind="sm ghost" icon={X} iconOnly onClick={() => set({ target: null })} />
           </span>
         ) : null}
+        {filtered ? <Btn label={t("Clear the filters")} kind="ghost" icon={X} onClick={() => { setSearch(""); set({ q: null, action: null, target: null }); }} /> : null}
       </div>
       {body}
     </div>
+  );
+}
+
+function DayHead({ at }: { at: number }) {
+  const label = useDayLabel()(at);
+  return (
+    <li className="mod-day" role="separator" aria-label={label}>
+      <span>{label}</span>
+    </li>
+  );
+}
+
+/** One staff action: when, who, what (its badge), on whom or what, and its details. */
+function Entry({ e }: { e: AuditEntry }) {
+  const { t, fmtClock, fmtDate } = useLocale();
+  const { auditLabel, auditTarget } = useAuditWords();
+  const [tone, Icon] = auditLook(e.action);
+  const login = e.action === "login";
+  const target = login ? null : PLAYER_ACTIONS.has(e.action) && e.target ? (
+    <PersonLink name={e.target} avatar={false} />
+  ) : e.target ? (
+    <span className={/^#?\d+$/.test(e.target) ? "mono" : ""} title={auditTarget(e)}>{auditTarget(e)}</span>
+  ) : null;
+  return (
+    <li className="mod-entry">
+      <time className="mod-time" dateTime={new Date(e.at * 1000).toISOString()} title={fmtDate(e.at)}>{fmtClock(e.at)}</time>
+      <span className="mod-entry-staff">
+        <PersonLink name={e.staff} />
+      </span>
+      <span className="mod-entry-action">
+        <Badge kind={tone} icon={Icon}>{auditLabel(e.action)}</Badge>
+      </span>
+      <span className="mod-entry-target">{target ?? <span className="faint">—</span>}</span>
+      {/* A sign-in's address (administrators only; never a place). */}
+      <span className="mod-entry-details">
+        {login ? (e.details ? withIp(t("from {ip}"), <span className="ip">{e.details}</span>) : null) : e.details}
+      </span>
+    </li>
+  );
+}
+
+/** A translated text with a node where its `{ip}` is. */
+function withIp(text: string, node: ReactNode) {
+  const [before, after = ""] = text.split("{ip}");
+  return (
+    <>
+      {before}
+      {node}
+      {after}
+    </>
   );
 }

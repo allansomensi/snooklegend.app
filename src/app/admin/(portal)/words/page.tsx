@@ -1,20 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Ban, Plus, ShieldAlert, Trash2, WholeWord } from "lucide-react";
+import { Ban, CircleCheck, History, Info, Plus, SearchCheck, ShieldAlert, WholeWord, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useRefresh } from "@/admin/components/providers";
 import { useDialogs } from "@/admin/components/providers/dialogs";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";
-import { AlertBox, Badge, Btn, Card, CardHead, DataTable, Empty, PageHead, PersonLink, Segmented, Spinner, TimeAgo, Updated, useBusy } from "@/admin/components/ui/bits";
+import { AlertBox, Btn, Card, CardHead, Empty, PageHead, PersonLink, Segmented, Spinner, TimeAgo, Updated, useBusy } from "@/admin/components/ui/bits";
 import { Loaded, updatedAt } from "@/admin/components/ui/loaded";
 import { msg } from "@/admin/i18n";
 import { api } from "@/admin/lib/api";
 import { charCount } from "@/admin/lib/format";
 import { useApi, useDebounced, useDebouncedParam, useQueryParams } from "@/admin/lib/hooks";
 import type { BannedWord, WordCheck } from "@/admin/lib/types";
-import "@/admin/styles/ops.css";
+import "@/admin/styles/moderation.css";
 
 /** The languages of the starting list, and "every language". */
 const LANGS: [string, string][] = [["pt", msg("Portuguese")], ["en", msg("English")], ["es", msg("Spanish")], ["*", msg("Every language")]];
@@ -41,7 +41,7 @@ function useLangName() {
 }
 
 function Words({ words, max }: { words: BannedWord[]; max: number }) {
-  const { t, tn, fmtNum } = useLocale();
+  const { t, tn, tf, fmtNum } = useLocale();
   const dialogs = useDialogs();
   const { attempt } = useToasts();
   const refresh = useRefresh();
@@ -53,7 +53,10 @@ function Words({ words, max }: { words: BannedWord[]; max: number }) {
   const langs = [...new Set([...LANGS.map(([c]) => c), ...words.map((w) => w.lang)])];
   const list = words
     .filter((w) => (lang === "all" || w.lang === lang) && (!term || w.word.includes(term)))
-    .sort((a, b) => a.lang.localeCompare(b.lang) || a.word.localeCompare(b.word));
+    .sort((a, b) => a.word.localeCompare(b.word));
+  // The list in groups, one per language, in the order of the filter.
+  const groups = langs.map((c) => [c, list.filter((w) => w.lang === c)] as const).filter(([, ws]) => ws.length);
+  const added = words.filter((w) => w.added_by).sort((a, b) => b.added_at - a.added_at);
   const remove = async (w: BannedWord) => {
     const ok = await dialogs.confirm({
       title: t("Take this word off the list?"),
@@ -65,44 +68,84 @@ function Words({ words, max }: { words: BannedWord[]; max: number }) {
     if (ok && (await attempt(() => api("/words/remove", { method: "POST", body: { word: w.word, lang: w.lang } }), t("Word removed.")))) void refresh();
   };
   return (
-    <div className="grid-aside">
-      <Card>
-        <CardHead title={t("The list")} sub={tn(words.length, "{n} word or phrase", "{n} words or phrases")} />
-        <div className="card-body toolbar-in row">
-          <Segmented<string> name={t("Language")} value={lang} onChange={(v) => set({ lang: v === "all" ? null : v })}
-            options={[["all", t("All"), words.length], ...langs.map((c) => [c, langName(c), words.filter((w) => w.lang === c).length] as [string, string, number])]} />
-          <input className="input" type="search" placeholder={t("Find a word")} aria-label={t("Find a word")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        {list.length ? (
-          // A long list of short rows: on a phone a table still, the word, its language and the button.
-          <DataTable cards={false} headers={[t("Word or phrase"), t("Language"), { label: t("Added by"), cls: "hide-xs" }, { label: t("When"), cls: "hide-xs" }, ""]}>
-            {list.map((w) => (
-              <tr key={w.lang + ":" + w.word}>
-                <td><b className="mono">{w.word}</b></td>
-                <td><Badge kind={w.lang === "*" ? "accent" : "info"}>{langName(w.lang)}</Badge></td>
-                <td className="hide-xs">{w.added_by ? <PersonLink name={w.added_by} /> : <span className="faint">{t("the starting list")}</span>}</td>
-                <td className="nowrap hide-xs">{w.added_at ? <TimeAgo at={w.added_at} /> : "—"}</td>
-                <td className="actions-cell"><Btn label={t("Remove")} kind="sm ghost" icon={Trash2} iconOnly onClick={() => void remove(w)} /></td>
-              </tr>
-            ))}
-          </DataTable>
-        ) : (
-          <Empty icon={WholeWord} title={term ? t("No word matches") : t("No word in this language")} />
-        )}
-        <div className="pager"><span>{fmtNum(list.length)} / {fmtNum(words.length)}</span></div>
-      </Card>
-      <div className="stack">
-        <CheckBox />
-        <AddWord max={max} defaultLang={lang === "all" ? "pt" : lang} />
+    <div className="stack">
+      <CheckBox />
+      <div className="grid-aside">
         <Card>
-          <CardHead title={t("How matching works")} />
-          <div className="card-body stack hint">
-            <span>{t("By whole words, so innocent words that contain one are not refused.")}</span>
-            <span>{t("It sees through case, accents, repeated letters, spaced or dotted letters (p.u.t.a) and leetspeak (Z0NK).")}</span>
-            <span>{t("Words glued together get through: list those forms too.")}</span>
-            <span>{t("Every list applies to everyone: the server doesn't know a line's language.")}</span>
+          <CardHead title={t("The list")} sub={tn(words.length, "{n} word or phrase", "{n} words or phrases")} icon={WholeWord}>
+            <input className="input mod-find" type="search" placeholder={t("Find a word")} aria-label={t("Find a word")} value={search} onChange={(e) => setSearch(e.target.value)} />
+          </CardHead>
+          <div className="card-body toolbar-in mod-langbar">
+            <Segmented<string> name={t("Language")} value={lang} onChange={(v) => set({ lang: v === "all" ? null : v })}
+              options={[["all", t("All"), words.length], ...langs.map((c) => [c, langName(c), words.filter((w) => w.lang === c).length] as [string, string, number])]} />
+          </div>
+          {groups.length ? (
+            <div className="mod-langs">
+              {groups.map(([c, ws]) => (
+                <section key={c} className="mod-lang" aria-label={langName(c)}>
+                  <div className="mod-lang-head">
+                    <h4>{langName(c)}</h4>
+                    {c === "*" ? <span className="faint">{t("Refused whatever the language")}</span> : <span className="mono faint">{c}</span>}
+                    <span className="mod-lang-n num">{fmtNum(ws.length)}</span>
+                  </div>
+                  <ul className="mod-words">
+                    {ws.map((w) => (
+                      <li key={w.lang + ":" + w.word} className={"mod-word" + (w.added_by ? " added" : "")}
+                        title={w.added_by ? tf("Added by {name}", { name: w.added_by }) : t("the starting list")}>
+                        <span className="mod-word-text">{w.word}</span>
+                        <Btn label={tf("Remove “{word}”", { word: w.word })} kind="sm ghost" icon={X} iconOnly onClick={() => void remove(w)} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <Empty icon={WholeWord} title={term ? t("No word matches") : t("No word in this language")} text={term ? t("Try another spelling, or every language.") : null} />
+          )}
+          <div className="pager">
+            <span className="num">{fmtNum(list.length)} / {fmtNum(words.length)}</span>
+            {added.length ? (
+              <span className="mod-legend">
+                <i aria-hidden />
+                {t("Added by the staff")}
+              </span>
+            ) : null}
           </div>
         </Card>
+        <div className="stack">
+          <AddWord max={max} defaultLang={lang === "all" ? "pt" : lang} />
+          {added.length ? (
+            <Card>
+              <CardHead title={t("Added by the staff")} sub={t("The newest first")} icon={History} />
+              <ul className="mod-added">
+                {added.slice(0, 6).map((w) => (
+                  <li key={w.lang + ":" + w.word}>
+                    <span className="mod-added-word">
+                      <b>{w.word}</b>
+                      <span className="faint">{langName(w.lang)}</span>
+                    </span>
+                    <span className="mod-added-by">
+                      <PersonLink name={w.added_by} avatar={false} />
+                      <span className="faint"><TimeAgo at={w.added_at} /></span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+          <Card className="inset flat">
+            <div className="card-body mod-how">
+              <b>{t("How matching works")}</b>
+              <ul>
+                <li>{t("By whole words, so innocent words that contain one are not refused.")}</li>
+                <li>{t("It sees through case, accents, repeated letters, spaced or dotted letters (p.u.t.a) and leetspeak (Z0NK).")}</li>
+                <li>{t("Words glued together get through: list those forms too.")}</li>
+                <li>{t("Every list applies to everyone: the server doesn't know a line's language.")}</li>
+              </ul>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );
@@ -122,36 +165,58 @@ function CheckBox() {
     staleTime: 30000,
   });
   const r = term && term === text.trim() ? check.data : undefined;
+  const hit = (tok: string) => !!r?.word && r.word.split(" ").includes(tok);
   return (
-    <Card>
-      <CardHead title={t("Would this message be refused?")} />
-      <div className="card-body stack">
+    <Card className="mod-tester">
+      <CardHead title={t("Would this message be refused?")} sub={t("Nothing is sent to anyone: the server only checks it.")} icon={SearchCheck} />
+      <div className="card-body mod-tester-body">
         <textarea id={id} className="textarea" rows={3} aria-label={t("A message to try")} placeholder={t("Type a message as a player would")} value={text}
           onChange={(e) => setText(e.target.value)} />
-        <div aria-live="polite">
+        <div className="mod-verdict" aria-live="polite">
           {!text.trim() ? (
-            <span className="hint">{t("Nothing is sent to anyone: the server only checks it.")}</span>
+            <div className="mod-verdict-idle">
+              <Info className="icon" aria-hidden />
+              <span>{t("Type above: the answer shows here, with the words as the server reads them.")}</span>
+            </div>
+          ) : check.isError && term === text.trim() ? (
+            <AlertBox tone="warning" title={check.error instanceof Error ? check.error.message : String(check.error)} />
           ) : !r ? (
             <span className="row muted"><Spinner />{t("Checking…")}</span>
-          ) : r.blocked ? (
-            <AlertBox tone="danger" title={tf("Refused: “{word}”", { word: r.word || "?" })} text={tf("On the list of {lang}.", { lang: langName(r.lang || "*") })} />
           ) : (
-            <AlertBox tone="success" title={t("It gets through")} />
+            <>
+              {r.blocked ? (
+                <div className="mod-verdict-head danger">
+                  <Ban className="icon" aria-hidden />
+                  <div>
+                    <b>{tf("Refused: “{word}”", { word: r.word || "?" })}</b>
+                    <span>{tf("On the list of {lang}.", { lang: langName(r.lang || "*") })}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mod-verdict-head success">
+                  <CircleCheck className="icon" aria-hidden />
+                  <div>
+                    <b>{t("It gets through")}</b>
+                    <span>{t("No word on the lists.")}</span>
+                  </div>
+                </div>
+              )}
+              {r.tokens.length ? (
+                <div className="mod-tokens">
+                  <span className="hint">{t("The words as they are matched")}</span>
+                  <ul>
+                    {r.tokens.map((tok, k) => (
+                      <li key={k} className={hit(tok) ? "hit" : ""}>
+                        {hit(tok) ? <Ban className="icon" aria-hidden /> : null}
+                        {tok}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </>
           )}
         </div>
-        {r && r.tokens.length ? (
-          <div>
-            <div className="hint">{t("The words as they are matched")}</div>
-            <div className="item-chips">
-              {r.tokens.map((tok, k) => (
-                <span key={k} className={"item-chip plain" + (r.word && r.word.split(" ").includes(tok) ? " hit" : "")}>
-                  {r.word && r.word.split(" ").includes(tok) ? <Ban className="icon" aria-hidden /> : null}
-                  {tok}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
     </Card>
   );
@@ -186,8 +251,8 @@ function AddWord({ max, defaultLang }: { max: number; defaultLang: string }) {
     });
   return (
     <Card>
-      <CardHead title={t("Add a word or a phrase")} />
-      <div className="card-body stack">
+      <CardHead title={t("Add a word or a phrase")} icon={Plus} />
+      <div className="card-body stack mod-add">
         <div className="field">
           <label className="label" htmlFor={id + "-w"}>
             <span>{t("Word or phrase")}</span>
@@ -206,12 +271,11 @@ function AddWord({ max, defaultLang }: { max: number; defaultLang: string }) {
           {lang === "other" ? <input className="input" placeholder="fr, it, pt-PT…" aria-label={t("Language code")} value={other} onChange={(e) => setOther(e.target.value)} /> : null}
         </div>
         {error ? <AlertBox tone="danger" title={error} /> : null}
-        <div className="row">
+        <div className="mod-add-foot">
           <Btn label={t("Add to the list")} kind="primary" icon={Plus} busy={busy} onClick={() => void add()} />
+          <span className="hint mod-add-hint"><ShieldAlert className="icon" aria-hidden />{t("Players are told which word made a text be refused.")}</span>
         </div>
-        <div className="hint row"><ShieldAlert className="icon" aria-hidden />{t("Players are told which word made a text be refused.")}</div>
       </div>
     </Card>
   );
 }
-

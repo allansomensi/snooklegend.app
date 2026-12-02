@@ -2,7 +2,6 @@
 
 import { Copy, Info, Network, Pencil, Shield, ShieldCheck, Target, UserRound, UserX, Users } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FOREVER, nowSecs } from "@/admin/lib/format";
 import { parseDoublesRatings } from "@/admin/lib/modes";
@@ -173,7 +172,6 @@ function AccountCard({ d }: { d: UserDetail }) {
 /** Whether they are in trouble: bans, mutes, reports, warnings, games left. */
 function StandingCard({ d }: { d: UserDetail }) {
   const { t, tf, tn, fmtDate } = useLocale();
-  const router = useRouter();
   const u = d.user;
   const now = nowSecs();
   const banned = !!u.banned_until && u.banned_until > now;
@@ -183,7 +181,7 @@ function StandingCard({ d }: { d: UserDetail }) {
   return (
     <Card>
       <CardHead title={t("Standing")} icon={Shield}>
-        <Btn label={t("Open the moderation history")} kind="sm ghost" onClick={() => router.push(playerHref(u.username, "moderation"))} />
+        <Link className="btn sm ghost" href={playerHref(u.username, "moderation")}>{t("Open the moderation history")}</Link>
       </CardHead>
       <div className="card-body">
         <div className="health">
