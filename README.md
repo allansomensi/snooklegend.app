@@ -334,7 +334,7 @@ for it:
   `src/components/DownloadButton.tsx`); on a computer nothing points to it. Its
   three buttons send no analytics event yet.
 - **The official profiles** (`SOCIAL_PROFILES` in `src/lib/site.ts`): Bluesky,
-  Instagram, Facebook, X and Threads, in the footer and the structured data. A
+  Instagram, Facebook, X, Threads, TikTok and YouTube, in the footer and the structured data. A
   new account is one line there and its icon in `src/components/icons.tsx`;
   write it in the game's `docs/MARKETING.md` too.
 - **Signs that people play**: the world ranking, the players' pages and the
@@ -358,7 +358,7 @@ have to lead to the game's page there (`PLAY_URL`) instead of the test.
 
 The Microsoft Store's page is `MS_STORE_URL` (`NEXT_PUBLIC_MS_STORE_URL` replaces it
 when building); the itch.io page, `ITCH_URL`; the game's official profiles (Bluesky,
-Instagram, Facebook, X, Threads: the footer's links and the structured data), `SOCIAL_PROFILES`
+Instagram, Facebook, X, Threads, TikTok, YouTube: the footer's links and the structured data), `SOCIAL_PROFILES`
 (and `X_HANDLE`, for the cards shared on X):
 all in `src/lib/site.ts`.
 

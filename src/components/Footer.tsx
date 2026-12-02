@@ -11,9 +11,9 @@ import {
 } from "@/lib/site";
 import { rankingPath } from "@/lib/ranking";
 import { pagePath } from "@/lib/routes";
-import { BlueskyIcon, FacebookIcon, GithubIcon, InstagramIcon, ThreadsIcon, XIcon } from "./icons";
+import { BlueskyIcon, FacebookIcon, GithubIcon, InstagramIcon, ThreadsIcon, TikTokIcon, XIcon, YouTubeIcon } from "./icons";
 
-const SOCIAL_ICONS = { bluesky: BlueskyIcon, instagram: InstagramIcon, facebook: FacebookIcon, x: XIcon, threads: ThreadsIcon };
+const SOCIAL_ICONS = { bluesky: BlueskyIcon, instagram: InstagramIcon, facebook: FacebookIcon, x: XIcon, threads: ThreadsIcon, tiktok: TikTokIcon, youtube: YouTubeIcon };
 import { LiveVersion } from "./LiveVersion";
 
 export function Footer({
