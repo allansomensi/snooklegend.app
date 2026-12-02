@@ -116,6 +116,25 @@ Rust, on Render) from the browser.
   (`crates/client/assets/flags.png`), in the order of `src/admin/lib/countries.ts`
   (`COUNTRIES` in the game's `crates/proto/src/countries.rs`). Copy both again
   when the game adds a country.
+- **The look:** one design system in `src/app/admin/globals.css` (tokens for
+  both themes, Geist served from the site, every shared class) and the shared
+  parts in `src/admin/components/ui/` (`bits.tsx`: buttons, cards, KPIs with
+  a sparkline and a change, tables that turn into cards on a phone…;
+  `charts.tsx`: bars, lines, stacks, a donut, with tips that follow the
+  pointer). The sidebar's groups fold and the sidebar folds to a rail of
+  icons (`[`), remembered per browser.
+- **The command palette** (Ctrl+K or ⌘K, and `/`): players by name, `#123`
+  for a game, an IP address for the accounts behind it (administrators), any
+  page or a place inside one, and actions (theme, language, sign out); the
+  players opened lately come first.
+- **Where players are:** by the country of their profile (the one each player
+  chose; nothing is worked out from where they connect), on a map of the
+  world: `src/admin/components/ui/world-map.tsx` draws
+  `src/admin/lib/world-map.json`, made from Natural Earth (public domain) by
+  `scripts/make-world-map.mjs` (its tools are installed only to make it
+  again), and loaded only by the pages that show a map. The addresses (IP)
+  players register and connect from are for administrators only; moderators
+  see which accounts share one, not the address.
 
 To run it against a local game server (from the game's repository; the
 account in `SNOOK_LEGEND_ADMINS` must exist already, made in the game):
@@ -126,6 +145,18 @@ SNOOK_LEGEND_IN_MEMORY=1 SNOOK_LEGEND_ADMIN_ORIGIN=http://localhost:3000 SNOOK_L
 
 and here, with `NEXT_PUBLIC_API_URL=http://localhost:7878` in `.env.local`
 (see `.env.example`), `npm run dev` and open http://localhost:3000/admin/.
+
+With made-up players instead (two dozen accounts, a dozen online, games,
+reports, a month of activity), from the game's repository:
+
+```bash
+SNOOK_LEGEND_ADMINS=Ana SNOOK_LEGEND_ADMIN_ORIGIN=http://localhost:3000 cargo run -p snook_legend_server --example ux_seed
+```
+
+It writes an administrator's portal session to `portal-tokens.txt`
+(`Ana=<token>`): put the token in the tab's session storage under
+`snook-legend-admin` (the browser's console:
+`sessionStorage.setItem("snook-legend-admin", "<token>")`) and reload.
 
 ## Players, tournaments, the rules and the rating
 
