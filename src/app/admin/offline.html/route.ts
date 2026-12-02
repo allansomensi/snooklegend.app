@@ -9,11 +9,11 @@ const HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0e0c0a">
+<meta name="theme-color" content="#09090b">
 <title>Offline · Snook Legend Staff</title>
 <style>
   :root { color-scheme: dark; }
-  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0e0c0a; color: #f1e8da;
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #09090b; color: #f4f4f5;
     font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
   main { max-width: 26rem; }
   .ball { width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 50%; background: #141414; display: grid; place-items: center;

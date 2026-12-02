@@ -170,23 +170,7 @@
 
 /* The analytics' charts: a palette for stacked series, a heatmap. */
 @layer components {
-  :root, :root[data-theme="dark"] {
-    --p1: #e7b955; --p2: #49b37a; --p3: #6fa8e8; --p4: #c07ae0; --p5: #e5813a; --p6: #4fc1c6; --p7: #e2685a; --p8: #9a8c7a; --ink: #f1e8da;
-  }
-  :root[data-theme="light"] {
-    --p1: #a87412; --p2: #1f8a55; --p3: #2a6cb8; --p4: #8a3fb0; --p5: #c2601c; --p6: #18868b; --p7: #c43d2e; --p8: #7d6f60; --ink: #221a12;
-  }
-  svg.chart .col.p1, .legend .p1 { fill: var(--p1); background: var(--p1); }
-  svg.chart .col.p2, .legend .p2 { fill: var(--p2); background: var(--p2); }
-  svg.chart .col.p3, .legend .p3 { fill: var(--p3); background: var(--p3); }
-  svg.chart .col.p4, .legend .p4 { fill: var(--p4); background: var(--p4); }
-  svg.chart .col.p5, .legend .p5 { fill: var(--p5); background: var(--p5); }
-  svg.chart .col.p6, .legend .p6 { fill: var(--p6); background: var(--p6); }
-  svg.chart .col.p7, .legend .p7 { fill: var(--p7); background: var(--p7); }
-  svg.chart .col.p8, .legend .p8 { fill: var(--p8); background: var(--p8); }
-  svg.chart .line.c-ink { stroke: var(--ink); stroke-dasharray: 4 3; }
-  .legend .c-ink { background: var(--ink); }
-  svg.chart .grid-line.zero { stroke: var(--border-strong); stroke-width: 1.5; }
+  /* (The palette p1…p8 and the charts' colours: globals.css.) */
   table.heatmap { border-collapse: separate; border-spacing: 2px; font-size: 11px; width: 100%; min-width: 640px; }
   table.heatmap th { color: var(--text-3); font-weight: 600; padding: 2px 4px; text-align: center; white-space: nowrap; }
   table.heatmap th[scope="row"] { text-align: right; padding-right: 8px; }

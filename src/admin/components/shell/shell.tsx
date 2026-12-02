@@ -2,21 +2,24 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-  ChevronDown, Globe, Keyboard, ListOrdered, LogOut, Menu as MenuIcon, Moon, Search, ShieldCheck, Sun, User as UserIcon, Play, UsersRound, X,
+  ChevronDown, ChevronRight, Flag, Globe, Keyboard, LogOut, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, Sun,
+  User as UserIcon, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LANGS } from "@/admin/i18n";
 import { api, ApiError, signOutHere } from "@/admin/lib/api";
-import { useDebounced, useMe } from "@/admin/lib/hooks";
+import { useMe } from "@/admin/lib/hooks";
+import { layoutPrefs, useLayoutPrefs } from "@/admin/lib/layout-prefs";
 import { NAV_ITEMS, navFor, navItemsFor, sectionOf, type NavItem } from "@/admin/lib/nav";
-import type { Overview, UsersPage } from "@/admin/lib/types";
+import type { Overview } from "@/admin/lib/types";
 import { useDialogs } from "../providers/dialogs";
 import { useLocale } from "../providers/locale";
 import { useViewer } from "../providers/viewer";
-import { Avatar, Btn, DropMenu, RatingPair, UserBadges, playerHref, useRoleLabel } from "../ui/bits";
+import { Avatar, Btn, DropMenu, playerHref, useRoleLabel } from "../ui/bits";
 import { Modal } from "../ui/modal";
+import { CommandProvider, useCommand, useRememberPlayer } from "./command";
 
 export function BrandMark({ className = "brand-mark" }: { className?: string }) {
   return (
@@ -30,7 +33,7 @@ export function BrandMark({ className = "brand-mark" }: { className?: string }) 
   );
 }
 
-/** Who is online and the open reports, for the sidebar: every minute. */
+/** Who is online and the open reports, for the bars: every minute. */
 function useCounts() {
   return useQuery({
     queryKey: ["/overview"],
@@ -45,10 +48,26 @@ export function signOut() {
   void signOutHere();
 }
 
+const subscribeNothing = () => () => {};
+/** "⌘K" on a Mac, "Ctrl K" elsewhere. */
+function useModKey() {
+  return useSyncExternalStore(subscribeNothing, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"), () => "Ctrl");
+}
+
 export function Shell({ children }: { children: ReactNode }) {
+  const dialogs = useDialogs();
+  return (
+    <CommandProvider onShortcuts={() => dialogs.open((close) => <ShortcutsDialog onClose={close} />)}>
+      <Frame>{children}</Frame>
+    </CommandProvider>
+  );
+}
+
+function Frame({ children }: { children: ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
   const pathname = usePathname();
-  const { t, tf } = useLocale();
+  const { t } = useLocale();
+  const { rail } = useLayoutPrefs();
   // The button that opened the menu gets the keyboard back when it closes.
   const opener = useRef<HTMLElement | null>(null);
   // The menu folds away when the page changes (phones).
@@ -75,18 +94,19 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [navOpen]);
   useShortcuts();
+  useRememberPlayer(pathname);
   const section = sectionOf(pathname);
   const item = NAV_ITEMS.find((n) => n.id === section);
   useEffect(() => {
     document.title = (item ? t(item.label) + " · " : "") + "Snook Legend · " + t("Staff");
-  }, [item, t, tf]);
+  }, [item, t]);
   return (
-    <div className={"shell" + (navOpen ? " nav-open" : "")}>
+    <div className={"shell" + (navOpen ? " nav-open" : "") + (rail ? " rail" : "")}>
       <a className="skip-link" href="#main">{t("Skip to the page")}</a>
-      <Sidebar section={section} onClose={() => setNavOpen(false)} />
+      <Sidebar section={section} onClose={() => setNavOpen(false)} rail={rail} />
       <div className="scrim" aria-hidden onClick={() => setNavOpen(false)} />
       <div className="workspace">
-        <Topbar onMenu={toggleNav} menuOpen={navOpen} />
+        <Topbar onMenu={toggleNav} menuOpen={navOpen} section={section} pathname={pathname} />
         <main id="main" className="main" tabIndex={-1}>
           {children}
         </main>
@@ -129,75 +149,175 @@ function TabBar({ section, menuOpen, onMenu }: { section: string; menuOpen: bool
   );
 }
 
-function Sidebar({ section, onClose }: { section: string; onClose: () => void }) {
-  const { t, tn, tf, fmtNum } = useLocale();
+function Sidebar({ section, onClose, rail }: { section: string; onClose: () => void; rail: boolean }) {
+  const { t, tn, tf, fmtNum, fmtDuration } = useLocale();
   const me = useMe();
   const counts = useCounts();
+  const { folded } = useLayoutPrefs();
   const reachable = !(counts.error instanceof ApiError && counts.error.status === 0);
   const o = counts.data;
   const reports = o?.stored.open_reports || 0;
+  // The groups, each with its sections.
+  const groups: { name: string; items: NavItem[] }[] = [];
+  for (const n of navFor(me.role)) {
+    if ("group" in n) groups.push({ name: n.group, items: [] });
+    else groups[groups.length - 1]?.items.push(n);
+  }
+  const toggle = (name: string) => {
+    const set = new Set(folded);
+    if (set.has(name)) set.delete(name);
+    else set.add(name);
+    layoutPrefs.set({ folded: [...set] });
+  };
   return (
     <aside className="sidebar" id="sections" aria-label={t("Sections")}>
       <div className="sidebar-top">
-        <Link className="brand" href="/admin/dashboard">
+        <Link className="brand" href="/admin/dashboard" title={rail ? "Snook Legend · " + t("Staff portal") : undefined}>
           <BrandMark />
-          <div>
+          <span className="brand-text">
             <b>Snook Legend</b>
             <span>{t("Staff portal")}</span>
-          </div>
+          </span>
         </Link>
         <Btn label={t("Close")} kind="ghost sidebar-close" icon={X} iconOnly onClick={onClose} />
       </div>
       <nav>
-        {navFor(me.role).map((n, k) => {
-          if ("group" in n) return <div key={k} className="nav-group">{t(n.group)}</div>;
-          const c = n.count === "reports" ? reports : 0;
-          const Icon = n.icon;
-          const on = section === n.id;
+        {groups.map((g) => {
+          // The group of the page shown never hides it.
+          const open = !folded.includes(g.name) || g.items.some((n) => n.id === section);
+          const id = "nav-" + g.name.toLowerCase().replace(/\W+/g, "-");
           return (
-            <Link key={n.id} className={"nav-link" + (on ? " on" : "")} href={"/admin/" + n.id} aria-current={on ? "page" : undefined}>
-              <Icon className="icon" aria-hidden />
-              <span className="grow ellipsis">{t(n.label)}</span>
-              {c ? (
-                <span className="nav-count" title={tn(c, "{n} open report", "{n} open reports")}>
-                  {c > 99 ? "99+" : fmtNum(c)}
-                </span>
-              ) : null}
-            </Link>
+            <div key={g.name}>
+              <button type="button" className="nav-group" aria-expanded={open} aria-controls={id} onClick={() => toggle(g.name)}>
+                {t(g.name)}
+                <ChevronDown className="icon" aria-hidden />
+              </button>
+              <div className="nav-items" id={id} hidden={!open}>
+                {g.items.map((n) => {
+                  const c = n.count === "reports" ? reports : 0;
+                  const Icon = n.icon;
+                  const on = section === n.id;
+                  return (
+                    <Link key={n.id} className={"nav-link" + (on ? " on" : "")} href={"/admin/" + n.id} aria-current={on ? "page" : undefined}
+                      title={rail ? t(n.label) + (c ? " · " + tn(c, "{n} open report", "{n} open reports") : "") : undefined}>
+                      <Icon className="icon" aria-hidden />
+                      <span className="grow ellipsis">{t(n.label)}</span>
+                      {c ? (
+                        <span className="nav-count" title={tn(c, "{n} open report", "{n} open reports")}>
+                          {c > 99 ? "99+" : fmtNum(c)}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </nav>
       <div className="sidebar-foot">
-        <span className={"live-dot" + (reachable ? "" : " off")}>
-          {reachable ? (o ? tn(o.online, "{n} player online", "{n} players online") : t("Connected")) : t("Server unreachable")}
-        </span>
-        {o?.version ? <span>{tf("Server {version}", { version: o.version })}</span> : null}
+        <div className="server-card" title={o ? tf("Server {version}", { version: o.version }) : undefined}>
+          <span className={"live-dot" + (reachable ? "" : " off")}>
+            {reachable ? (o ? tn(o.online, "{n} player online", "{n} players online") : t("Connected")) : t("Server unreachable")}
+          </span>
+          {o?.version ? (
+            <span className="server-more">
+              {tf("Server {version}", { version: o.version })} · {tf("up for {time}", { time: fmtDuration(o.uptime_secs) })}
+            </span>
+          ) : null}
+        </div>
+        <Btn label={rail ? t("Expand the sidebar") : t("Collapse the sidebar")} kind="ghost sm rail-toggle" icon={rail ? PanelLeftOpen : PanelLeftClose} iconOnly
+          onClick={() => layoutPrefs.set({ rail: !rail })} />
       </div>
     </aside>
   );
 }
 
-function Topbar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
-  const { t, lang, setLang, theme, setTheme } = useLocale();
+/** Where the page is: its group, its section and, deeper, the player or
+ * the game. */
+function Crumbs({ section, pathname }: { section: string; pathname: string }) {
+  const { t } = useLocale();
+  const me = useMe();
+  let group = "";
+  let item: NavItem | undefined;
+  for (const n of navFor(me.role)) {
+    if ("group" in n) group = n.group;
+    else if (n.id === section) {
+      item = n;
+      break;
+    }
+  }
+  if (!item) return <nav className="topcrumbs" aria-label={t("You are here")} />;
+  const parts = pathname.split("/").filter(Boolean);
+  let deeper = parts[2] ? decodeURIComponentSafe(parts[2]) : "";
+  if (deeper && (section === "matches" || section === "doubles")) deeper = "#" + deeper;
+  const Icon = item.icon;
+  return (
+    <nav className="topcrumbs" aria-label={t("You are here")}>
+      <span className="hide-sm">{t(group)}</span>
+      <ChevronRight className="icon sep" aria-hidden />
+      {deeper ? (
+        <>
+          <Link href={"/admin/" + item.id} className="row" style={{ gap: 6, color: "inherit" }}>
+            <Icon className="icon" aria-hidden />
+            {t(item.label)}
+          </Link>
+          <ChevronRight className="icon sep" aria-hidden />
+          <b>{deeper}</b>
+        </>
+      ) : (
+        <b className="row" style={{ gap: 6 }}>
+          <Icon className="icon" aria-hidden />
+          {t(item.label)}
+        </b>
+      )}
+    </nav>
+  );
+}
+
+function decodeURIComponentSafe(s: string) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+function Topbar({ onMenu, menuOpen, section, pathname }: { onMenu: () => void; menuOpen: boolean; section: string; pathname: string }) {
+  const { t, tn, fmtNum, lang, setLang, theme, setTheme } = useLocale();
   const me = useMe();
   const router = useRouter();
   const dialogs = useDialogs();
+  const command = useCommand();
   const roleLabel = useRoleLabel();
+  const mod = useModKey();
+  const counts = useCounts().data;
+  const reports = counts?.stored.open_reports || 0;
   const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
   const themeLabel = theme === "dark" ? t("Light theme") : t("Dark theme");
   return (
     <header className="topbar">
       <Btn label={t("Menu")} kind="ghost menu-btn" icon={MenuIcon} iconOnly aria-expanded={menuOpen} aria-controls="sections" onClick={onMenu} />
-      <SearchBox />
+      <Crumbs section={section} pathname={pathname} />
+      <button type="button" className="search-trigger" onClick={() => command.open()} aria-label={t("Search or jump to…") + " (" + mod + "+K)"} aria-haspopup="dialog">
+        <Search className="icon" aria-hidden />
+        <span>{t("Search or jump to…")}</span>
+        <span className="keys" aria-hidden><kbd>{mod}</kbd><kbd>K</kbd></span>
+      </button>
       <div className="topbar-actions">
-        <select className="select lang-select hide-sm" aria-label={t("Language")} value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
-          {LANGS.map(([c, name]) => (
-            <option key={c} value={c}>{name}</option>
-          ))}
-        </select>
+        {counts ? (
+          <Link href="/admin/live" className="top-pill hide-md" title={t("Live")}>
+            <span className="live-dot" aria-hidden />
+            <b>{fmtNum(counts.online)}</b>
+            {t("online")}
+          </Link>
+        ) : null}
+        <span className="bell">
+          <Btn label={reports ? tn(reports, "{n} open report", "{n} open reports") : t("No open reports")} kind="ghost" icon={Flag} iconOnly
+            onClick={() => router.push("/admin/reports?status=open")} />
+          {reports ? <span className="bell-count" aria-hidden>{reports > 99 ? "99+" : fmtNum(reports)}</span> : null}
+        </span>
         <Btn label={themeLabel} kind="ghost" icon={theme === "dark" ? Sun : Moon} iconOnly onClick={toggleTheme} />
-        <Btn label={t("Keyboard shortcuts")} title={t("Keyboard shortcuts") + " (?)"} kind="ghost hide-sm" icon={Keyboard} iconOnly
-          onClick={() => dialogs.open((close) => <ShortcutsDialog onClose={close} />)} />
         <DropMenu
           trigger={
             <button className="btn ghost me-chip" type="button" aria-label={t("Account")}>
@@ -206,7 +326,7 @@ function Topbar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
                 <b>{me.username}</b>
                 <span className={me.role === "admin" ? "admin" : ""}>{roleLabel(me.role)}</span>
               </span>
-              <ChevronDown className="icon" aria-hidden />
+              <ChevronDown className="icon faint" aria-hidden />
             </button>
           }
           items={[
@@ -214,6 +334,7 @@ function Topbar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
             { label: t("Your account"), icon: ShieldCheck, onSelect: () => router.push("/admin/account") },
             { label: t("My player page"), icon: UserIcon, onSelect: () => router.push(playerHref(me.username)) },
             { label: themeLabel, icon: theme === "dark" ? Sun : Moon, onSelect: toggleTheme },
+            { label: t("Keyboard shortcuts"), icon: Keyboard, onSelect: () => dialogs.open((close) => <ShortcutsDialog onClose={close} />) },
             { group: t("Language") },
             ...LANGS.map(([c, name]) => ({ label: name + (c === lang ? " ✓" : ""), icon: Globe, onSelect: () => setLang(c) })),
             "-",
@@ -225,122 +346,10 @@ function Topbar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
   );
 }
 
-/** Players by name as you type; "#123" opens game 123 (only with "#": a
- * username may be all digits). */
-function SearchBox() {
-  const { t, tf, fmtNum } = useLocale();
-  const router = useRouter();
-  const viewer = useViewer();
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
-  const [sel, setSel] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const term = useDebounced(q.trim(), 200);
-  const found = useQuery({
-    queryKey: ["search", term],
-    queryFn: ({ signal }) => api<UsersPage>("/users?q=" + encodeURIComponent(term.replace(/^#/, "")) + "&sort=last_seen", { signal }),
-    enabled: !!term,
-    staleTime: 10000,
-  });
-  const game = q.trim().match(/^#(\d{1,18})$/);
-  const items: { key: string; node: ReactNode; go: () => void }[] = [];
-  // A stored game, or else a game being played (Live shows their numbers).
-  if (game) {
-    items.push({
-      key: "game",
-      node: <span className="row"><Play className="icon" aria-hidden />{tf("Watch game #{id}", { id: game[1] })}</span>,
-      go: () => viewer.open("/replay/" + game[1] + "/view", "/live/" + game[1] + "/view"),
-    });
-    items.push({
-      key: "match",
-      node: <span className="row"><ListOrdered className="icon" aria-hidden />{tf("Game #{id}, shot by shot", { id: game[1] })}</span>,
-      go: () => router.push("/admin/matches/" + game[1]),
-    });
-    items.push({
-      key: "doubles",
-      node: <span className="row"><UsersRound className="icon" aria-hidden />{tf("Doubles game #{id}", { id: game[1] })}</span>,
-      go: () => router.push("/admin/doubles/" + game[1]),
-    });
-  }
-  const data = term && term === q.trim() ? found.data : undefined;
-  for (const u of data?.users.slice(0, 7) || []) {
-    items.push({
-      key: "u" + u.id,
-      node: (
-        <span className="person grow">
-          <Avatar name={u.username} size="sm" code={u.avatar} />
-          <span className="person-name"><b>{u.username}</b><UserBadges u={u} /></span>
-          <span className="meta"><RatingPair p={u} /></span>
-        </span>
-      ),
-      go: () => router.push(playerHref(u.username)),
-    });
-  }
-  if (data && data.total > 7) {
-    items.push({ key: "all", node: <span className="muted">{tf("All {n} results", { n: fmtNum(data.total) })}</span>, go: () => router.push("/admin/players?q=" + encodeURIComponent(q.trim())) });
-  }
-  const shown = open && !!q.trim();
-  const choose = (k: number) => {
-    const it = items[k];
-    if (!it) return;
-    setOpen(false);
-    setQ("");
-    input.current?.blur();
-    it.go();
-  };
-  return (
-    <div className="search" role="search">
-      <Search className="icon lead" aria-hidden />
-      <input
-        ref={input}
-        id="global-search"
-        className="input"
-        type="search"
-        placeholder={t("Search players, or #game number")}
-        aria-label={t("Search")}
-        autoComplete="off"
-        spellCheck={false}
-        role="combobox"
-        aria-expanded={shown}
-        aria-controls="search-results"
-        aria-activedescendant={shown && items[sel] ? "sr-" + items[sel].key : undefined}
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setSel(0);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(items.length - 1, s + 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
-          else if (e.key === "Enter") {
-            e.preventDefault();
-            if (items[sel]) choose(sel);
-            else if (q.trim()) { router.push("/admin/players?q=" + encodeURIComponent(q.trim())); setOpen(false); }
-          } else if (e.key === "Escape") { setOpen(false); input.current?.blur(); }
-        }}
-      />
-      <kbd aria-hidden>/</kbd>
-      {shown ? (
-        <div className="search-results" role="listbox" id="search-results">
-          {items.map((it, k) => (
-            <button key={it.key} id={"sr-" + it.key} type="button" role="option" aria-selected={k === sel} tabIndex={-1}
-              className={"result" + (k === sel ? " sel" : "")} onMouseDown={(e) => { e.preventDefault(); choose(k); }} onMouseEnter={() => setSel(k)}>
-              {it.node}
-            </button>
-          ))}
-          {!items.length ? <div className="hint">{found.isFetching || term !== q.trim() ? t("Searching…") : t("No player by that name.")}</div> : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   const { t, tf } = useLocale();
   const me = useMe();
+  const mod = useModKey();
   const row = (label: string, ...keys: string[]) => (
     <div className="sc" key={label}>
       <span>{label}</span>
@@ -351,9 +360,11 @@ function ShortcutsDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t("Keyboard shortcuts")} icon={Keyboard} onClose={onClose}
       footer={<button type="button" data-primary className="btn primary" onClick={onClose}>{t("Close")}</button>}>
       <div className="shortcuts">
+        {row(t("Search or jump to…"), mod, "K")}
         {row(t("Search players"), "/")}
         {row(t("This list"), "?")}
         {row(t("Close a dialog or the replay"), "Esc")}
+        {row(t("Fold or unfold the sidebar"), "[")}
         {navItemsFor(me.role).map((n) => row(tf("Go to {page}", { page: t(n.label) }), "g", n.key))}
         {row(t("Replay: play or pause"), t("Space"))}
         {row(t("Replay: previous or next stroke"), "←", "→")}
@@ -363,21 +374,24 @@ function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** "/" searches, "?" lists the shortcuts, "g" then a letter goes to a page. */
+/** "/" searches, "?" lists the shortcuts, "[" folds the sidebar, "g" then
+ * a letter goes to a page. */
 function useShortcuts() {
   const router = useRouter();
   const me = useMe();
   const dialogs = useDialogs();
   const viewer = useViewer();
+  const command = useCommand();
   const pendingG = useRef(0);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (viewer.isOpen || dialogs.count || document.querySelector("[role=dialog], [role=menu]")) return;
+      if (viewer.isOpen || dialogs.count || command.isOpen || document.querySelector("[role=dialog], [role=menu]")) return;
       const a = document.activeElement;
       const typing = !!a && (["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName) || (a as HTMLElement).isContentEditable);
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "/") { e.preventDefault(); document.getElementById("global-search")?.focus(); return; }
+      if (e.key === "/") { e.preventDefault(); command.open(); return; }
       if (e.key === "?") { e.preventDefault(); dialogs.open((close) => <ShortcutsDialog onClose={close} />); return; }
+      if (e.key === "[") { e.preventDefault(); layoutPrefs.set({ rail: !layoutPrefs.get().rail }); return; }
       if (e.key === "g") { pendingG.current = Date.now(); return; }
       if (Date.now() - pendingG.current < 1200) {
         pendingG.current = 0;
@@ -387,5 +401,5 @@ function useShortcuts() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router, dialogs, viewer.isOpen, me.role]);
+  }, [router, dialogs, viewer.isOpen, me.role, command]);
 }

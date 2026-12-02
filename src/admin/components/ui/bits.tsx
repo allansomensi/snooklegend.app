@@ -1,7 +1,7 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { CircleCheck, Globe, Info, RefreshCw, Shield, TriangleAlert, Ban, MicOff, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CircleCheck, Globe, Info, Minus, RefreshCw, Shield, TriangleAlert, Ban, MicOff, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { avatarSrc } from "@/admin/lib/avatars";
@@ -10,6 +10,7 @@ import { hue, nowSecs } from "@/admin/lib/format";
 import { RULES, recordOf } from "@/admin/lib/rules";
 import type { PerRules, Records, Role, RulesId, UserRow } from "@/admin/lib/types";
 import { useLocale } from "../providers/locale";
+import { Sparkline } from "./charts";
 
 // ------------------------------------------------------------- controls
 
@@ -166,10 +167,23 @@ export function clickable(fn: () => void) {
 
 // --------------------------------------------------------------- layout
 
-export function PageHead({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+export function PageHead({ title, sub, children, eyebrow, icon: Icon }: {
+  title: ReactNode;
+  sub?: ReactNode;
+  children?: ReactNode;
+  /** A word above the title (the section the page is in). */
+  eyebrow?: ReactNode;
+  icon?: LucideIcon;
+}) {
   return (
     <div className="page-head">
       <div>
+        {eyebrow ? (
+          <div className="eyebrow">
+            {Icon ? <Icon className="icon" aria-hidden /> : null}
+            {eyebrow}
+          </div>
+        ) : null}
         <h1>{title}</h1>
         {sub ? <div className="sub">{sub}</div> : null}
       </div>
@@ -182,25 +196,63 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <section className={("card " + className).trim()}>{children}</section>;
 }
 
-export function CardHead({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+export function CardHead({ title, sub, children, icon: Icon }: { title: ReactNode; sub?: ReactNode; children?: ReactNode; icon?: LucideIcon }) {
   return (
     <div className="card-head">
-      <div>
-        <h3>{title}</h3>
-        {sub ? <div className="sub">{sub}</div> : null}
+      <div className="card-title">
+        {Icon ? (
+          <span className="card-icon" aria-hidden>
+            <Icon className="icon" />
+          </span>
+        ) : null}
+        <div>
+          <h3>{title}</h3>
+          {sub ? <div className="sub">{sub}</div> : null}
+        </div>
       </div>
       {children ? <div className="row">{children}</div> : null}
     </div>
   );
 }
 
-export function Kpi({ label, value, sub, icon: Icon, tone = "", href }: {
+/** A change against a period before: an arrow, the figure, green when it
+ * goes the good way (`good`: up by default), red the other. */
+export function Delta({ value, pct, good = "up", pill, title }: { value: number; pct?: boolean; good?: "up" | "down"; pill?: boolean; title?: string }) {
+  const { fmtNum, fmtPct } = useLocale();
+  const dir = value > 0 ? "up" : value < 0 ? "down" : "flat";
+  const tone = dir === "flat" ? "flat" : dir === good ? "up" : "down";
+  const Icon = dir === "up" ? ArrowUpRight : dir === "down" ? ArrowDownRight : Minus;
+  const text = (value > 0 ? "+" : value < 0 ? "−" : "") + (pct ? fmtPct(Math.abs(value)) : fmtNum(Math.abs(value)));
+  return (
+    <span className={"delta " + tone + (pill ? " pill" : "")} title={title}>
+      <Icon className="icon" aria-hidden />
+      {text}
+    </span>
+  );
+}
+
+/** A share of a whole as a thin bar. */
+export function Meter({ value, max = 100, tone = "", label }: { value: number; max?: number; tone?: string; label?: string }) {
+  const w = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  return (
+    <div className={("meter " + tone).trim()} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}>
+      <i style={{ width: w + "%" }} />
+    </div>
+  );
+}
+
+export function Kpi({ label, value, sub, icon: Icon, tone = "", href, delta, spark, title }: {
   label: string;
   value: ReactNode;
   sub?: ReactNode;
   icon?: LucideIcon;
   tone?: string;
   href?: string;
+  /** A change shown beside the value (see `Delta`). */
+  delta?: ReactNode;
+  /** The last days of the figure, drawn small under it. */
+  spark?: number[];
+  title?: string;
 }) {
   const inner = (
     <>
@@ -212,16 +264,24 @@ export function Kpi({ label, value, sub, icon: Icon, tone = "", href }: {
           </span>
         ) : null}
       </div>
-      <div className="kpi-value">{value}</div>
+      <div className="kpi-line">
+        <div className="kpi-value">{value}</div>
+        {delta}
+      </div>
       {sub ? <div className="kpi-sub">{sub}</div> : null}
+      {spark && spark.length > 1 ? (
+        <div className="kpi-spark">
+          <Sparkline values={spark} tone={tone} />
+        </div>
+      ) : null}
     </>
   );
   return href ? (
-    <Link href={href} className="card kpi link">
+    <Link href={href} className="card kpi link" title={title}>
       {inner}
     </Link>
   ) : (
-    <div className="card kpi">{inner}</div>
+    <div className="card kpi" title={title}>{inner}</div>
   );
 }
 
@@ -262,9 +322,9 @@ export function DataTable({ headers, children, className, cards = true, lead = 1
   );
 }
 
-export function Empty({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text?: string | null }) {
+export function Empty({ icon: Icon, title, text, compact }: { icon: LucideIcon; title: string; text?: string | null; compact?: boolean }) {
   return (
-    <div className="empty-state">
+    <div className={"empty-state" + (compact ? " compact" : "")}>
       <div className="empty-icon">
         <Icon className="icon" aria-hidden />
       </div>
@@ -300,16 +360,20 @@ export function HealthRow({ ok, text, side, warnOnly }: { ok: boolean; text: Rea
 }
 
 export function PageLoading() {
+  const { t } = useLocale();
   return (
-    <div className="page-loading" aria-busy="true">
-      <div className="skeleton line" />
+    <div className="page-loading" aria-busy="true" aria-label={t("Loading…")}>
+      <div className="skeleton title" />
       <div className="kpis">
         {[0, 1, 2, 3].map((k) => (
           <div key={k} className="skeleton block" />
         ))}
       </div>
-      <div className="skeleton block" />
-      <div className="skeleton block" />
+      <div className="skeleton tall" />
+      <div className="grid-2">
+        <div className="skeleton block" />
+        <div className="skeleton block" />
+      </div>
     </div>
   );
 }
@@ -353,7 +417,7 @@ export function Badge({ children, kind = "", icon: Icon, title }: { children?: R
 
 /** A player's picture: the game's (`code`, from the API) or, without
  * one, their initial on a colour of their name. */
-export function Avatar({ name, size = "", code }: { name: string; size?: "" | "sm" | "lg"; code?: string | null }) {
+export function Avatar({ name, size = "", code }: { name: string; size?: "" | "xs" | "sm" | "lg"; code?: string | null }) {
   const src = avatarSrc(code);
   if (src) {
     return (
