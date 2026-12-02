@@ -78,7 +78,7 @@ export function PlayerOverview({ d }: { d: UserDetail }) {
       <div className="kpis cols-4">
         <Kpi label={t("Casual games")} value={fmtNum(u.casual_games)} sub={t("not rated")} icon={Users} />
         <Kpi label={t("Potting")} value={pot} sub={c.best_run ? tf("best run {n}", { n: c.best_run }) : t("no shot kept yet")} icon={Target} />
-        <Kpi label={t("Games left unfinished")} value={fmtNum(u.abandons)} sub={u.abandons > 3 ? t("more than usual") : null} icon={UserX}
+        <Kpi label={t("Games left unfinished")} value={fmtNum(u.abandons)} sub={u.abandons > 3 ? t("more than usual") : t("within the usual")} icon={UserX}
           tone={u.abandons > 3 ? "danger" : ""} />
         <Kpi label={t("Name changes")} value={tf("{n} of {max}", { n: u.name_changes, max: 3 })} sub={t("their own, in the game")} icon={Pencil} />
       </div>
@@ -212,20 +212,36 @@ function NetworkCard({ d }: { d: UserDetail }) {
   const hidden = d.addresses === null;
   const a = d.addresses || null;
   const unknown = <span className="faint">{t("Not recorded")}</span>;
+  const same = !!a?.current && a.current === a.register;
   return (
     <section className="card" id={NETWORK_ID} aria-labelledby={NETWORK_ID + "-title"}>
-      <CardHead title={<span id={NETWORK_ID + "-title"}>{t("Network")}</span>} sub={t("The addresses (IP) the server keeps for this account")} icon={Network} />
+      <CardHead title={<span id={NETWORK_ID + "-title"}>{t("Network")}</span>} icon={Network}
+        sub={hidden ? null : t("The addresses (IP) the server keeps for this account")} />
       <div className="pl-net">
-        <div className="pl-net-row">
-          <span className="pl-net-label">{t("Made from")}<small>{t("when the account was created")}</small></span>
-          <span className="pl-net-value">{hidden ? <AdminOnly /> : a?.register ? <IpValue ip={a.register} /> : unknown}</span>
-        </div>
-        <div className="pl-net-row">
-          <span className="pl-net-label">{t("Connected from")}<small>{t("right now")}</small></span>
-          <span className="pl-net-value">
-            {hidden ? <AdminOnly /> : a?.current ? <IpValue ip={a.current} /> : d.user.online && !a ? unknown : <span className="faint">{t("Not connected")}</span>}
-          </span>
-        </div>
+        {hidden ? (
+          <div className="pl-net-row">
+            <span className="pl-net-label">{t("Addresses")}<small>{t("at sign-up and now")}</small></span>
+            <span className="pl-net-value"><AdminOnly /></span>
+          </div>
+        ) : (
+          <>
+            <div className="pl-net-row">
+              <span className="pl-net-label">{t("Made from")}<small>{t("when the account was created")}</small></span>
+              <span className="pl-net-value">{a?.register ? <IpValue ip={a.register} /> : unknown}</span>
+            </div>
+            <div className="pl-net-row">
+              <span className="pl-net-label">{t("Connected from")}<small>{t("right now")}</small></span>
+              <span className="pl-net-value">
+                {a?.current ? (
+                  <>
+                    <IpValue ip={a.current} link={!same} />
+                    {same ? <span className="faint">{t("the same one it was made from")}</span> : null}
+                  </>
+                ) : d.user.online && !a ? unknown : <span className="faint">{t("Not connected")}</span>}
+              </span>
+            </div>
+          </>
+        )}
         <div className="pl-net-sub">
           <h4>
             {t("Other accounts made from the same address")}

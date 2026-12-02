@@ -69,7 +69,7 @@
   .qr { width: min(196px, 60vw); height: auto; border-radius: 10px; display: block; box-shadow: 0 0 0 1px var(--border), var(--shadow-md); }
   .two-step-key { display: grid; gap: 4px; justify-items: center; }
   .two-step-key code {
-    font-size: 14.5px; letter-spacing: .06em; word-break: break-all; text-align: center; user-select: all; color: var(--text);
+    font-size: 14.5px; letter-spacing: .06em; overflow-wrap: anywhere; text-align: center; user-select: all; color: var(--text);
     padding: 6px 10px; border-radius: 8px; background: var(--surface); border: 1px dashed var(--border-strong); width: 100%;
   }
   .two-step-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -154,7 +154,8 @@
     .adm-acc-head .avatar.lg { width: 46px; height: 46px; font-size: 19px; }
     .adm-acc-row { flex-wrap: wrap; padding: 14px 16px; align-items: flex-start; }
     .adm-acc-row > .btn { flex-basis: 100%; min-height: 42px; }
-    .adm-device { flex-wrap: wrap; padding: 12px 16px; align-items: flex-start; }
-    .adm-device > .btn { margin-left: 52px; }
+    .adm-device { flex-wrap: wrap; padding: 12px 16px; align-items: flex-start; row-gap: 6px; }
+    .adm-device .adm-acc-main { flex: 1 1 calc(100% - 60px); }
+    .adm-device > .btn { margin-left: 50px; }
   }
 }

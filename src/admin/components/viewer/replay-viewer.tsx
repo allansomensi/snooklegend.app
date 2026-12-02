@@ -8,9 +8,10 @@ import { downloadReplay } from "@/admin/lib/download";
 import { useGameEnd } from "@/admin/lib/games";
 import type { ReplayView, Stroke } from "@/admin/lib/types";
 import "@/admin/styles/business.css";
+import "@/admin/styles/modes.css";
 import { useLocale } from "../providers/locale";
 import { useToasts } from "../providers/toasts";
-import { AlertBox, Btn, RulesBadge, Spinner, clickable } from "../ui/bits";
+import { AlertBox, Badge, Btn, RulesBadge, Spinner, clickable } from "../ui/bits";
 import { isFoulStroke, strokeWords } from "./strokes";
 
 const BALL_COLORS = ["#f4efe2", "#f2c200", "#2051c9", "#d42a2a", "#6c2fa3", "#f07a1a", "#1d8a3a", "#8a2323", "#141414"];
@@ -60,7 +61,7 @@ export default function ReplayViewer({ path, fallback, onClose }: { path: string
       <Dialog.Portal>
         <Dialog.Overlay className="viewer">
           <Dialog.Content
-            className="viewer-card card"
+            className="viewer-card card adm-viewer"
             aria-describedby={undefined}
             // The keyboard moves into the viewer while it loads.
             onOpenAutoFocus={(e) => {
@@ -74,14 +75,14 @@ export default function ReplayViewer({ path, fallback, onClose }: { path: string
               <>
                 <Dialog.Title className="sr-only">{t("Replay")}</Dialog.Title>
                 {state.error ? (
-                  <>
+                  <div className="adm-v-error">
                     <AlertBox tone="danger" title={t("The game couldn't be opened")} text={state.error} />
                     <div className="row">
                       <button ref={closeBtn} type="button" className="btn" onClick={onClose}>{t("Close")}</button>
                     </div>
-                  </>
+                  </div>
                 ) : (
-                  <div ref={wait} className="viewer-wait" role="status" tabIndex={-1}>
+                  <div ref={wait} className="viewer-wait adm-v-wait" role="status" tabIndex={-1}>
                     <Spinner />
                     {t("Rebuilding the game…")}
                   </div>
@@ -287,46 +288,58 @@ function Player({ data, onClose }: { data: ReplayView; onClose: () => void }) {
   const frameCount = frames(view.k).length;
   const matchId = m.id;
 
+  const [who, what] = cur ? words.summary(cur, names) : ["", ""];
   return (
-    <div className="viewer-inner" onKeyDown={onKeyDown}>
-      <div className="viewer-head">
-        <div className="viewer-title">
+    <div className="viewer-inner adm-v" onKeyDown={onKeyDown}>
+      <div className="viewer-head adm-v-head">
+        <div className="viewer-title adm-v-title">
           <Dialog.Title asChild>
-            <b>{names[0] + " × " + names[1]}</b>
+            <h2 className="adm-v-names">
+              <span className="seat0">{names[0]}</span>
+              <span className="adm-v-x">×</span>
+              <span className="seat1">{names[1]}</span>
+            </h2>
           </Dialog.Title>
-          <span className="muted row">
+          <span className="adm-v-meta">
             <RulesBadge rules={data.rules} long />
-            {[m.live ? t("in progress") : m.rated ? t("rated") : t("casual"), m.live ? t("so far") : fmtDate(m.at), matchId ? "#" + matchId : null]
-              .filter(Boolean)
-              .join(" · ")}
+            {m.live ? <Badge kind="success dot">{t("Live")}</Badge> : m.rated ? <Badge kind="accent">{t("Rated")}</Badge> : <Badge>{t("Casual")}</Badge>}
+            <span>{m.live ? t("so far") : fmtDate(m.at)}</span>
+            {matchId ? <span className="mono">#{matchId}</span> : null}
           </span>
         </div>
-        <div className="row">
+        <div className="adm-v-actions">
           {matchId && !m.live ? (
-            <Btn label={t("Download")} kind="sm ghost" icon={Download}
+            <Btn label={t("Download")} kind="sm" icon={Download}
               onClick={() => downloadReplay(matchId).catch((e) => toast(e instanceof Error ? e.message : String(e), "error"))} />
           ) : null}
           <Btn label={t("Close") + " (Esc)"} kind="ghost" icon={X} iconOnly onClick={onClose} />
         </div>
       </div>
-      <div className="viewer-body">
-        <div className="viewer-stage">
-          <Table data={data} balls={balls} />
-          <input ref={scrub} type="range" min={0} max={frameCount} defaultValue={0} className="scrub" aria-label={t("Position in the stroke")}
+      <div className="viewer-body adm-v-body">
+        <div className="viewer-stage adm-v-stage">
+          <div className="adm-v-table">
+            <Table data={data} balls={balls} />
+          </div>
+          <input ref={scrub} type="range" min={0} max={frameCount} defaultValue={0} className="scrub adm-v-scrub" aria-label={t("Position in the stroke")}
             disabled={frameCount === 0}
             onChange={(e) => {
               pause();
               seek(st.current.k, Number(e.currentTarget.value));
             }} />
-          <div className="viewer-controls">
-            <Btn label={t("Previous stroke") + " (←)"} icon={ChevronLeft} iconOnly disabled={view.k === 0 && view.f === 0} onClick={() => stepStroke(-1)} />
-            <button type="button" className="btn" title={t("One frame back") + " (,)"} aria-label={t("One frame back")} onClick={() => stepFrame(-1)}>‹</button>
-            <button ref={playBtn} type="button" className="btn primary play" title={t("Play or pause") + " (" + t("Space") + ")"} aria-pressed={view.playing} onClick={toggle}>
-              {view.playing ? <Pause className="icon" aria-hidden /> : <Play className="icon" aria-hidden />}
-              {view.playing ? t("Pause") : t("Play")}
-            </button>
-            <button type="button" className="btn" title={t("One frame forward") + " (.)"} aria-label={t("One frame forward")} onClick={() => stepFrame(1)}>›</button>
-            <Btn label={t("Next stroke") + " (→)"} icon={ChevronRight} iconOnly disabled={view.k >= strokes.length} onClick={() => stepStroke(1)} />
+          <div className="viewer-controls adm-v-controls">
+            <div className="adm-v-transport" role="group" aria-label={t("Replay")}>
+              <Btn label={t("Previous stroke") + " (←)"} icon={ChevronLeft} iconOnly disabled={view.k === 0 && view.f === 0} onClick={() => stepStroke(-1)} />
+              <button type="button" className="btn" title={t("One frame back") + " (,)"} aria-label={t("One frame back")} onClick={() => stepFrame(-1)}>‹</button>
+              <button ref={playBtn} type="button" className="btn primary play" title={t("Play or pause") + " (" + t("Space") + ")"} aria-pressed={view.playing} onClick={toggle}>
+                {view.playing ? <Pause className="icon" aria-hidden /> : <Play className="icon" aria-hidden />}
+                {view.playing ? t("Pause") : t("Play")}
+              </button>
+              <button type="button" className="btn" title={t("One frame forward") + " (.)"} aria-label={t("One frame forward")} onClick={() => stepFrame(1)}>›</button>
+              <Btn label={t("Next stroke") + " (→)"} icon={ChevronRight} iconOnly disabled={view.k >= strokes.length} onClick={() => stepStroke(1)} />
+            </div>
+            <span className="adm-v-count">
+              {cur ? tf("Stroke {n} of {total}", { n: view.k + 1, total: strokes.length }) : t("End of the game")}
+            </span>
             <select className="select" aria-label={t("Speed")} value={speed}
               onChange={(e) => {
                 setSpeed(e.target.value);
@@ -335,24 +348,34 @@ function Player({ data, onClose }: { data: ReplayView; onClose: () => void }) {
               {SPEEDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
-          <div className="viewer-status">
+          <div className={"viewer-status adm-v-status" + (cur && isFoulStroke(cur) ? " foul" : "")}>
             {cur ? (
               <>
-                <b>{tf("Stroke {n} of {total}", { n: view.k + 1, total: strokes.length })}</b>
-                {" · " + words.summary(cur, names).join(" · ")}
+                <div className="adm-v-line">
+                  <b className={"adm-v-who seat" + cur.seat}>{who}</b>
+                  <span>{what}</span>
+                </div>
                 <div className="muted details">{words.details(cur, data.rules).join(" · ")}</div>
               </>
             ) : (
-              <>
+              <div className="adm-v-line">
                 <b>{t("End of the game")}</b>
-                {" · " + over}
-              </>
+                <span>{over}</span>
+              </div>
             )}
           </div>
         </div>
-        <div className="viewer-side">
-          <div className="side-head">{tn(strokes.length, "{n} stroke", "{n} strokes") + " · " + over}</div>
+        <div className="viewer-side adm-v-side">
+          <div className="side-head adm-v-side-head">
+            <b>{tn(strokes.length, "{n} stroke", "{n} strokes")}</b>
+            <span>{over}</span>
+          </div>
           <StrokeList strokes={strokes} names={names} current={view.k} follow={view.playing} words={words} onPick={pick} />
+          <div className="adm-v-keys" aria-hidden>
+            <span><kbd>{t("Space")}</kbd>{t("Play or pause")}</span>
+            <span><kbd>←</kbd><kbd>→</kbd>{t("Strokes")}</span>
+            <span><kbd>,</kbd><kbd>.</kbd>{t("Frames")}</span>
+          </div>
         </div>
       </div>
       {data.error ? <AlertBox tone="warning" title={t("The replay stops early")} text={data.error} /> : null}

@@ -33,6 +33,9 @@ export default function PlayersPage() {
   const filter = get("filter", "all");
   const sort = get("sort", "newest");
   const pageNo = Math.max(0, Number(get("page")) || 0);
+  // An address finds every account made from it or connected from it now:
+  // the server leaves the filter and the order out then.
+  const ip = admin && isIp(q);
   const users = useApi<UsersPage>("/users?" + new URLSearchParams({ q, filter, sort, page: String(pageNo) }), { placeholderData: (prev) => prev });
   return (
     <div>
@@ -48,14 +51,17 @@ export default function PlayersPage() {
           <input className="input" type="search" placeholder={admin ? t("Name, e-mail or IP address") : t("Name")} aria-label={t("Search players")}
             value={search} onChange={(e) => setSearch(e.target.value)} spellCheck={false} autoComplete="off" />
         </label>
-        <Segmented options={FILTERS.map(([v, l]) => [v, t(l)] as [string, string])} value={filter} onChange={(v) => set({ filter: v === "all" ? null : v, page: null })} name={t("Filter")} />
-        <select className="select pl-sort" aria-label={t("Order")} value={sort} onChange={(e) => set({ sort: e.target.value === "newest" ? null : e.target.value, page: null })}>
-          {SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
-        </select>
+        <fieldset className="pl-filters" disabled={ip}>
+          {ip ? <legend className="sr-only">{t("the filter and the order don't apply")}</legend> : null}
+          <Segmented options={FILTERS.map(([v, l]) => [v, t(l)] as [string, string])} value={filter} onChange={(v) => set({ filter: v === "all" ? null : v, page: null })} name={t("Filter")} />
+          <select className="select pl-sort" aria-label={t("Order")} value={sort} onChange={(e) => set({ sort: e.target.value === "newest" ? null : e.target.value, page: null })}>
+            {SORTS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+          </select>
+        </fieldset>
       </div>
       <Loaded queries={[users]}>
         {(d) => (
-          <PlayerList d={d} q={q} ip={admin && isIp(q)} filtered={filter !== "all"} pageNo={pageNo} stale={users.isPlaceholderData}
+          <PlayerList d={d} q={q} ip={ip} filtered={filter !== "all"} pageNo={pageNo} stale={users.isPlaceholderData}
             onPage={(p) => set({ page: p || null })} onClear={() => setSearch("")} />
         )}
       </Loaded>
@@ -81,7 +87,8 @@ function PlayerList({ d, q, ip, filtered, pageNo, stale, onPage, onClear }: {
   const from = d.total ? pageNo * d.per_page + 1 : 0;
   const to = Math.min(d.total, (pageNo + 1) * d.per_page);
   const rulesHead = (r: RulesId): Header => ({ label: <span className="th-rules"><RulesMark rules={r} />{rulesShort(r)}</span>, text: rulesShort(r), cls: "num" });
-  const count = q && !ip ? tn(d.total, "{n} account matches “{q}”", "{n} accounts match “{q}”").replace("{q}", q) : tn(d.total, "{n} account", "{n} accounts");
+  const count = q && !ip ? tn(d.total, "{n} account matches “{q}”", "{n} accounts match “{q}”").replace("{q}", () => q) : tn(d.total, "{n} account", "{n} accounts");
+  const v6 = q.includes(":");
   return (
     <Card className={"pl-list" + (stale ? " is-stale" : "")}>
       <div className="pl-results" aria-live="polite">
@@ -90,7 +97,11 @@ function PlayerList({ d, q, ip, filtered, pageNo, stale, onPage, onClear }: {
             <span className="pl-results-icon" aria-hidden><Network className="icon" /></span>
             <span>
               <b>{rich(t("Accounts made from {ip} or connected from it now"), { ip: <span className="ip">{q}</span> })}</b>
-              <span className="faint">{tn(d.total, "{n} account", "{n} accounts")}</span>
+              <span className="faint">
+                {tn(d.total, "{n} account", "{n} accounts")}
+                {v6 ? " · " + t("its whole /64 network") : ""}
+                {" · " + t("the filter and the order don't apply")}
+              </span>
             </span>
           </span>
         ) : (
@@ -122,7 +133,7 @@ function PlayerList({ d, q, ip, filtered, pageNo, stale, onPage, onClear }: {
         </DataTable>
       ) : ip ? (
         <Empty icon={Network} title={t("No account from this address")}
-          text={t("No account was made from it, and nobody is connected from it now.") + (q.includes(":") ? " " + t("An IPv6 address stands for its /64 network.") : "")} />
+          text={t("No account was made from it, and nobody is connected from it now.")} />
       ) : (
         <Empty icon={Users} title={t("No players found")} text={q ? t("Try another name, or another filter.") : filtered ? t("Nobody matches this filter.") : null} />
       )}

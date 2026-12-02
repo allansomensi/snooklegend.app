@@ -228,7 +228,7 @@ function SettingsView({ settings }: { settings: Setting[] }) {
                 onClick={() => setCurrent(g)}>
                 <Icon className="icon" aria-hidden />
                 <span className="grow ellipsis">{t(m?.[1] || g)}</span>
-                {mine ? <i className="adm-set-dot" title={tn(mine, "{n} not at the built-in value", "{n} not at the built-in value")} /> : null}
+                {mine ? <i className="adm-set-dot" title={tn(mine, "{n} setting changed", "{n} settings changed")} /> : null}
                 <span className="adm-set-count">{fmtNum(n)}</span>
               </a>
             );
@@ -328,7 +328,7 @@ function SettingRow({ s }: { s: Setting }) {
   }
 
   return (
-    <div className={"adm-set-row" + (s.source === "portal" ? " mine" : "")} id={"setting-" + s.key}>
+    <div className={"adm-set-row" + (s.source === "portal" ? " mine" : "") + (admin ? "" : " ro")} id={"setting-" + s.key}>
       <div className="adm-set-about">
         <b className="adm-set-name">{name}</b>
         <p className="adm-set-text">{text}</p>

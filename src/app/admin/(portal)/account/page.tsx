@@ -166,9 +166,7 @@ export default function AccountPage() {
 
               <Card>
                 <CardHead title={t("Devices kept signed in")} icon={Monitor}
-                  sub={tf("They stay signed in until {n} days without use. Choose “Keep me signed in on this device” when you sign in.", { n: s.device_days })}>
-                  {s.devices.length ? <Badge>{fmtNum(s.devices.length)}</Badge> : null}
-                </CardHead>
+                  sub={tf("They stay signed in until {n} days without use. Choose “Keep me signed in on this device” when you sign in.", { n: s.device_days })} />
                 {s.devices.length === 0 ? (
                   <Empty icon={Smartphone} title={t("No device kept signed in")} text={t("This tab signs out after 8 hours.")} compact />
                 ) : (

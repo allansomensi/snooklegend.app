@@ -180,7 +180,7 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
               )}
             </div>
           ) : null}
-          <div>
+          <div className="pl-fact-minor">
             <dt>{t("Account ID")}</dt>
             <dd className="mono">{u.id}</dd>
           </div>

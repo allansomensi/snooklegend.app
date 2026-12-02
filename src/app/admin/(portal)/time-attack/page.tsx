@@ -81,7 +81,7 @@ function Week({ w, stale, limit, onWeek, onAll }: { w: ClockWeek; stale: boolean
           text={tf("Its prizes were paid with the settings of its Monday, not those shown here: the coin ledger has them (reference time_attack:{week}:1, :2, :3).", { week: w.week })} />
       ) : null}
 
-      <div className="kpis cols-3">
+      <div className="kpis cols-3 adm-kpis3">
         <Kpi label={t("Players")} value={fmtNum(w.players)} sub={current ? tf("ends {when}", { when: ago(w.ends_at) }) : tf("ended {when}", { when: fmtDate(w.ends_at) })} icon={Users} tone="success" />
         <Kpi label={t("Quickest")} value={w.board[0] ? <span className="clock-time">{w.board[0].time}</span> : "—"} sub={w.board[0]?.username || t("nobody yet")} icon={Timer} tone="info" />
         <Kpi label={current ? t("Prizes") : t("Prizes set now")} value={w.prizes.some((p) => p > 0) ? w.prizes.map((p) => fmtNum(p)).join(" · ") : t("None")}
