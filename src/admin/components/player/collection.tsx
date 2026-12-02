@@ -35,14 +35,14 @@ function CollectionView({ c, d }: { c: Collection; d: UserDetail }) {
   const count = (r: string) => items.filter((i) => i.rarity === r).length;
   return (
     <div className="stack">
-      <div className="kpis">
+      <div className="kpis cols-4">
         <Kpi label={t("Items")} value={fmtNum(items.length)} sub={tn(items.filter((i) => i.bound).length, "{n} bound to them", "{n} bound to them")} icon={Package} tone="info" />
         {RARITIES.slice(1).map((r) => (
           <Kpi key={r} label={words.rarity(r)} value={fmtNum(count(r))} icon={Gift} tone={r === "legendary" ? "warning" : r === "epic" ? "danger" : "info"} />
         ))}
       </div>
       <Card>
-        <CardHead title={t("Collection")} sub={t("Free items and those VIP members use while VIP are not listed")}>
+        <CardHead title={t("Collection")} sub={t("Free items and those VIP members use while VIP are not listed")} icon={Package}>
           {admin && !u.deleted_at ? <Btn label={t("Give an item")} kind="sm" icon={Gift} onClick={() => void actions.item(u)} /> : null}
         </CardHead>
         {items.length ? (
@@ -84,7 +84,7 @@ function CollectionView({ c, d }: { c: Collection; d: UserDetail }) {
                   ))}
                 </div>
               ) : (
-                <Empty icon={Package} title={t("No item matches")} />
+                <Empty compact icon={Package} title={t("No item matches")} text={t("Try another category, rarity or way.")} />
               )}
             </div>
           </>

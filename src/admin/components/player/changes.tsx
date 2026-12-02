@@ -22,13 +22,13 @@ export function PlayerChanges({ d }: { d: UserDetail }) {
   return (
     <div className="stack">
       <Card>
-        <CardHead title={t("Names and countries")} sub={t("Kept from 0.12 on; the player sees them on their profile")} />
+        <CardHead title={t("Names and countries")} sub={t("Kept from 0.12 on; the player sees them on their profile")} icon={Pencil} />
         {renames.length ? (
           <DataTable headers={[t("When"), t("What changed"), t("Before"), t("After"), t("By")]}>
             {renames.map((c, k) => (
               <tr key={k}>
                 <td className="nowrap">{fmtDate(c.at)}</td>
-                <td>{c.kind === "country" ? <Badge kind="info" icon={Globe}>{t("Country")}</Badge> : <Badge kind="accent" icon={Pencil}>{t("Name")}</Badge>}</td>
+                <td>{c.kind === "country" ? <Badge kind="info" icon={Globe}>{t("Profile country")}</Badge> : <Badge kind="accent" icon={Pencil}>{t("Name")}</Badge>}</td>
                 <td>{c.kind === "country" ? <Country code={c.old} /> : <span className="mono">{c.old || "—"}</span>}</td>
                 <td>{c.kind === "country" ? <Country code={c.new} /> : <b className="mono">{c.new}</b>}</td>
                 <td>{c.by ? <PersonLink name={c.by} /> : <span className="faint">{t("the player")}</span>}</td>
@@ -40,7 +40,7 @@ export function PlayerChanges({ d }: { d: UserDetail }) {
         )}
       </Card>
       <Card>
-        <CardHead title={t("Rating adjustments")} sub={tn(adjustments.length, "{n} adjustment", "{n} adjustments")}>
+        <CardHead title={t("Rating adjustments")} sub={tn(adjustments.length, "{n} adjustment", "{n} adjustments")} icon={Scale}>
           {admin && !isSelf && !u.deleted_at ? <Btn label={t("Adjust the rating")} kind="sm" icon={Scale} onClick={() => actions.rating(u, d.history)} /> : null}
         </CardHead>
         {adjustments.length ? (

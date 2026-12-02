@@ -1,9 +1,10 @@
 "use client";
 
 import {
-  Ban, CalendarDays, Clock, Coins, Copy, Ellipsis, Gift, Key, LogOut, Mail, MicOff, Pencil, Scale, Shield, ShieldCheck, ShieldOff, Star, StickyNote, Trash2, TriangleAlert, Undo2,
-  UserX,
+  Ban, ChevronLeft, Copy, Ellipsis, Gift, Key, Link2, LogOut, Mail, MicOff, Pencil, Scale, Shield, ShieldOff, Star, StickyNote, Trash2, TriangleAlert, Undo2,
+  UserX, Coins,
 } from "lucide-react";
+import Link from "next/link";
 import { api, seg } from "@/admin/lib/api";
 import { useIsAdmin, useMe } from "@/admin/lib/hooks";
 import { FOREVER, nowSecs } from "@/admin/lib/format";
@@ -14,12 +15,16 @@ import { useRefresh } from "../providers";
 import { useDialogs } from "../providers/dialogs";
 import { useLocale } from "../providers/locale";
 import { useToasts } from "../providers/toasts";
-import { AlertBox, Avatar, Btn, Card, Country, DropMenu, RulesBadge, UserBadges, type MenuItem } from "../ui/bits";
+import { AlertBox, Avatar, Btn, Card, Flag, DropMenu, RulesMark, TimeAgo, UserBadges, playerHref, useRulesNames, type MenuItem } from "../ui/bits";
 import { useCopy } from "./copy";
 
-/** The player's card: who they are, their ratings, and the actions on them. */
+/** Where the overview's addresses card is (the header's badge jumps there). */
+export const NETWORK_ID = "pl-network";
+
+/** The player's card: who they are, the key facts, and the actions on them. */
 export function PlayerHeader({ d }: { d: UserDetail }) {
-  const { t, tf, fmtNum, fmtDate, fmtDateOnly, ago } = useLocale();
+  const { t, tf, tn, fmtNum, fmtDate, fmtDateOnly, countryName } = useLocale();
+  const { rulesName } = useRulesNames();
   const me = useMe();
   const admin = useIsAdmin();
   const actions = usePlayerActions();
@@ -32,6 +37,8 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
   const banned = !!u.banned_until && u.banned_until > now;
   const muted = !!u.muted_until && u.muted_until > now;
   const isSelf = me.username.toLowerCase() === u.username.toLowerCase();
+  const staff = u.role === "admin" || u.role === "moderator";
+  const linked = d.linked_accounts?.length || 0;
 
   const more: (MenuItem | "-" | { group: string } | null)[] = [
     { label: t("Copy the name"), icon: Copy, onSelect: () => copy(u.username) },
@@ -84,43 +91,34 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
 
   return (
     <>
-      <Card>
-        <div className="card-body profile-head">
-          <Avatar name={u.username} size="lg" code={u.avatar} />
-          <div className="who">
-            <h1>
-              {u.username}
+      <Link className="pl-back" href="/admin/players">
+        <ChevronLeft className="icon" aria-hidden />
+        {t("Players")}
+      </Link>
+      <Card className="pl-head">
+        <div className="pl-head-main">
+          <span className="pl-avatar">
+            <Avatar name={u.username} size="lg" code={u.avatar} />
+            {u.online ? <span className="pl-dot" title={t("Online now")} /> : null}
+          </span>
+          <div className="pl-who">
+            <h1>{u.username}</h1>
+            <div className="pl-badges">
               <UserBadges u={u} />
-            </h1>
-            <div className="facts">
-              <span><Country code={u.country} /></span>
-              {RULES.map((r) => {
-                const x = recordOf(u, r);
-                return (
-                  <span key={r} className="fact-rating">
-                    <RulesBadge rules={r} />
-                    {fmtNum(x.rating) + (x.tier ? " · " + t(x.tier) : "")}
-                  </span>
-                );
-              })}
-              <span><CalendarDays className="icon" aria-hidden />{tf("joined {when}", { when: fmtDateOnly(u.created_at) })}</span>
-              <span title={u.online ? undefined : fmtDate(u.last_seen)}>
-                <Clock className="icon" aria-hidden />
-                {u.online ? t("online now") : tf("seen {when}", { when: ago(u.last_seen) })}
-              </span>
-              <span className="faint mono">ID {u.id}</span>
-              {u.role === "admin" || u.role === "moderator" ? (
-                <span title={d.two_step_at ? fmtDate(d.two_step_at) : undefined}>
-                  {d.two_step_at ? <ShieldCheck className="icon" aria-hidden /> : <ShieldOff className="icon" aria-hidden />}
-                  {d.two_step_at ? t("Two-step verification on") : t("Two-step verification not set up yet")}
-                </span>
+              {linked ? (
+                <Link className="badge warning pl-linked" href={playerHref(u.username) + "#" + NETWORK_ID}
+                  title={t("Other accounts were made from the address this one was made from")}>
+                  <Link2 className="icon" aria-hidden />
+                  {tn(linked, "{n} account from the same address", "{n} accounts from the same address")}
+                </Link>
               ) : null}
             </div>
           </div>
           {u.deleted_at ? null : (
-            <div className="action-bar">
+            <div className="pl-actions">
               {isSelf ? null : <Btn label={t("Message")} icon={Mail} onClick={() => actions.message(u)} />}
               {isSelf ? null : <Btn label={t("Warn")} icon={TriangleAlert} onClick={() => actions.note(u, "warning")} />}
+              {isSelf ? null : <span className="pl-sep" aria-hidden />}
               {isSelf ? null : muted ? (
                 <Btn label={t("Unmute")} icon={Undo2} onClick={() => void actions.quick(u, "unmute", {}, t("Unmuted."))} />
               ) : (
@@ -144,9 +142,52 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
             </div>
           )}
         </div>
+        <dl className="pl-facts">
+          <div>
+            <dt>{t("Profile country")}</dt>
+            <dd title={u.country || undefined}>
+              <Flag code={u.country} />
+              {u.country ? countryName(u.country) : <span className="faint">{t("No country")}</span>}
+            </dd>
+          </div>
+          {RULES.map((r) => {
+            const x = recordOf(u, r);
+            return (
+              <div key={r}>
+                <dt><RulesMark rules={r} />{rulesName(r)}</dt>
+                <dd title={tn(x.games, "{n} rated game", "{n} rated games")}>
+                  <b className={x.games ? "" : "faint"}>{fmtNum(x.rating)}</b>
+                  {x.games && x.tier ? <span className="pl-tier">{t(x.tier)}</span> : <span className="pl-tier none">{t("not played yet")}</span>}
+                </dd>
+              </div>
+            );
+          })}
+          <div>
+            <dt>{t("Joined")}</dt>
+            <dd title={fmtDate(u.created_at)}>{fmtDateOnly(u.created_at)}</dd>
+          </div>
+          <div>
+            <dt>{t("Last seen")}</dt>
+            {u.online ? <dd className="tone-success">{t("Online now")}</dd> : <dd><TimeAgo at={u.last_seen} /></dd>}
+          </div>
+          {staff ? (
+            <div>
+              <dt>{t("Two-step verification")}</dt>
+              {d.two_step_at ? (
+                <dd className="tone-success" title={fmtDate(d.two_step_at)}>{t("On")}</dd>
+              ) : (
+                <dd className="tone-warning">{t("Not set up yet")}</dd>
+              )}
+            </div>
+          ) : null}
+          <div>
+            <dt>{t("Account ID")}</dt>
+            <dd className="mono">{u.id}</dd>
+          </div>
+        </dl>
       </Card>
       {banned || muted || u.deleted_at ? (
-        <div className="stack section">
+        <div className="stack tight pl-alerts">
           {u.deleted_at ? <AlertBox tone="info" title={t("Account deleted")} text={tf("Deleted and anonymised on {when}.", { when: fmtDate(u.deleted_at) })} /> : null}
           {banned ? (
             <AlertBox

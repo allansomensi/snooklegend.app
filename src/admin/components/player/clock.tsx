@@ -45,7 +45,7 @@ function Attempts({ list, best, more, onMore, stale }: {
   const s = attemptStats(list);
   return (
     <div className="stack modes-page">
-      <div className="kpis">
+      <div className="kpis cols-4">
         <Kpi label={t("This week")} value={best.best_ms !== null ? <span className="clock-time">{clockTime(best.best_ms)}</span> : "—"}
           sub={best.place ? tf("place {n} in the table", { n: fmtNum(best.place) }) : t("not in this week's table")} icon={Trophy} tone="success"
           href={"/admin/time-attack"} />
@@ -54,7 +54,7 @@ function Attempts({ list, best, more, onMore, stale }: {
         <Kpi label={t("Taken off")} value={fmtNum(s.removed)} sub={t("by the staff")} icon={Undo2} tone={s.removed ? "danger" : ""} />
       </div>
       <Card className={stale ? "loading-soft" : ""}>
-        <CardHead title={t("Attempts against the clock")} sub={tn(list.length, "{n} attempt, newest first", "{n} attempts, newest first")} />
+        <CardHead title={t("Attempts against the clock")} sub={tn(list.length, "{n} attempt, newest first", "{n} attempts, newest first")} icon={Timer} />
         {list.length ? (
           <>
             <AttemptTable list={list} />
@@ -66,7 +66,7 @@ function Attempts({ list, best, more, onMore, stale }: {
             ) : null}
           </>
         ) : (
-          <Empty icon={Timer} title={t("No attempt against the clock yet")} />
+          <Empty icon={Timer} title={t("No attempt against the clock yet")} text={t("Their attempts show up here, with the time, the strokes and the fouls.")} />
         )}
       </Card>
     </div>

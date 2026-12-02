@@ -1,8 +1,9 @@
 "use client";
 
-import { Copy, Pencil, Shield, Target, UserX, Users } from "lucide-react";
+import { Copy, Info, Network, Pencil, Shield, ShieldCheck, Target, UserRound, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { FOREVER, nowSecs } from "@/admin/lib/format";
 import { parseDoublesRatings } from "@/admin/lib/modes";
 import { RULES, recordOf } from "@/admin/lib/rules";
@@ -11,9 +12,11 @@ import { usePlayerActions } from "../player-dialogs";
 import { PlatformBadge } from "../platform";
 import { useLocale } from "../providers/locale";
 import {
-  AdminOnly, Badge, Btn, Card, CardHead, Country, HealthRow, Kpi, RulesBadge, RulesMark, playerHref, useRoleLabel, useRulesNames,
+  AdminOnly, Badge, Btn, Card, CardHead, Country, Empty, HealthRow, Kpi, PersonLink, RulesBadge, RulesMark, playerHref, useRoleLabel, useRulesNames,
 } from "../ui/bits";
 import { useCopy } from "./copy";
+import { NETWORK_ID } from "./header";
+import { IpValue } from "./ip";
 import "@/admin/styles/modes.css";
 
 /** A player's standing under one of the rules: the rating and its tier,
@@ -63,106 +66,198 @@ function RulesStanding({ u, r, now, doubles }: { u: User; r: RulesId; now: boole
 }
 
 export function PlayerOverview({ d }: { d: UserDetail }) {
-  const { t, tf, tn, fmtNum, fmtPct, fmtDate } = useLocale();
-  const roleLabel = useRoleLabel();
-  const actions = usePlayerActions();
-  const copy = useCopy();
-  const router = useRouter();
+  const { t, tf, fmtNum, fmtPct } = useLocale();
   const u = d.user;
   const c = d.career || {};
-  const now = nowSecs();
   const pot = c.shots ? fmtPct(((c.potting_shots || 0) * 100) / c.shots) : "—";
-  const presence = d.presence
-    ? ({ available: t("In the lounge"), waiting: t("At a table, waiting"), playing: t("Playing") } as Record<string, string>)[d.presence.status] || d.presence.status
-    : null;
-  const banned = !!u.banned_until && u.banned_until > now;
-  const muted = !!u.muted_until && u.muted_until > now;
-  const openReports = d.reports.filter((r) => r.status === 0).length;
-  const warnings = d.notes.filter((n) => n.kind === "warning").length;
-  const none = <span className="faint">{t("none")}</span>;
   const doubles = parseDoublesRatings(d.doubles_ratings);
   return (
     <div className="stack">
       <div className="grid-2">
         {RULES.map((r) => <RulesStanding key={r} u={u} r={r} now={d.presence?.rules === r} doubles={doubles[r]} />)}
       </div>
-      <div className="kpis">
-        <Kpi label={t("Casual games")} value={fmtNum(u.casual_games)} icon={Users} tone="success" />
-        <Kpi label={t("Potting")} value={pot} sub={c.best_run ? tf("best run {n}", { n: c.best_run }) : null} icon={Target} tone="warning" />
-        <Kpi label={t("Games left unfinished")} value={fmtNum(u.abandons)} icon={UserX} tone={u.abandons > 3 ? "danger" : ""} />
-        <Kpi label={t("Name changes")} value={tf("{n} of {max}", { n: u.name_changes, max: 3 })} icon={Pencil} />
+      <div className="kpis cols-4">
+        <Kpi label={t("Casual games")} value={fmtNum(u.casual_games)} sub={t("not rated")} icon={Users} />
+        <Kpi label={t("Potting")} value={pot} sub={c.best_run ? tf("best run {n}", { n: c.best_run }) : t("no shot kept yet")} icon={Target} />
+        <Kpi label={t("Games left unfinished")} value={fmtNum(u.abandons)} sub={u.abandons > 3 ? t("more than usual") : null} icon={UserX}
+          tone={u.abandons > 3 ? "danger" : ""} />
+        <Kpi label={t("Name changes")} value={tf("{n} of {max}", { n: u.name_changes, max: 3 })} sub={t("their own, in the game")} icon={Pencil} />
       </div>
-      <div className="grid-2">
-        <Card>
-          <CardHead title={t("Account")} />
-          <div className="card-body">
-            <dl className="kv">
-              <dt>{t("Username")}</dt>
-              <dd>
-                <span className="row">
-                  <b>{u.username}</b>
-                  <Btn label={t("Copy")} kind="sm ghost" icon={Copy} iconOnly onClick={() => copy(u.username)} />
-                </span>
-              </dd>
-              <dt>{t("Role")}</dt>
-              <dd>{roleLabel(u.role)}</dd>
-              <dt>{t("Country")}</dt>
-              <dd><Country code={u.country} /></dd>
-              <dt>{t("Recovery e-mail")}</dt>
-              <dd>{u.recovery_email || (d.private_hidden ? <AdminOnly /> : none)}</dd>
-              <dt>{t("Payment e-mail")}</dt>
-              <dd>{d.payment_email || (d.private_hidden ? <AdminOnly /> : none)}</dd>
-              <dt>{t("Created")}</dt>
-              <dd>{fmtDate(u.created_at)}</dd>
-              <dt>{t("Last seen")}</dt>
-              <dd>{u.online ? t("online now") : fmtDate(u.last_seen)}</dd>
-              <dt>{t("Plays on")}</dt>
-              <dd>
-                {d.client ? (
-                  <span className="row">
-                    <PlatformBadge client={d.client} />
-                    {d.client.version ? <span className="faint">{d.client.version}{d.client.arch ? " · " + d.client.arch : ""}</span> : null}
-                  </span>
-                ) : (
-                  <span className="faint">{t("Not known yet (an older version of the game)")}</span>
-                )}
-              </dd>
-              {presence && d.presence ? (
-                <>
-                  <dt>{t("Right now")}</dt>
-                  <dd className="row">{presence}<RulesBadge rules={d.presence.rules} long /></dd>
-                </>
-              ) : null}
-              <dt>{t("Status message")}</dt>
-              <dd>
-                {u.status_message ? (
-                  <span className="row">
-                    <i>“{u.status_message}”</i>
-                    <Btn label={t("Clear")} kind="sm" onClick={() => void actions.quick(u, "clear-status", {}, t("Status message cleared."))} />
-                  </span>
-                ) : none}
-              </dd>
-            </dl>
-          </div>
-        </Card>
-        <Card>
-          <CardHead title={t("Standing")} />
-          <div className="card-body stack">
-            <div className="health">
-              <HealthRow ok={!banned}
-                text={banned ? (u.banned_until! >= FOREVER ? t("Banned for good") : tf("Banned until {when}", { when: fmtDate(u.banned_until) })) : t("Not banned")} />
-              <HealthRow ok={!muted} warnOnly text={muted ? tf("Muted until {when}", { when: fmtDate(u.muted_until) }) : t("Not muted")} />
-              <HealthRow ok={openReports === 0} warnOnly text={tn(openReports, "{n} open report about them", "{n} open reports about them")}
-                side={tn(d.reports.length, "{n} in all", "{n} in all")} />
-              <HealthRow ok={warnings === 0} warnOnly text={tn(warnings, "{n} warning", "{n} warnings")} />
-              <HealthRow ok={u.abandons <= 3} warnOnly text={tn(u.abandons, "{n} game left unfinished", "{n} games left unfinished")} />
-            </div>
-            <div className="row">
-              <Btn label={t("Open the moderation history")} kind="sm" icon={Shield} onClick={() => router.push(playerHref(u.username, "moderation"))} />
-            </div>
-          </div>
-        </Card>
+      <div className="pl-overview-cols">
+        <AccountCard d={d} />
+        <div className="stack">
+          <StandingCard d={d} />
+          <NetworkCard d={d} />
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Who the account is: its name, role, e-mails, dates and game. */
+function AccountCard({ d }: { d: UserDetail }) {
+  const { t, fmtDate } = useLocale();
+  const roleLabel = useRoleLabel();
+  const actions = usePlayerActions();
+  const copy = useCopy();
+  const u = d.user;
+  const none = <span className="faint">{t("none")}</span>;
+  const presence = d.presence
+    ? ({ available: t("In the lounge"), waiting: t("At a table, waiting"), playing: t("Playing") } as Record<string, string>)[d.presence.status] || d.presence.status
+    : null;
+  return (
+    <Card>
+      <CardHead title={t("Account")} icon={UserRound} />
+      <div className="card-body pl-kv-body">
+        <dl className="kv pl-kv">
+          <dt>{t("Username")}</dt>
+          <dd>
+            <b>{u.username}</b>
+            <Btn label={t("Copy the name")} kind="sm ghost" icon={Copy} iconOnly onClick={() => copy(u.username)} />
+          </dd>
+          <dt>{t("Role")}</dt>
+          <dd>{roleLabel(u.role)}</dd>
+          <dt>{t("Profile country")}</dt>
+          <dd><Country code={u.country} /></dd>
+          <dt>{t("Recovery e-mail")}</dt>
+          <dd>
+            {u.recovery_email ? (
+              <>
+                <span className="ellipsis">{u.recovery_email}</span>
+                {d.recovery_email_confirmed === undefined ? null : d.recovery_email_confirmed ? (
+                  <Badge kind="success" icon={ShieldCheck}>{t("confirmed")}</Badge>
+                ) : (
+                  <Badge kind="warning">{t("not confirmed yet")}</Badge>
+                )}
+              </>
+            ) : d.private_hidden ? <AdminOnly /> : none}
+          </dd>
+          <dt>{t("Payment e-mail")}</dt>
+          <dd>{d.payment_email || (d.private_hidden ? <AdminOnly /> : none)}</dd>
+          <dt>{t("Created")}</dt>
+          <dd>{fmtDate(u.created_at)}</dd>
+          <dt>{t("Last seen")}</dt>
+          <dd>{u.online ? <Badge kind="success dot">{t("Online now")}</Badge> : fmtDate(u.last_seen)}</dd>
+          <dt>{t("Plays on")}</dt>
+          <dd>
+            {d.client ? (
+              <>
+                <PlatformBadge client={d.client} />
+                {d.client.version ? <span className="faint">{d.client.version}{d.client.arch ? " · " + d.client.arch : ""}</span> : null}
+              </>
+            ) : (
+              <span className="faint">{t("Not known yet (an older version of the game)")}</span>
+            )}
+          </dd>
+          {presence && d.presence ? (
+            <>
+              <dt>{t("Right now")}</dt>
+              <dd>{presence}<RulesBadge rules={d.presence.rules} long /></dd>
+            </>
+          ) : null}
+          <dt>{t("Status message")}</dt>
+          <dd>
+            {u.status_message ? (
+              <>
+                <span className="pl-status">“{u.status_message}”</span>
+                <Btn label={t("Clear")} kind="sm" onClick={() => void actions.quick(u, "clear-status", {}, t("Status message cleared."))} />
+              </>
+            ) : none}
+          </dd>
+        </dl>
+      </div>
+    </Card>
+  );
+}
+
+/** Whether they are in trouble: bans, mutes, reports, warnings, games left. */
+function StandingCard({ d }: { d: UserDetail }) {
+  const { t, tf, tn, fmtDate } = useLocale();
+  const router = useRouter();
+  const u = d.user;
+  const now = nowSecs();
+  const banned = !!u.banned_until && u.banned_until > now;
+  const muted = !!u.muted_until && u.muted_until > now;
+  const openReports = d.reports.filter((r) => r.status === 0).length;
+  const warnings = d.notes.filter((n) => n.kind === "warning").length;
+  return (
+    <Card>
+      <CardHead title={t("Standing")} icon={Shield}>
+        <Btn label={t("Open the moderation history")} kind="sm ghost" onClick={() => router.push(playerHref(u.username, "moderation"))} />
+      </CardHead>
+      <div className="card-body">
+        <div className="health">
+          <HealthRow ok={!banned}
+            text={banned ? (u.banned_until! >= FOREVER ? t("Banned for good") : tf("Banned until {when}", { when: fmtDate(u.banned_until) })) : t("Not banned")} />
+          <HealthRow ok={!muted} warnOnly text={muted ? tf("Muted until {when}", { when: fmtDate(u.muted_until) }) : t("Not muted")} />
+          <HealthRow ok={openReports === 0} warnOnly text={tn(openReports, "{n} open report about them", "{n} open reports about them")}
+            side={tn(d.reports.length, "{n} in all", "{n} in all")} />
+          <HealthRow ok={warnings === 0} warnOnly text={tn(warnings, "{n} warning", "{n} warnings")} />
+          <HealthRow ok={u.abandons <= 3} warnOnly text={tn(u.abandons, "{n} game left unfinished", "{n} games left unfinished")} />
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+const SHORT_LIST = 5;
+
+/** The addresses (IP) the account was made from and is connected from
+ * (administrators), and the other accounts made from the same address
+ * (every staff member). Only addresses: never a place. */
+function NetworkCard({ d }: { d: UserDetail }) {
+  const { t, tf, fmtNum, ago, fmtDate } = useLocale();
+  const [all, setAll] = useState(false);
+  const linked = d.linked_accounts || [];
+  const shown = all ? linked : linked.slice(0, SHORT_LIST);
+  // null: a moderator's (the server leaves them out); undefined: an older server.
+  const hidden = d.addresses === null;
+  const a = d.addresses || null;
+  const unknown = <span className="faint">{t("Not known")}</span>;
+  return (
+    <section className="card" id={NETWORK_ID} aria-labelledby={NETWORK_ID + "-title"}>
+      <CardHead title={<span id={NETWORK_ID + "-title"}>{t("Network")}</span>} sub={t("The addresses (IP) the server keeps for this account")} icon={Network} />
+      <div className="pl-net">
+        <div className="pl-net-row">
+          <span className="pl-net-label">{t("Made from")}<small>{t("when the account was created")}</small></span>
+          <span className="pl-net-value">{hidden ? <AdminOnly /> : a?.register ? <IpValue ip={a.register} /> : unknown}</span>
+        </div>
+        <div className="pl-net-row">
+          <span className="pl-net-label">{t("Connected from")}<small>{t("right now")}</small></span>
+          <span className="pl-net-value">
+            {hidden ? <AdminOnly /> : a?.current ? <IpValue ip={a.current} /> : d.user.online && !a ? unknown : <span className="faint">{t("Not connected")}</span>}
+          </span>
+        </div>
+        <div className="pl-net-sub">
+          <h4>
+            {t("Other accounts made from the same address")}
+            <Badge kind={linked.length ? "warning" : ""}>{fmtNum(linked.length)}</Badge>
+          </h4>
+        </div>
+        {linked.length ? (
+          <>
+            <div className="mini-list">
+              {shown.map((x) => (
+                <div key={x.id} className="mi">
+                  <span className="mi-main"><PersonLink name={x.username} /></span>
+                  <span className="mi-side" title={fmtDate(x.created_at)}>{tf("made {when}", { when: ago(x.created_at) })}</span>
+                </div>
+              ))}
+            </div>
+            {linked.length > SHORT_LIST ? (
+              <div className="pl-net-more">
+                <Btn label={all ? t("Show fewer") : tf("Show all {n}", { n: fmtNum(linked.length) })} kind="sm ghost" onClick={() => setAll(!all)} />
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <Empty compact icon={Users} title={t("None")} text={t("No other account was made from the address this one was made from.")} />
+        )}
+      </div>
+      <div className="pl-net-hint">
+        <Info className="icon" aria-hidden />
+        <span>{t("An IPv6 address stands for its /64 network.")} {t("No place is ever worked out from an address.")}</span>
+      </div>
+    </section>
   );
 }

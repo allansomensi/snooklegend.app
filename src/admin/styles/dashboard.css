@@ -1,0 +1,134 @@
+/* The dashboard (src/app/admin/(portal)/dashboard, components/dashboard).
+   Every class here starts with "dash-": the portal's CSS is global. */
+@layer components {
+  .dash-page a.btn { text-decoration: none; }
+  .dash-page > .kpis.section { margin-top: 16px; }
+
+  /* ------------------------------------------------ needs attention */
+  .dash-attn { overflow: hidden; }
+  .dash-attn-head { display: flex; align-items: center; gap: 8px; padding: 12px 18px 11px; border-bottom: 1px solid var(--border); }
+  .dash-attn-head h2 { font-size: 14px; font-weight: 620; letter-spacing: -.01em; }
+  .dash-attn-list { list-style: none; margin: 0; padding: 0; }
+  .dash-attn-row {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-areas: "icon text go";
+    gap: 12px; align-items: center; padding: 10px 18px; min-height: 56px;
+  }
+  .dash-attn-row + .dash-attn-row { border-top: 1px solid var(--border); }
+  .dash-attn-row.danger { background: color-mix(in srgb, var(--danger) 5%, transparent); }
+  .dash-attn-icon { grid-area: icon; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; }
+  .dash-attn-icon .icon { width: 16px; height: 16px; }
+  .dash-attn-row.danger .dash-attn-icon { background: var(--danger-soft); color: var(--danger); }
+  .dash-attn-row.warning .dash-attn-icon { background: var(--warning-soft); color: var(--warning); }
+  .dash-attn-row.info .dash-attn-icon { background: var(--info-soft); color: var(--info); }
+  .dash-attn-text { grid-area: text; display: grid; gap: 1px; min-width: 0; }
+  .dash-attn-text b { font-size: 13.5px; font-weight: 620; color: var(--text); }
+  .dash-attn-text > span { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dash-attn-text a:not(.ip) { color: var(--text); font-weight: 550; }
+  .dash-attn-text a.ip { color: var(--text-2); }
+  .dash-attn-go { grid-area: go; }
+  .dash-attn-go .icon { display: none; }
+  .dash-kpi-meter { display: block; margin-top: 12px; }
+  .dash-kpi-meter .meter { height: 5px; }
+  .dash-attn-loading { height: 58px; border-radius: var(--radius-lg); }
+
+  /* The calm state: nothing needs anyone. */
+  .dash-clear {
+    display: flex; align-items: center; gap: 14px; padding: 13px 18px;
+    background: color-mix(in srgb, var(--success) 6%, var(--surface));
+    border-color: color-mix(in srgb, var(--success) 24%, var(--border));
+  }
+  .dash-clear-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--success-soft); color: var(--success); }
+  .dash-clear-icon .icon { width: 18px; height: 18px; }
+  .dash-clear-text { display: grid; gap: 1px; min-width: 0; }
+  .dash-clear-text b { font-size: 14px; font-weight: 640; color: var(--success); }
+  .dash-clear-text span { font-size: 13px; color: var(--text-2); }
+
+  /* -------------------------------------------- the strip of figures */
+  .dash-strip {
+    margin-top: 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px;
+    background: var(--border); overflow: hidden;
+  }
+  .dash-stat { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 11px 16px 12px; background: var(--surface); color: var(--text); }
+  a.dash-stat { text-decoration: none !important; transition: background .12s; }
+  a.dash-stat:hover { background: var(--surface-2); }
+  a.dash-stat:hover .dash-stat-label { color: var(--text); }
+  a.dash-stat:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+  .dash-stat-label { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 550; color: var(--text-2); }
+  .dash-stat-label .icon { width: 13px; height: 13px; flex: none; color: var(--text-3); }
+  .dash-stat-value { font-size: 17px; line-height: 1.35; font-weight: 650; letter-spacing: -.02em; }
+  .dash-stat-sub { font-size: 12px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------------------------------------------- where players are */
+  .dash-geo-body { container-type: inline-size; }
+  .dash-geo-grid { display: grid; gap: 18px; }
+  .dash-geo-map { display: grid; gap: 10px; min-width: 0; }
+  .dash-geo-side { display: grid; gap: 6px; align-content: start; min-width: 0; container-type: inline-size; }
+  .dash-geo-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-3); padding: 0 8px 2px; }
+  .dash-geo-head > span:first-child { font-weight: 620; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; font-size: 11px; }
+  .dash-geo-list { list-style: none; margin: 0 0 2px; padding: 0; display: grid; gap: 1px; }
+  .dash-geo-row {
+    width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) minmax(32px, 112px) 44px 46px; gap: 10px; align-items: center;
+    min-height: 36px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+    transition: background .1s;
+  }
+  .dash-geo-row:hover { background: var(--surface-2); }
+  .dash-geo-row:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+  .dash-geo-row.on { background: var(--accent-soft); }
+  .dash-geo-rank { font-size: 12px; color: var(--text-3); text-align: right; }
+  .dash-geo-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 550; }
+  .dash-geo-name .fl { flex: none; }
+  .dash-geo-meter .meter { height: 5px; }
+  .dash-geo-value { font-weight: 650; text-align: right; }
+  .dash-geo-share { font-size: 12px; color: var(--text-3); text-align: right; }
+  .dash-geo-note { font-size: 12px; color: var(--text-3); padding: 0 8px; }
+  .dash-geo-all { justify-self: start; margin-top: 2px; }
+  .dash-geo .empty-state.compact { padding: 18px 8px; }
+  /* A narrow list (a phone, or beside the map): a shorter bar, the name
+     keeps its room; narrower still, no bar (the share says it). */
+  @container (max-width: 460px) {
+    .dash-geo-row { grid-template-columns: 14px minmax(0, 1fr) 52px 36px 44px; gap: 8px; }
+  }
+  @container (max-width: 300px) {
+    .dash-geo-row { grid-template-columns: 14px minmax(0, 1fr) 36px 44px; }
+    .dash-geo-meter { display: none; }
+  }
+  /* Wide enough: the map and its list side by side. */
+  @container (min-width: 700px) {
+    .dash-geo-grid { grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr); gap: 24px; align-items: start; }
+  }
+
+  /* ------------------------------------------------------ side cards */
+  .dash-report .mi-main { gap: 2px; }
+  .dash-report-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .dash-report-top b { min-width: 0; }
+  .dash-report-top .badge { flex: none; }
+  .dash-side-loading { display: grid; gap: 10px; padding: 14px 18px; }
+  .dash-side-loading .skeleton { height: 36px; }
+
+  /* A laptop or a tablet held sideways: the side cards two by two under
+     the main column, not one long column. */
+  @media (max-width: 1280px) and (min-width: 921px) {
+    .dash-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  @media (max-width: 1360px) {
+    .dash-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .dash-attn-head { padding: 12px 16px 11px; }
+    .dash-attn-row { gap: 10px 12px; padding: 11px 8px 11px 16px; align-items: center; }
+    .dash-attn-text > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    /* The action as a chevron (the row's text says what it opens). */
+    .dash-attn-go.btn { width: 40px; height: 40px; padding: 0; border-color: transparent; background: transparent; box-shadow: none; color: var(--text-3); }
+    .dash-attn-go.btn:hover { background: var(--surface-2); color: var(--text); }
+    .dash-attn-go .dash-attn-go-label { display: none; }
+    .dash-attn-go .icon { display: block; width: 18px; height: 18px; }
+    .dash-clear { padding: 13px 16px; align-items: flex-start; }
+    .dash-stat { padding: 11px 14px 12px; }
+    .dash-geo .card-head .row { width: 100%; }
+    .dash-geo .card-head .segmented { display: flex; width: 100%; flex-wrap: nowrap; }
+    .dash-geo .card-head .segmented button { flex: 1 1 auto; justify-content: center; padding: 0 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 600px) {
+    .dash-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

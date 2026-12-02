@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Gift, Lock, RefreshCw, Star, X } from "lucide-react";
+import { CreditCard, Gift, History, Lock, Package, RefreshCw, ShoppingBag, Star, Coins, X } from "lucide-react";
 import { api, seg } from "@/admin/lib/api";
 import { nowSecs } from "@/admin/lib/format";
 import { useIsAdmin } from "@/admin/lib/hooks";
@@ -9,7 +9,22 @@ import { usePlayerActions } from "../player-dialogs";
 import { useRefresh } from "../providers";
 import { useLocale } from "../providers/locale";
 import { useToasts } from "../providers/toasts";
+import { CATEGORY } from "../items";
 import { Badge, Btn, Card, CardHead, DataTable, Empty, Kpi } from "../ui/bits";
+
+/** Item codes by their kind (the code's first word: cloth_green is a
+ * cloth), the shop's order first, anything else last. */
+function groupItems(codes: string[]): [string, string[]][] {
+  const order = Object.keys(CATEGORY);
+  const map = new Map<string, string[]>();
+  for (const code of codes) {
+    const head = code.split("_")[0];
+    const kind = order.includes(head) ? head : "other";
+    map.set(kind, [...(map.get(kind) || []), code]);
+  }
+  const rank = (k: string) => (k === "other" ? order.length : order.indexOf(k));
+  return [...map.entries()].sort((a, b) => rank(a[0]) - rank(b[0]));
+}
 
 export function PlayerEconomy({ d }: { d: UserDetail }) {
   const { t, tf, fmtNum, fmtDate, fmtDateOnly, ago, money } = useLocale();
@@ -27,16 +42,16 @@ export function PlayerEconomy({ d }: { d: UserDetail }) {
   };
   return (
     <div className="stack">
-      <div className="kpis">
-        <Kpi label={t("Coins")} value={fmtNum(w.coins)} icon={Coins} tone="warning" />
+      <div className="kpis cols-4">
+        <Kpi label={t("Coins")} value={fmtNum(w.coins)} icon={Coins} tone="accent" />
         <Kpi label="VIP" value={vip ? t("Yes") : t("No")}
           sub={vip ? tf("until {when}", { when: fmtDateOnly(w.vip_until) }) : w.vip_until ? tf("ended {when}", { when: ago(w.vip_until) }) : null}
           icon={Star} tone={vip ? "success" : ""} />
-        <Kpi label={t("Items")} value={fmtNum(owned.length)} icon={Gift} tone="info" />
-        <Kpi label={t("Payments")} value={d.private_hidden ? "—" : fmtNum(d.payments.length)} sub={d.private_hidden ? t("Visible to administrators only") : null} icon={Coins} />
+        <Kpi label={t("Items")} value={fmtNum(owned.length)} icon={Package} />
+        <Kpi label={t("Payments")} value={d.private_hidden ? "—" : fmtNum(d.payments.length)} sub={d.private_hidden ? t("Visible to administrators only") : null} icon={CreditCard} />
       </div>
       <Card>
-        <CardHead title={t("Items owned")}>
+        <CardHead title={t("Items owned")} sub={owned.length ? t("By kind; the full list, with how they got each one, is on the Collection tab") : null} icon={Package}>
           {admin ? (
             <>
               <Btn label={t("Coins")} kind="sm" icon={Coins} onClick={() => actions.coins(u)} />
@@ -47,23 +62,33 @@ export function PlayerEconomy({ d }: { d: UserDetail }) {
         </CardHead>
         <div className="card-body">
           {owned.length ? (
-            <ul className="item-chips">
-              {owned.map((code) => (
-                <li key={code} className={"item-chip" + (admin ? "" : " plain")}>
-                  <span className="mono">{code}</span>
-                  {admin ? <Btn label={tf("Take {item} back from {name}?", { item: code, name: u.username })} kind="sm ghost" icon={X} iconOnly onClick={() => actions.revoke(u, code)} /> : null}
-                </li>
+            <div className="pl-groups">
+              {groupItems(owned).map(([kind, codes]) => (
+                <div key={kind} className="pl-group">
+                  <span className="pl-group-name">
+                    {CATEGORY[kind] ? t(CATEGORY[kind]) : t("Other")}
+                    <small>{fmtNum(codes.length)}</small>
+                  </span>
+                  <ul className="item-chips">
+                    {codes.map((code) => (
+                      <li key={code} className={"item-chip" + (admin ? "" : " plain")}>
+                        <span className="mono">{code}</span>
+                        {admin ? <Btn label={tf("Take {item} back from {name}?", { item: code, name: u.username })} kind="sm ghost" icon={X} iconOnly onClick={() => actions.revoke(u, code)} /> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           ) : (
-            <p className="faint">{t("No items.")}</p>
+            <Empty compact icon={Package} title={t("No items.")} />
           )}
         </div>
       </Card>
       <Card>
-        <CardHead title={t("Payments")} />
+        <CardHead title={t("Payments")} icon={CreditCard} />
         {d.private_hidden ? (
-          <Empty icon={Lock} title={t("Visible to administrators only")} />
+          <Empty compact icon={Lock} title={t("Visible to administrators only")} />
         ) : d.payments.length ? (
           <DataTable lead={2} headers={[t("When"), t("What"), { label: t("Coins"), cls: "num" }, { label: t("Amount"), cls: "num" }, t("Status"), t("Payment"), ""]}>
             {d.payments.map((p) => (
@@ -86,12 +111,12 @@ export function PlayerEconomy({ d }: { d: UserDetail }) {
             ))}
           </DataTable>
         ) : (
-          <Empty icon={Coins} title={t("No payments")} />
+          <Empty compact icon={CreditCard} title={t("No payments")} />
         )}
       </Card>
       {msstore.length ? (
         <Card>
-          <CardHead title={t("Microsoft Store purchases")} />
+          <CardHead title={t("Microsoft Store purchases")} icon={ShoppingBag} />
           <DataTable lead={2} headers={[t("Found"), t("Pack"), { label: t("Coins"), cls: "num" }, t("State"), { label: t("Tries"), cls: "num" }, t("Last error"), t("Orders"), ""]}>
             {msstore.map((r) => {
               const [label, tone] = STATES[r.state] || [r.state, "danger"];
@@ -119,7 +144,7 @@ export function PlayerEconomy({ d }: { d: UserDetail }) {
         </Card>
       ) : null}
       <Card>
-        <CardHead title={t("Coin history")} sub={t("The latest 50 changes")} />
+        <CardHead title={t("Coin history")} sub={t("The latest 50 changes")} icon={History} />
         {d.ledger.length ? (
           <DataTable headers={[t("When"), { label: t("Coins"), cls: "num" }, t("Why")]}>
             {d.ledger.map((l, k) => (
@@ -131,7 +156,7 @@ export function PlayerEconomy({ d }: { d: UserDetail }) {
             ))}
           </DataTable>
         ) : (
-          <Empty icon={Coins} title={t("No coins moved yet")} />
+          <Empty compact icon={Coins} title={t("No coins moved yet")} />
         )}
       </Card>
     </div>
