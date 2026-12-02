@@ -1,7 +1,8 @@
 "use client";
 
-import { CalendarDays, TriangleAlert } from "lucide-react";
+import { CalendarPlus, Eye, TriangleAlert, Trophy } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
+import { RangeFields, useQuickRanges } from "@/admin/components/ops/schedule";
 import { useRefresh } from "@/admin/components/providers";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";
@@ -13,7 +14,7 @@ import { charCount, nowSecs } from "@/admin/lib/format";
 import { prizeSplit } from "@/admin/lib/ops";
 import { RULES } from "@/admin/lib/rules";
 import type { EventLimits, GameEvent, RulesId } from "@/admin/lib/types";
-import { eventWhat, fromLocalInput, nextAt, toLocalInput, zoneLabel } from "./event-words";
+import { eventWhat, fromLocalInput, nextAt, toLocalInput } from "./event-words";
 
 type Kind = GameEvent["kind"];
 type Format = GameEvent["format"];
@@ -44,6 +45,7 @@ export function EventDialog({ limits, onClose, tournament: only, houseCut = 10 }
   const l = useLocale();
   const { t, tf, tn, fmtNum, fmtDate, fmtDuration, fmtMinutes } = l;
   const catalog = useCatalog();
+  const quick = useQuickRanges();
   const { toast } = useToasts();
   const refresh = useRefresh();
   const uid = useId();
@@ -100,27 +102,21 @@ export function EventDialog({ limits, onClose, tournament: only, houseCut = 10 }
     setSecs(s0, s0 + min * 60);
   };
 
-  const presets: [string, () => void][] = tour
+  // Quick picks: a tournament at the usual hours (as long as its format
+  // lasts); a boost now, this weekend or for a week.
+  const tourAt = (d: Date): [number, number] => defaultTimes("tournament", format, secs(d));
+  const presets: [string, () => [number, number]][] = tour
     ? [
         [t("Tonight at 8 pm"), () => {
           const d = new Date();
           d.setHours(20, 0, 0, 0);
           if (d < soon()) d.setDate(d.getDate() + 1);
-          setSecs(...defaultTimes("tournament", format, secs(d)));
+          return tourAt(d);
         }],
-        [t("Saturday at 8 pm"), () => setSecs(...defaultTimes("tournament", format, secs(nextAt(6, 20, 0, soon()))))],
-        [t("Sunday at 4 pm"), () => setSecs(...defaultTimes("tournament", format, secs(nextAt(0, 16, 0, soon()))))],
+        [t("Saturday at 8 pm"), () => tourAt(nextAt(6, 20, 0, soon()))],
+        [t("Sunday at 4 pm"), () => tourAt(nextAt(0, 16, 0, soon()))],
       ]
-    : [
-        [t("Now, for 24 hours"), () => setSecs(minuteNow(), minuteNow() + 86400)],
-        [t("This weekend"), () => {
-          const day = new Date().getDay();
-          const from = day === 6 || day === 0 ? minuteNow() : secs(nextAt(6, 0, 0));
-          // Until Monday 00:00, so the last minute of Sunday counts too.
-          setSecs(from, secs(nextAt(1, 0, 0, new Date(from * 1000))));
-        }],
-        [t("The next 7 days"), () => setSecs(minuteNow(), minuteNow() + 7 * 86400)],
-      ];
+    : quick;
 
   async function schedule() {
     if (sending) return;
@@ -174,12 +170,14 @@ export function EventDialog({ limits, onClose, tournament: only, houseCut = 10 }
     </div>
   );
   const n = charCount(title);
+  const badTitle = !!error && !error.where && (!title.trim() || n > limits.max_title);
+  const badTimes = !!error && !error.where && !badTitle;
 
   return (
     <Modal
-      title={only ? t("New official tournament") : t("New event")}
-      text={tf("Times in your time zone ({zone}).", { zone: zoneLabel() })}
-      icon={CalendarDays}
+      title={only ? t("Schedule a tournament") : t("Schedule an event")}
+      text={only ? t("An official tournament: entry fees, prizes, and a page on the website.") : t("A boost to experience or coins from games, or a themed tournament.")}
+      icon={only ? Trophy : CalendarPlus}
       wide
       onClose={onClose}
       onKeyDown={(e) => {
@@ -193,75 +191,74 @@ export function EventDialog({ limits, onClose, tournament: only, houseCut = 10 }
         <>
           <button type="button" className="btn" onClick={onClose}>{t("Cancel")}</button>
           <button type="button" data-primary className="btn primary" disabled={sending} onClick={() => void schedule()}>
-            {sending ? <Spinner /> : null}
+            {sending ? <Spinner /> : <CalendarPlus className="icon" aria-hidden />}
             {t("Schedule")}
           </button>
         </>
       }
     >
-      {only ? null : field(t("Kind of event"), (
-        <Segmented<Kind> name={t("Kind of event")} value={kind} onChange={chooseKind}
-          options={[["xp", t("Experience")], ["coins", t("Coins from games")], ["tournament", t("Themed tournament")]]} />
-      ))}
-      <div className="field">
-        <label className="label" htmlFor={uid + "-title"}>
-          <span>{name}</span>
-          <span className={"counter" + (n > limits.max_title ? " over" : "")}>{fmtNum(n)} / {fmtNum(limits.max_title)}</span>
-        </label>
-        <input id={uid + "-title"} className={"input" + (error && !error.where && !title.trim() ? " invalid" : "")} placeholder={placeholder}
-          value={title} onChange={(e) => setTitle(e.target.value)} />
-        <div className="hint">{t("Players see it as written (in one language).")}</div>
-      </div>
-      {field(t("Quick picks"), (
-        <div className="chips" role="group" aria-label={t("Quick picks")}>
-          {presets.map(([label, go]) => (
-            <button key={label} type="button" className="chip" onClick={go}>{label}</button>
-          ))}
+      <div className="ops-form-part">
+        {only ? null : field(t("Kind of event"), (
+          <Segmented<Kind> name={t("Kind of event")} value={kind} onChange={chooseKind}
+            options={[["xp", t("Experience")], ["coins", t("Coins from games")], ["tournament", t("Themed tournament")]]} />
+        ), { hint: tour ? t("Players sign up in Tournaments; it can take entry fees and give prizes.") : t("Boosts don't add up: the largest one running counts.") })}
+        <div className="field">
+          <label className="label" htmlFor={uid + "-title"}>
+            <span>{name}</span>
+            <span className={"counter" + (n > limits.max_title ? " over" : "")}>{fmtNum(n)} / {fmtNum(limits.max_title)}</span>
+          </label>
+          <input id={uid + "-title"} className={"input" + (badTitle ? " invalid" : "")} placeholder={placeholder} aria-invalid={badTitle || undefined}
+            value={title} onChange={(e) => setTitle(e.target.value)} />
+          <div className="hint">{t("Players see it as written (in one language).")}</div>
         </div>
-      ))}
-      <div className="grid-2">
-        {field(t("Starts"), <input id={uid + "-starts"} className="input" type="datetime-local" value={starts} onChange={(e) => setTimes([e.target.value, ends])} />, { id: uid + "-starts" })}
-        {field(t("Ends"), <input id={uid + "-ends"} className="input" type="datetime-local" value={ends} onChange={(e) => setTimes([starts, e.target.value])} />, { id: uid + "-ends" })}
-      </div>
-      {!tour ? (
-        field(t("Multiplier"), (
+        {!tour ? field(t("Multiplier"), (
           <Segmented<number> name={t("Multiplier")} value={mult} onChange={setMult}
             options={([[2, "×2"], [3, "×3"]] as [number, string][]).slice(0, Math.max(1, limits.max_multiplier - 1))} />
-        ), { hint: t("Boosts don't add up: the largest one running counts.") })
-      ) : (
-        <div className="stack">
-          {field(t("Rules"), (
-            <Segmented<RulesId> name={t("Rules")} value={rules} onChange={setRules}
-              options={RULES.map((r) => [r, r === "official" ? t("Official rules") : t("Brazilian rules")])} />
-          ), { hint: t("Every game of the tournament is played under these rules; a rated one counts for their rating.") })}
-          {field(t("Format"), (
-            <Segmented<Format> name={t("Format")} value={format} onChange={chooseFormat} options={[["arena", t("Arena")], ["knockout", t("Knockout")]]} />
-          ))}
+        )) : null}
+      </div>
+      <div className="ops-form-part">
+        <RangeFields idPrefix={uid} starts={starts} ends={ends} onChange={(x, y) => setTimes([x, y])} presets={presets} invalid={badTimes} />
+      </div>
+      {tour ? (
+        <div className="ops-form-part">
+          <div className="ops-form-title">{t("The tournament")}</div>
+          <div className="stack tight">
+            <div className="grid-2">
+              {field(t("Rules"), (
+                <Segmented<RulesId> name={t("Rules")} value={rules} onChange={setRules}
+                  options={RULES.map((r) => [r, r === "official" ? t("Official rules") : t("Brazilian rules")])} />
+              ))}
+              {field(t("Format"), (
+                <Segmented<Format> name={t("Format")} value={format} onChange={chooseFormat} options={[["arena", t("Arena")], ["knockout", t("Knockout")]]} />
+              ))}
+            </div>
+            <div className="hint">{t("Every game of the tournament is played under these rules; a rated one counts for their rating.")}</div>
+          </div>
           {format === "knockout"
             ? field(t("Seats"), <Segmented<number> name={t("Seats")} value={size} onChange={setSize} options={limits.knockout_sizes.map((s) => [s, String(s)])} />)
             : field(t("Arena length"), (
               <div className="chips" role="group" aria-label={t("Arena length")}>
                 {[30, 60, 90, 120, 180].filter((m) => !limits.arena_minutes || (m >= limits.arena_minutes[0] && m <= limits.arena_minutes[1])).map((m) => (
-                  <button key={m} type="button" className={"chip" + (b - a === m * 60 ? " on" : "")} onClick={() => setArena(m)}>{fmtMinutes(m)}</button>
+                  <button key={m} type="button" className={"chip" + (b - a === m * 60 ? " on" : "")} aria-pressed={b - a === m * 60} onClick={() => setArena(m)}>{fmtMinutes(m)}</button>
                 ))}
               </div>
             ), { hint: limits.arena_minutes ? tf("From the start to the end: {min} to {max}.", { min: fmtMinutes(limits.arena_minutes[0]), max: fmtMinutes(limits.arena_minutes[1]) }) : null })}
           <label className="check">
             <input type="checkbox" checked={rated} onChange={(e) => setRated(e.target.checked)} />
-            {t("Rated")}
+            <span>{t("Rated")} <span className="faint">· {t("its games count for the players' rating")}</span></span>
           </label>
           <div className="grid-2">
             {field(t("Entry fee (coins)"), (
-              <input ref={feeRef} id={uid + "-fee"} className={"input" + (error?.where === "fee" ? " invalid" : "")} type="number" min={0}
+              <input ref={feeRef} id={uid + "-fee"} className={"input num" + (error?.where === "fee" ? " invalid" : "")} type="number" min={0}
                 max={limits.max_entry_fee} step={10} value={fee} onChange={(e) => setFee(e.target.value)} />
-            ), { id: uid + "-fee" })}
+            ), { id: uid + "-fee", hint: tf("0 to {max}; the house keeps {n}%.", { max: fmtNum(limits.max_entry_fee), n: houseCut }) })}
             {field(t("Prize from the house (coins)"), (
-              <input ref={prizeRef} id={uid + "-prize"} className={"input" + (error?.where === "prize" ? " invalid" : "")} type="number" min={0}
+              <input ref={prizeRef} id={uid + "-prize"} className={"input num" + (error?.where === "prize" ? " invalid" : "")} type="number" min={0}
                 max={limits.max_prize} step={100} value={prize} onChange={(e) => setPrize(e.target.value)} />
-            ), { id: uid + "-prize" })}
+            ), { id: uid + "-prize", hint: t("Paid only to players who won at the table.") })}
           </div>
           {field(t("The champion's share"), (
-            <div className="row">
+            <div className="ops-inline">
               <Segmented<string> name={t("The champion's share")} value={["0", "60", "70", "80", "100"].includes(share) ? share : "custom"}
                 onChange={(v) => setShare(v === "custom" ? "75" : v)} options={[["0", t("Usual")], ["60", "60%"], ["70", "70%"], ["80", "80%"], ["100", "100%"], ["custom", t("Other")]]} />
               {["0", "60", "70", "80", "100"].includes(share) ? null : (
@@ -270,8 +267,8 @@ export function EventDialog({ limits, onClose, tournament: only, houseCut = 10 }
             </div>
           ), { hint: shareN ? tf("The champion gets {n}% of the prizes, the runner-up the rest.", { n: shareN }) : t("The usual: 70% and 20% of the fees after the house's cut; 70% and 30% of the house's prize.") })}
           {field(t("An item for the champion"), (
-            <div className="stack">
-              <div className="row">
+            <div className="stack tight">
+              <div className="ops-inline">
                 {itemPrize ? <ItemLabel code={itemPrize} name={prizeItem?.name} rarity={prizeItem?.rarity} /> : <span className="faint">{t("None")}</span>}
                 <Btn label={pickItem ? t("Done") : t("Choose…")} kind="sm" onClick={() => setPickItem((x) => !x)} disabled={!catalog.data} />
                 {itemPrize ? <Btn label={t("Remove")} kind="sm ghost" onClick={() => setItemPrize("")} /> : null}
@@ -283,23 +280,23 @@ export function EventDialog({ limits, onClose, tournament: only, houseCut = 10 }
             {t("The tournament opens for sign-up two hours before it starts, in Tournaments; signed-up players are reminded in their inbox 10 minutes before. The house's prize is paid only to players who won at the table.")}
           </div>
         </div>
-      )}
-      <div className="preview-box" aria-live="polite">
-        <span className="faint">{t("Players see")}</span>
-        <b>{title || placeholder}</b>
-        <div>{eventWhat(shape, l)}</div>
-        {a && b && b > a ? (
-          <div className="muted">{tf("{from} → {to} ({length})", { from: fmtDate(a), to: fmtDate(b), length: fmtDuration(b - a) })}</div>
-        ) : null}
-        {tour && (fees || Number(prize)) ? (
-          <div className="muted">
-            {tf("Prize pool with {n}: {pool} coins · champion {first}, runner-up {second}", {
-              n: tn(seats, "{n} player", "{n} players"), pool: fmtNum(fees + (Number(prize) || 0)), first: fmtNum(first), second: fmtNum(second),
-            })}
-            {" "}{tf("(the house keeps {n}% of the fees)", { n: houseCut })}
-          </div>
-        ) : null}
-        {tour && prizeItem ? <div className="muted">{tf("The champion also wins {item}", { item: prizeItem.name })}</div> : null}
+      ) : null}
+      <div className="ops-preview" aria-live="polite">
+        <span className="ops-preview-label"><Eye className="icon" aria-hidden />{t("Players see")}</span>
+        <span className="ops-preview-title">{title.trim() || placeholder}</span>
+        <div className="ops-preview-lines">
+          <span>{eventWhat({ ...shape, item_prize: "" }, l)}</span>
+          {a && b && b > a ? <span className="num">{tf("{from} → {to} ({length})", { from: fmtDate(a), to: fmtDate(b), length: fmtDuration(b - a) })}</span> : null}
+          {tour && (fees || Number(prize)) ? (
+            <span>
+              {tf("Prize pool with {n}: {pool} coins · champion {first}, runner-up {second}", {
+                n: tn(seats, "{n} player", "{n} players"), pool: fmtNum(fees + (Number(prize) || 0)), first: fmtNum(first), second: fmtNum(second),
+              })}
+              {" "}{tf("(the house keeps {n}% of the fees)", { n: houseCut })}
+            </span>
+          ) : null}
+          {tour && prizeItem ? <span>{tf("The champion also wins {item}", { item: prizeItem.name })}</span> : null}
+        </div>
       </div>
       {error ? (
         <div className="alert danger" role="alert">

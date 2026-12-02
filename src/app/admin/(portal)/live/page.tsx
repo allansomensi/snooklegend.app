@@ -1,25 +1,27 @@
 "use client";
 
-import { Activity, Eye, ListOrdered, Square, Star, Table, Trophy, Users, UsersRound } from "lucide-react";
-import { PlatformBadge } from "@/admin/components/platform";
+import { Activity, ListOrdered, Table, Trophy, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { usePlayerActions } from "@/admin/components/player-dialogs";
-import { useRefresh } from "@/admin/components/providers";
-import { useRouter } from "next/navigation";
-import { Doing, TournamentCard } from "@/admin/components/live/tournament-card";
+import type { ReactNode } from "react";
+import { GamesPanel } from "@/admin/components/live/games";
+import { sortedTournaments } from "@/admin/components/live/live-data";
+import { PlayersPanel } from "@/admin/components/live/players";
+import { TournamentCard } from "@/admin/components/live/tournament-card";
 import { useLocale } from "@/admin/components/providers/locale";
-import { useViewer } from "@/admin/components/providers/viewer";
-import {
-  Avatar, Badge, Btn, Card, Country, DataTable, Empty, Kpi, PageHead, PersonLink, RoleBadge, RulesBadge, Tabs, Updated, clickable, playerHref, usePerRules,
-} from "@/admin/components/ui/bits";
+import { Card, Empty, PageHead, Tabs, Updated, usePerRules } from "@/admin/components/ui/bits";
 import { Loaded, updatedAt } from "@/admin/components/ui/loaded";
-import { useApi, useDebouncedParam, useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
-import { gamesByRules, recordOf } from "@/admin/lib/rules";
-import type { Live, System } from "@/admin/lib/types";
+import { useApi, useQueryParams } from "@/admin/lib/hooks";
+import { gamesByRules } from "@/admin/lib/rules";
+import type { Live, PerRules, System } from "@/admin/lib/types";
+import "@/admin/styles/live.css";
 
+/**
+ * What happens on the server right now, refreshed every 10 seconds: the
+ * figures at the top (each one opens its list), then the games being
+ * played, the players online or the tournaments (?tab=).
+ */
 export default function LivePage() {
-  const { t, fmtNum } = useLocale();
-  const perRules = usePerRules();
+  const { t } = useLocale();
   const { get, set } = useQueryParams();
   const tab = get("tab", "games");
   const live = useApi<Live>("/live", { refetchInterval: 10000 });
@@ -29,22 +31,18 @@ export default function LivePage() {
       {(d, s) => {
         const playing = d.rooms.filter((r) => !r.finished);
         return (
-          <div>
+          <div className="live-page">
             <PageHead title={t("Live")} sub={t("What happens on the server right now · refreshes every 10 seconds")}>
               <Updated at={updatedAt(live, system)} live onRefresh={() => { void live.refetch(); void system.refetch(); }} />
               <Link className="btn" href="/admin/doubles"><UsersRound className="icon" aria-hidden />{t("Doubles")}</Link>
             </PageHead>
-            <div className="kpis">
-              <Kpi label={t("Online now")} value={fmtNum(s.online)} sub={perRules(s.online_by_rules)} icon={Users} tone="success" />
-              <Kpi label={t("Games now")} value={fmtNum(s.games)} sub={perRules(gamesByRules(playing))} icon={Activity} tone="info" />
-              <Kpi label={t("Open tables")} value={fmtNum(s.tables)} icon={Table} />
-              <Kpi label={t("In the queue")} value={fmtNum(s.queue)} icon={ListOrdered} tone="warning" />
-              <Kpi label={t("Tournaments")} value={fmtNum(s.tournaments)} icon={Trophy} />
-            </div>
+
+            <Summary d={d} s={s} />
+
             <div className="section">
               <Tabs
                 current={tab}
-                onChange={(id) => set({ tab: id === "games" ? null : id })}
+                onChange={(id) => set({ tab: id === "games" ? null : id, status: null, shared: null, who: null, page: null })}
                 items={[
                   { id: "games", label: t("Games"), icon: Activity, count: playing.length },
                   { id: "players", label: t("Players online"), icon: Users, count: d.players.length },
@@ -52,15 +50,15 @@ export default function LivePage() {
                 ]}
               />
               {tab === "players" ? (
-                <PlayersTab d={d} />
+                <PlayersPanel key="players" d={d} />
               ) : tab === "tournaments" ? (
                 d.tournaments.length ? (
-                  <div className="stack">{d.tournaments.map((tm) => <TournamentCard key={tm.id} tm={tm} />)}</div>
+                  <div className="stack">{sortedTournaments(d.tournaments).map((tm) => <TournamentCard key={tm.id} tm={tm} />)}</div>
                 ) : (
-                  <Card><Empty icon={Trophy} title={t("No tournaments now")} /></Card>
+                  <Card><Empty icon={Trophy} title={t("No tournaments now")} text={t("Tournaments being played or signing up show up here, with their brackets.")} /></Card>
                 )
               ) : (
-                <GamesTab d={d} />
+                <GamesPanel d={d} onPlayers={() => set({ tab: "players" })} />
               )}
             </div>
           </div>
@@ -70,98 +68,64 @@ export default function LivePage() {
   );
 }
 
-function GamesTab({ d }: { d: Live }) {
-  const { t, fmtNum } = useLocale();
-  const viewer = useViewer();
-  const admin = useIsAdmin();
-  const actions = usePlayerActions();
-  const refresh = useRefresh();
+/** The figures of the moment, side by side; each one opens what it counts.
+ * What the tabs below count comes from the same answer (/live), so a figure
+ * and its tab never differ; the tables and the queue from /system. */
+function Summary({ d, s }: { d: Live; s: System }) {
+  const { t, tf, tn, fmtNum } = useLocale();
+  const perRules = usePerRules();
+  const playing = d.rooms.filter((r) => !r.finished);
+  const online = gamesByRules(d.players);
+  const running = d.tournaments.filter((tm) => tm.state === "running").length;
+  const signing = d.tournaments.filter((tm) => tm.state === "registering").length;
+  const atTables = d.players.filter((p) => p.status === "waiting").length;
   return (
-    <Card>
-      {d.rooms.length ? (
-        <DataTable lead={2} headers={["", t("Players"), t("Game"), { label: t("Strokes"), cls: "num" }, t("State"), ""]}>
-          {d.rooms.map((r) => (
-            <tr key={r.id} className={r.finished ? "dim" : ""}>
-              <td className="mono faint">#{r.id}</td>
-              <td>
-                <span className="row">
-                  <PersonLink name={r.players[0]} />
-                  <span className="faint">×</span>
-                  <PersonLink name={r.players[1]} />
-                </span>
-              </td>
-              <td>
-                <span className="badges">
-                  <RulesBadge rules={r.rules} />
-                  {r.rated ? <Badge kind="accent">{t("Rated")}</Badge> : <Badge>{t("Casual")}</Badge>}
-                  {r.tournament ? <Badge kind="info" icon={Trophy}>{t("Tournament")}</Badge> : null}
-                </span>
-              </td>
-              <td className="num">{fmtNum(r.shots)}</td>
-              <td>{r.finished ? <Badge>{t("Finished")}</Badge> : <Badge kind="success dot">{t("Playing")}</Badge>}</td>
-              <td className="actions-cell">
-                <span className="row">
-                  <Btn label={t("Watch")} kind="sm" icon={Eye} onClick={() => viewer.open("/live/" + r.id + "/view")} />
-                  {admin && !r.finished ? (
-                    <Btn label={t("End a stuck game")} kind="sm ghost" icon={Square} iconOnly
-                      onClick={() => actions.endLive({ id: r.id, players: r.players }, !!r.tournament, () => void refresh())} />
-                  ) : null}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      ) : (
-        <Empty icon={Activity} title={t("No games right now")} text={t("Games appear here as soon as they start.")} />
-      )}
+    <Card className="live-strip">
+      <Stat href="/admin/live?tab=players" icon={Users} tone="success" label={t("Online now")} value={d.players.length}
+        sub={<RulesSplit n={online} label={perRules(online)} />} />
+      <Stat href="/admin/live" icon={Activity} tone="info" label={t("Games in progress")} value={playing.length}
+        sub={<RulesSplit n={gamesByRules(playing)} label={perRules(gamesByRules(playing))} />} />
+      <Stat href="/admin/live?tab=players&status=looking" icon={Table} label={t("Open tables")} value={s.tables}
+        sub={atTables ? tn(atTables, "{n} player waiting", "{n} players waiting") : t("nobody waiting")} />
+      <Stat href="/admin/live?tab=players&status=looking" icon={ListOrdered} tone={s.queue ? "warning" : ""} label={t("In the queue")} value={s.queue}
+        sub={t("waiting in “Play now”")} />
+      <Stat href="/admin/live?tab=tournaments" icon={Trophy} tone={running ? "accent" : ""} label={t("Tournaments")} value={d.tournaments.length}
+        sub={d.tournaments.length ? tf("{running} running · {signing} signing up", { running: fmtNum(running), signing: fmtNum(signing) }) : t("none now")} />
     </Card>
   );
 }
 
-function PlayersTab({ d }: { d: Live }) {
-  const { t, fmtNum } = useLocale();
-  const router = useRouter();
-  // The filter lives in the address, so the refresh every 10 seconds keeps it.
-  const [who, setWho] = useDebouncedParam("who", 150);
-  const s = who.trim().toLowerCase();
-  const rows = d.players.filter((p) => !s || p.username.toLowerCase().includes(s));
+function Stat({ href, icon: Icon, label, value, sub, tone = "" }: { href: string; icon: LucideIcon; label: string; value: number; sub: ReactNode; tone?: string }) {
+  const { fmtNum } = useLocale();
   return (
-    <div>
-      <div className="toolbar">
-        <input className="input wide" type="search" placeholder={t("Filter by name")} aria-label={t("Filter")} value={who} onChange={(e) => setWho(e.target.value)} />
-      </div>
-      <Card>
-        {!d.players.length ? (
-          <Empty icon={Users} title={t("Nobody online")} />
-        ) : !rows.length ? (
-          <Empty icon={Users} title={t("No players found")} text={t("Try another name, or another filter.")} />
-        ) : (
-          <DataTable headers={[t("Player"), t("Doing"), t("Rules"), { label: t("Rating"), cls: "num" }, t("Country"), t("Plays on")]}>
-            {rows.map((p) => (
-              <tr key={p.username} className="click" {...clickable(() => router.push(playerHref(p.username)))}>
-                <td>
-                  <span className="person">
-                    <Avatar name={p.username} />
-                    <span className="person-name">
-                      <b>{p.username}</b>
-                      <span className="badges">
-                        {p.role && p.role !== "player" ? <RoleBadge role={p.role} /> : null}
-                        {p.vip ? <Badge kind="accent" icon={Star}>VIP</Badge> : null}
-                        {p.guest ? <Badge>{t("Guest")}</Badge> : null}
-                      </span>
-                    </span>
-                  </span>
-                </td>
-                <td><Doing p={p} /></td>
-                <td><RulesBadge rules={p.rules} /></td>
-                <td className="num">{p.guest ? <span className="faint">—</span> : fmtNum(recordOf(p, p.rules).rating)}</td>
-                <td><Country code={p.country} /></td>
-                <td><PlatformBadge client={d.clients?.[p.username]} /></td>
-              </tr>
-            ))}
-          </DataTable>
-        )}
-      </Card>
-    </div>
+    <Link href={href} className={("live-stat " + tone).trim()} scroll={false} replace>
+      <span className="live-stat-label">
+        <Icon className="icon" aria-hidden />
+        {label}
+      </span>
+      <span className="live-stat-value num">{fmtNum(value)}</span>
+      <span className="live-stat-sub">{sub}</span>
+    </Link>
+  );
+}
+
+/** How many under each of the rules: a thin bar (green Brazilian, blue
+ * official, as their badges) and the words. */
+function RulesSplit({ n, label }: { n: PerRules; label: string }) {
+  const b = n.brazilian || 0;
+  const o = n.official || 0;
+  const all = b + o;
+  return (
+    <>
+      <span className="live-split" aria-hidden>
+        {all ? (
+          <>
+            <i className="br" style={{ flexGrow: b }} />
+            <i className="of" style={{ flexGrow: o }} />
+          </>
+        ) : null}
+      </span>
+      <span className="ellipsis">{label}</span>
+    </>
   );
 }

@@ -1,0 +1,248 @@
+/* The live page (src/app/admin/(portal)/live, components/live). Every class
+   here starts with "live-" (the portal's CSS is global; ".live-dot" is the
+   shell's, not this page's). */
+@layer components {
+  .live-page a.btn { text-decoration: none; }
+
+  /* ------------------------------------------------ the figures, on top */
+  .live-strip {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px;
+    background: var(--border); overflow: hidden;
+  }
+  .live-stat {
+    display: grid; grid-template-rows: auto auto 1fr; gap: 3px; min-width: 0; padding: 14px 18px 15px;
+    background: var(--surface); color: var(--text); text-decoration: none !important; transition: background .12s;
+  }
+  .live-stat:hover { background: var(--surface-2); }
+  .live-stat:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; position: relative; z-index: 1; }
+  .live-stat-label { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12.5px; font-weight: 550; color: var(--text-2); white-space: nowrap; }
+  .live-stat-label .icon { width: 14px; height: 14px; color: var(--text-3); }
+  .live-stat:hover .live-stat-label { color: var(--text); }
+  .live-stat.success .live-stat-label .icon { color: var(--success); }
+  .live-stat.info .live-stat-label .icon { color: var(--info); }
+  .live-stat.warning .live-stat-label .icon { color: var(--warning); }
+  .live-stat.accent .live-stat-label .icon { color: var(--accent); }
+  .live-stat-value { font-size: 26px; line-height: 1.2; font-weight: 660; letter-spacing: -.025em; }
+  .live-stat-sub { display: grid; gap: 7px; align-content: start; min-width: 0; font-size: 12.5px; color: var(--text-3); }
+  .live-stat-sub > .ellipsis { display: block; }
+  /* How many under each of the rules: green Brazilian, blue official. */
+  .live-split { display: flex; gap: 2px; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+  .live-split i { display: block; flex: 0 1 0; min-width: 0; height: 100%; }
+  .live-split .br { background: var(--success); }
+  .live-split .of { background: var(--info); }
+
+  /* An empty list's way on (under its empty state). */
+  .live-empty-action { display: flex; justify-content: center; padding: 0 16px 32px; margin-top: -18px; }
+
+  /* ---------------------------------------------------------- the games */
+  table.data th.live-id, table.data td.live-id { width: 1%; white-space: nowrap; font-size: 12.5px; }
+  .live-id-xs { display: none; }
+  .live-vs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+  .live-side { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .live-side-rating { font-size: 12px; }
+  .live-vs-sep { font-size: 11px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+  /* (Positioned, as .live-ip and .live-flag-inline: the hidden words in them
+     stay inside the table's scrolling box instead of widening the page.) */
+  .live-flag { position: relative; display: flex; margin-top: 7px; }
+  .live-flag .badge, .live-flag-inline .badge { cursor: help; }
+  .live-flag-inline { position: relative; display: inline-flex; }
+  /* A game whose two players are online from one address: a mark down
+     its left edge, beside the badge that says so. */
+  table.data tr.live-row-warn td:first-child { box-shadow: inset 3px 0 0 var(--warning); }
+  .btn.live-end:hover { color: var(--danger); background: var(--danger-soft); }
+  table.data.live-gtable td.actions-cell .row { flex-wrap: nowrap; gap: 6px; }
+
+  /* ------------------------------------------------------- the players */
+  .live-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+  .live-search { position: relative; display: block; flex: 1 1 240px; max-width: 340px; min-width: 0; }
+  .live-search > .icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-3); pointer-events: none; }
+  .live-search .input { padding-left: 34px; }
+  .live-shared-chip .icon { width: 14px; height: 14px; }
+  .live-chip-count { min-width: 20px; height: 18px; padding: 0 6px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 650; background: var(--warning-soft); color: var(--warning); }
+  .live-pname { max-width: 200px; }
+  /* An address (administrators): it opens the accounts made from it; one
+     that other players online share is set apart. */
+  .live-ip {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; margin-left: -8px; border-radius: 6px;
+    color: var(--text); white-space: nowrap; text-decoration: none !important; transition: background .1s;
+  }
+  .live-ip .ip { color: inherit; }
+  .live-ip:hover { background: var(--surface-3); }
+  .live-ip .icon { width: 13px; height: 13px; }
+  .live-ip.shared {
+    margin-left: 0; background: var(--warning-soft); color: var(--warning);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 26%, transparent);
+  }
+  .live-ip.shared:hover { background: color-mix(in srgb, var(--warning) 20%, transparent); }
+  .live-note {
+    display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 11px 18px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--text-3); border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: color-mix(in srgb, var(--surface-2) 40%, transparent);
+  }
+  .live-note .icon { width: 14px; height: 14px; margin-top: 2px; flex: none; }
+  .live-note.warn { color: var(--text-2); }
+  .live-note.warn .icon { color: var(--warning); }
+
+  /* ---------------------------------------------------- the tournaments */
+  .live-tm-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .live-tm-icon {
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none;
+    background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+  }
+  .live-tm-icon .icon { width: 17px; height: 17px; }
+  .live-tm.running .live-tm-icon { background: var(--success-soft); color: var(--success); border-color: transparent; }
+  .live-tm.registering .live-tm-icon { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+  .live-tm-title { flex: 1; min-width: 0; display: grid; gap: 7px; }
+  .live-tm-title h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; font-weight: 640; line-height: 1.35; }
+  .live-tm-name { overflow-wrap: anywhere; min-width: 0; }
+  .live-tm-action { flex: none; }
+
+  .live-facts {
+    display: flex; flex-wrap: wrap; gap: 10px 40px; margin: 0; padding: 12px 18px; border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface-2) 40%, transparent);
+  }
+  .live-facts > div { min-width: 0; }
+  .live-facts dt { font-size: 11px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+  .live-facts dd { margin: 3px 0 0; display: grid; gap: 7px; font-size: 13.5px; font-weight: 580; color: var(--text); }
+  .live-facts dd a { color: var(--text); }
+  .live-facts dd a:hover { color: var(--accent); text-decoration: none; }
+  .live-facts .meter { width: 128px; height: 5px; }
+  .live-tm-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 18px 18px; }
+
+  /* The champion (and the runner-up), once it is over. */
+  .live-champ {
+    justify-self: start; max-width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 16px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  .live-champ-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--on-accent); }
+  .live-champ-icon .icon { width: 17px; height: 17px; }
+  .live-champ-who { display: grid; gap: 1px; min-width: 0; }
+  .live-champ-who span { font-size: 11px; font-weight: 650; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+  .live-champ-who a { font-size: 15px; font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
+  .live-champ-who a:hover { color: var(--accent); text-decoration: none; }
+  .live-champ-who.second { padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); }
+  .live-champ-who.second span { color: var(--text-3); }
+  .live-champ-who.second a { font-size: 13.5px; font-weight: 580; }
+
+  /* The players signed up. */
+  .live-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .live-chip {
+    display: inline-flex; align-items: center; gap: 7px; height: 30px; max-width: 100%; padding: 0 11px 0 4px; border-radius: 15px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 560;
+    text-decoration: none !important; transition: background .1s, border-color .1s;
+  }
+  .live-chip:hover { background: var(--surface-3); border-color: var(--border-strong); }
+  .live-chip .num { font-size: 12px; font-weight: 500; }
+
+  /* A knockout's bracket: a column a round, each game in a cell as high as
+     its share of the column (so a game sits level with the two it follows),
+     lines joining each pair to the next game. */
+  .live-bracket { --col: 204px; --gap: 36px; display: flex; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 6px; }
+  .live-round { flex: 0 0 var(--col); display: flex; flex-direction: column; min-width: 0; }
+  .live-round-name { margin: 0 0 6px; font-size: 11px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .live-round-games { flex: 1; display: flex; flex-direction: column; }
+  .live-cell { flex: 1; position: relative; display: flex; align-items: center; padding: 8px 0; }
+  .live-match { position: relative; width: 100%; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); }
+  .live-match.on { border-color: color-mix(in srgb, var(--success) 70%, transparent); box-shadow: 0 0 0 3px var(--success-soft); }
+  .live-match-tag {
+    position: absolute; top: -9px; right: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; height: 18px; padding: 0 7px;
+    border-radius: 9px; background: var(--surface); color: var(--success); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success) 60%, transparent);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  }
+  .live-match-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .live-slot { display: flex; align-items: center; gap: 8px; height: 33px; padding: 0 10px; min-width: 0; font-size: 13px; }
+  .live-slot:first-of-type { border-radius: 8px 8px 0 0; }
+  .live-slot:last-of-type { border-radius: 0 0 8px 8px; }
+  .live-slot + .live-slot { border-top: 1px solid var(--border); }
+  .live-slot a { min-width: 0; color: var(--text); font-weight: 560; }
+  .live-slot a:hover { color: var(--accent); text-decoration: none; }
+  .live-slot-rating { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+  .live-slot > .icon { width: 14px; height: 14px; flex: none; color: var(--success); }
+  .live-slot.won { background: color-mix(in srgb, var(--success) 8%, transparent); }
+  .live-slot.won a { font-weight: 680; }
+  .live-slot.lost a { color: var(--text-3); font-weight: 500; }
+  .live-slot.empty { color: var(--text-3); font-size: 12.5px; }
+  .live-round.feeds .live-cell::after {
+    content: ""; position: absolute; right: calc(var(--gap) / -2); width: calc(var(--gap) / 2); pointer-events: none;
+    border: 0 solid var(--border-strong);
+  }
+  .live-round.feeds .live-cell:nth-child(odd)::after { top: 50%; bottom: 0; border-top-width: 1px; border-right-width: 1px; border-top-right-radius: 7px; }
+  .live-round.feeds .live-cell:nth-child(even)::after { top: 0; bottom: 50%; border-bottom-width: 1px; border-right-width: 1px; border-bottom-right-radius: 7px; }
+  .live-round.fed .live-match::before {
+    content: ""; position: absolute; top: 50%; left: calc(var(--gap) / -2 - 1px); width: calc(var(--gap) / 2); border-top: 1px solid var(--border-strong); pointer-events: none;
+  }
+
+  /* An arena's table. */
+  .live-standings { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .live-standings table.data th { position: static; }
+  .live-standings td.live-rank { width: 1%; color: var(--text-3); font-weight: 600; }
+  .live-standings tr.live-lead td.live-rank { color: var(--accent); }
+  .live-standing-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .live-standing-name a { min-width: 0; color: var(--text); font-weight: 580; }
+  .live-standing-name a:hover { color: var(--accent); text-decoration: none; }
+  .live-standing-name .badge { flex: none; }
+  .live-standings th:nth-child(1), .live-standings td.live-rank { width: 1%; }
+  .live-standings th:last-child, .live-standings td:last-child { width: 42%; }
+  .live-points { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+  .live-points .meter { flex: 1; min-width: 60px; height: 6px; }
+  .live-points b { min-width: 3ch; font-weight: 650; text-align: right; }
+
+  /* -------------------------------------------------------- narrower */
+  @media (max-width: 1180px) {
+    .live-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .live-stat { grid-column: span 2; }
+    .live-stat:nth-child(n + 4) { grid-column: span 3; }
+  }
+  @media (max-width: 920px) {
+    table.data tr.live-row-warn td:first-child { box-shadow: inset 3px 0 0 var(--warning), inset -1px 0 0 var(--border); }
+  }
+  @media (max-width: 640px) {
+    .live-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .live-stat, .live-stat:nth-child(n + 4) { grid-column: auto; padding: 12px 14px 13px; }
+    .live-stat:first-child { grid-column: 1 / -1; }
+    .live-stat-value { font-size: 22px; }
+    .live-stat-label { white-space: normal; }
+    .live-stat-sub > .ellipsis { white-space: normal; }
+
+    .live-id-xs { display: inline; margin-left: 8px; font-size: 12px; }
+    /* A game as a card: the players, the game's badges, then its state and
+       shots on one line, then the buttons. */
+    table.data.cards.live-gtable td:nth-child(3) { grid-column: 1 / -1; }
+    table.data.cards.live-gtable td:nth-child(3)::before, table.data.cards.live-gtable td:nth-child(5)::before { content: none; }
+    table.data.cards.live-gtable td:nth-child(5) { grid-column: 1; align-self: center; }
+    table.data.cards.live-gtable td:nth-child(4) { grid-column: 2; align-self: center; justify-self: end; }
+    table.data.cards.live-gtable td:nth-child(4)::before { display: inline; margin: 0 6px 0 0; }
+    table.data.cards tr.live-row-warn { box-shadow: inset 3px 0 0 var(--warning); }
+    table.data.cards tr.live-row-warn td:first-child { box-shadow: none; }
+
+    .live-toolbar { padding: 12px 16px; }
+    .live-search { flex: 1 1 100%; max-width: none; }
+    .live-toolbar .segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .live-toolbar .segmented button { justify-content: center; min-width: 0; height: auto; min-height: 36px; padding: 5px 8px; line-height: 1.25; text-align: center; }
+    /* What they do and their rules: two badges that say what they are. */
+    table.data.cards.live-ptable td:nth-child(2)::before, table.data.cards.live-ptable td:nth-child(3)::before { content: none; }
+    table.data.cards.live-ptable td:nth-child(2), table.data.cards.live-ptable td:nth-child(3) { align-self: center; }
+    .live-pname { max-width: 100%; }
+    .live-ip { margin-left: 0; padding: 0; }
+    .live-ip.shared { padding: 0 8px; }
+    .live-note { padding: 11px 16px; }
+
+    .live-tm-head { padding: 13px 16px; flex-wrap: wrap; }
+    .live-tm-title { flex: 1 1 calc(100% - 48px); }
+    .live-tm-action { margin-left: 48px; }
+    .live-facts { padding: 12px 16px; gap: 12px 28px; }
+    .live-tm-body { padding: 14px 16px 16px; }
+    .live-bracket { flex-direction: column; gap: 18px; overflow: visible; padding: 0; }
+    .live-round { flex: none; }
+    .live-round-games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .live-cell { padding: 0; }
+    .live-round.feeds .live-cell::after, .live-round.fed .live-match::before { content: none; }
+    .live-standings table.data th, .live-standings table.data td { padding-left: 10px; padding-right: 10px; }
+    .live-points .meter, .live-hide-xs { display: none; }
+    .live-standings th:last-child, .live-standings td:last-child { width: auto; }
+  }
+  @media (pointer: coarse) {
+    .live-chip { height: 36px; }
+    .live-slot { height: 40px; }
+  }
+}

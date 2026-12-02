@@ -8,7 +8,7 @@ import { sideOf } from "@/admin/lib/modes";
 import type { DoublesGame, LiveDoubles, Pair } from "@/admin/lib/types";
 import { useLocale } from "../providers/locale";
 import { useViewer } from "../providers/viewer";
-import { Badge, Btn, DataTable, PersonLink, RulesBadge } from "../ui/bits";
+import { Badge, Btn, DataTable, Flag, PersonLink, RulesBadge } from "../ui/bits";
 import { useModeActions } from "./actions";
 import "@/admin/styles/modes.css";
 
@@ -21,6 +21,20 @@ export function Team({ team, won, avatars = false }: { team: Pair<string>; won?:
       <PersonLink name={team[0]} avatar={avatars} />
       <span className="amp" aria-hidden>&amp;</span>
       <PersonLink name={team[1]} avatar={avatars} />
+    </span>
+  );
+}
+
+/** The flag of the country a player chose in their profile (never one
+ * worked out from an address), named as such for a pointer and a reader. */
+export function ProfileFlag({ code }: { code?: string | null }) {
+  const { tf, countryName } = useLocale();
+  if (!code) return null;
+  const label = tf("Profile country: {country}", { country: countryName(code) });
+  return (
+    <span className="adm-flag" title={label}>
+      <Flag code={code} />
+      <span className="sr-only">{label}</span>
     </span>
   );
 }

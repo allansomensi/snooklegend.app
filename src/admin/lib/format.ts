@@ -105,3 +105,34 @@ export const oneLine = (s: unknown) => String(s ?? "").replace(/\s*\n\s*/g, " ")
 
 /** The number of characters (not UTF-16 units) of a text. */
 export const charCount = (s: string) => [...s].length;
+
+/** Four numbers of 0 to 255 (no leading zero), as the server reads them. */
+export const isV4 = (s: string) => {
+  const parts = s.split(".");
+  return parts.length === 4 && parts.every((x) => /^(0|[1-9]\d{0,2})$/.test(x) && Number(x) <= 255);
+};
+
+/** Eight groups of hexadecimal (or fewer with one "::"), the last two
+ * maybe written as a version 4 address (::ffff:192.0.2.1). */
+export const isV6 = (s: string) => {
+  if (!s.includes(":")) return false;
+  let text = s;
+  const tail = text.slice(text.lastIndexOf(":") + 1);
+  if (tail.includes(".")) {
+    if (!isV4(tail)) return false;
+    text = text.slice(0, text.length - tail.length) + "0:0";
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return false;
+  const groups = halves.flatMap((h) => (h ? h.split(":") : []));
+  if (!groups.every((g) => /^[0-9a-f]{1,4}$/i.test(g))) return false;
+  return halves.length === 2 ? groups.length < 8 : groups.length === 8;
+};
+
+/** Whether a search is an IP address (version 4 or 6), the way the
+ * server tells one from a name: it then lists the accounts made from it
+ * and those connected from it now (administrators). */
+export const isIp = (s: string) => {
+  const text = s.trim();
+  return isV4(text) || isV6(text);
+};

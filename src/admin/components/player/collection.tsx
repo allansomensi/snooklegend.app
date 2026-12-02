@@ -35,14 +35,14 @@ function CollectionView({ c, d }: { c: Collection; d: UserDetail }) {
   const count = (r: string) => items.filter((i) => i.rarity === r).length;
   return (
     <div className="stack">
-      <div className="kpis">
+      <div className="kpis cols-4">
         <Kpi label={t("Items")} value={fmtNum(items.length)} sub={tn(items.filter((i) => i.bound).length, "{n} bound to them", "{n} bound to them")} icon={Package} tone="info" />
         {RARITIES.slice(1).map((r) => (
           <Kpi key={r} label={words.rarity(r)} value={fmtNum(count(r))} icon={Gift} tone={r === "legendary" ? "warning" : r === "epic" ? "danger" : "info"} />
         ))}
       </div>
       <Card>
-        <CardHead title={t("Collection")} sub={t("Free items and those VIP members use while VIP are not listed")}>
+        <CardHead title={t("Collection")} sub={t("Free items and those VIP members use while VIP are not listed")} icon={Package}>
           {admin && !u.deleted_at ? <Btn label={t("Give an item")} kind="sm" icon={Gift} onClick={() => void actions.item(u)} /> : null}
         </CardHead>
         {items.length ? (
@@ -65,26 +65,26 @@ function CollectionView({ c, d }: { c: Collection; d: UserDetail }) {
               {list.length ? (
                 <div className="item-grid">
                   {list.map((i) => (
-                    <div key={i.code} className={"item-tile r-" + (i.rarity || "none")}>
+                    <div key={i.code} className={"item-tile pl-tile r-" + (i.rarity || "none")}>
                       <span className="bar" aria-hidden />
                       <div className="it-main">
-                        <span className="row between">
-                          <b className={"r-text r-" + (i.rarity || "")}>{i.name || i.code}</b>
+                        <span className="pl-tile-top">
+                          <b className={"ellipsis r-text r-" + (i.rarity || "")} title={i.name || i.code}>{i.name || i.code}</b>
                           {i.bound ? <Badge icon={Lock} title={t("Can't be given nor put up for auction")}>{t("Bound")}</Badge> : null}
                         </span>
-                        <span className="row">
+                        <span className="pl-tile-meta">
                           <RarityBadge rarity={i.rarity} />
-                          <span className="faint">{words.category(i.category)}</span>
-                          <span className="faint mono">{i.code}</span>
+                          <span>{words.category(i.category)}</span>
+                          <span className="mono">{i.code}</span>
                         </span>
                         <span className="it-origin">{words.origin(i.origin)}</span>
-                        <span className="faint">{i.acquired_at ? fmtDateOnly(i.acquired_at) : t("date not known")}</span>
+                        <span className="pl-tile-date">{i.acquired_at ? fmtDateOnly(i.acquired_at) : t("date not known")}</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <Empty icon={Package} title={t("No item matches")} />
+                <Empty compact icon={Package} title={t("No item matches")} text={t("Try another category, rarity or way.")} />
               )}
             </div>
           </>

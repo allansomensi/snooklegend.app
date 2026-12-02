@@ -6,6 +6,7 @@ import {
 import type { ReactNode } from "react";
 import type { ChannelId, ClientInfo, PlatformId } from "@/admin/lib/types";
 import { useLocale } from "./providers/locale";
+import { Donut } from "./ui/charts";
 import { Badge } from "./ui/bits";
 
 /** The platforms, in the order the portal lists them. */
@@ -75,6 +76,37 @@ export function usePlatformWords() {
       development: t("A build of the source code"),
     } as Partial<Record<ChannelId, string>>)[c];
   return { platform, channel, channelHint };
+}
+
+/** Each platform's colour of the charts' palette (p1…p8, globals.css): a
+ * platform keeps its colour on every chart, whatever its rank. */
+export const PLATFORM_COLOR: Record<PlatformId, string> = { windows: "p3", macos: "p4", linux: "p6", android: "p2", unknown: "p8" };
+
+/** Counts by platform (an API's record) on the portal's platforms: a key
+ * the portal doesn't know counts as unknown. */
+export function platformCounts(counts?: Partial<Record<string, number>> | null): Record<PlatformId, number> {
+  const out: Record<PlatformId, number> = { windows: 0, macos: 0, linux: 0, android: 0, unknown: 0 };
+  for (const [k, v] of Object.entries(counts || {})) {
+    const p = (PLATFORMS as string[]).includes(k) ? (k as PlatformId) : "unknown";
+    out[p] += Number(v) || 0;
+  }
+  return out;
+}
+
+/**
+ * Players by platform as a ring, each platform in its own colour, the total
+ * in the middle, and a legend with each platform's icon, number and share
+ * (the platforms with none are left out; "unknown" last).
+ */
+export function PlatformDonut({ counts, totalLabel }: { counts: Partial<Record<string, number>> | null | undefined; totalLabel?: string }) {
+  const { t } = useLocale();
+  const words = usePlatformWords();
+  const by = platformCounts(counts);
+  const parts = PLATFORMS.filter((p) => by[p] > 0).sort((a, b) => Number(a === "unknown") - Number(b === "unknown") || by[b] - by[a]);
+  return (
+    <Donut className="geo-pdonut" totalLabel={totalLabel} empty={t("Nobody yet")}
+      parts={parts.map((p) => ({ key: p, value: by[p], cls: PLATFORM_COLOR[p], label: <Labeled icon={platformIcon(p)}>{words.platform(p)}</Labeled> }))} />
+  );
 }
 
 /** A game's platform and channel, as a badge (its version and processor

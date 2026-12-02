@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Users } from "lucide-react";
+import { Radio, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { api } from "@/admin/lib/api";
 import { parseDoublesPage, parseDoublesRatings } from "@/admin/lib/modes";
@@ -35,10 +35,10 @@ export function PlayerDoubles({ d }: { d: UserDetail }) {
   return (
     <div className="stack modes-page">
       <Card>
-        <CardHead title={t("Doubles ratings")} sub={t("Their own, apart from the singles ratings")}>
+        <CardHead title={t("Doubles ratings")} sub={t("Their own, apart from the singles ratings")} icon={Users}>
           <Link className="btn sm ghost" href={"/admin/doubles?player=" + encodeURIComponent(name)}>{t("In the doubles list")}</Link>
         </CardHead>
-        <DataTable headers={[t("Rules"), { label: t("Rating"), cls: "num" }, { label: t("Peak"), cls: "num" }, { label: t("Rated games"), cls: "num" },
+        <DataTable cards={false} headers={[t("Rules"), { label: t("Rating"), cls: "num" }, { label: t("Peak"), cls: "num" }, { label: t("Rated games"), cls: "num" },
           { label: t("Wins"), cls: "num" }, { label: t("Won"), cls: "num" }]}>
           {RULES.map((r) => {
             const x = ratings[r];
@@ -57,7 +57,7 @@ export function PlayerDoubles({ d }: { d: UserDetail }) {
       </Card>
       {live.length ? (
         <Card>
-          <CardHead title={t("Playing now")} />
+          <CardHead title={t("Playing now")} icon={Radio} />
           <LiveDoublesTable games={live} />
         </Card>
       ) : null}
@@ -67,7 +67,7 @@ export function PlayerDoubles({ d }: { d: UserDetail }) {
         <PageLoading />
       ) : (
         <Card>
-          <CardHead title={t("Doubles games")} sub={tn(games.length, "{n} game shown", "{n} games shown")} />
+          <CardHead title={t("Doubles games")} sub={tn(games.length, "{n} game shown", "{n} games shown")} icon={Trophy} />
           {games.length ? (
             <>
               <DoublesTable games={games} player={name} />

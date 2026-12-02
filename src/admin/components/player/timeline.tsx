@@ -7,13 +7,14 @@ import type { ReactNode } from "react";
 import { msg } from "@/admin/i18n";
 import { api, seg } from "@/admin/lib/api";
 import { useGameEnd } from "@/admin/lib/games";
+import { nowSecs } from "@/admin/lib/format";
 import { flatNotification } from "@/admin/lib/inbox";
 import { useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
 import type { TimelineItem, TimelinePage, TimelineType, UserDetail } from "@/admin/lib/types";
 import { auditLook, useAuditWords } from "../audit";
 import { useLocale } from "../providers/locale";
 import { useToasts } from "../providers/toasts";
-import { Badge, Btn, Card, CardHead, Country, Empty, ErrorPage, PageLoading, PersonLink, RulesBadge, Segmented, TimeAgo } from "../ui/bits";
+import { Badge, Btn, Card, CardHead, Country, Empty, ErrorPage, PageLoading, PersonLink, RulesBadge, Segmented } from "../ui/bits";
 import { ReadState, notificationLook } from "./inbox";
 
 /** The kinds of the timeline, for its filter (several types each). */
@@ -30,15 +31,47 @@ const FILTERS: [string, string, TimelineType[]][] = [
 const PAGE = 60;
 
 function Entry({ icon: Icon, tone = "", title, text, meta, at }: { icon: LucideIcon; tone?: string; title: ReactNode; text?: ReactNode; meta?: ReactNode; at: number }) {
+  const { fmtClock, fmtDate, ago } = useLocale();
   return (
     <li className="tl-item">
       <div className={"tl-dot " + tone}><Icon className="icon" aria-hidden /></div>
       <div className="tl-body">
         <span className="tl-title">{title}</span>
         {text ? <span className="tl-text">{text}</span> : null}
-        <span className="tl-meta">{meta ? <>{meta} · </> : null}<TimeAgo at={at} /></span>
+        <span className="tl-meta">
+          <time dateTime={new Date(at * 1000).toISOString()} title={fmtDate(at) + " · " + ago(at)}>{fmtClock(at)}</time>
+          {meta ? <> · {meta}</> : null}
+        </span>
       </div>
     </li>
+  );
+}
+
+/** The local day of a time, as a key. */
+const dayKey = (at: number) => new Date(at * 1000).toDateString();
+
+/** The entries grouped by day, each day under its date. */
+function Days({ list }: { list: TimelineItem[] }) {
+  const { t, fmtDateOnly } = useLocale();
+  const now = nowSecs();
+  const today = dayKey(now);
+  const yesterday = dayKey(now - 86400);
+  const days: { key: string; at: number; items: TimelineItem[] }[] = [];
+  for (const it of list) {
+    const key = dayKey(it.at);
+    const last = days[days.length - 1];
+    if (last && last.key === key) last.items.push(it);
+    else days.push({ key, at: it.at, items: [it] });
+  }
+  return (
+    <>
+      {days.map((day, n) => (
+        <section key={day.key + n} className="pl-day-group" aria-label={fmtDateOnly(day.at)}>
+          <h4 className="pl-day">{day.key === today ? t("Today") : day.key === yesterday ? t("Yesterday") : fmtDateOnly(day.at)}</h4>
+          <ol className="timeline">{day.items.map((it, k) => <TimelineEntry key={it.type + it.at + k} it={it} />)}</ol>
+        </section>
+      ))}
+    </>
   );
 }
 
@@ -82,13 +115,16 @@ function TimelineEntry({ it }: { it: TimelineItem }) {
     case "profile_change":
       return (
         <Entry icon={it.kind === "country" ? Globe : Pencil} tone="info" at={it.at}
-          title={it.kind === "country" ? tf("Country: {old} → {new}", { old: countryName(it.old), new: countryName(it.new) }) : tf("Name: {old} → {new}", { old: it.old, new: it.new })}
+          title={it.kind === "country" ? tf("Profile country: {old} → {new}", { old: countryName(it.old), new: countryName(it.new) }) : tf("Name: {old} → {new}", { old: it.old, new: it.new })}
           meta={it.by ? tf("by {name}", { name: it.by }) : t("by the player")} />
       );
     case "linked_account":
-      return <Entry icon={Link2} tone="warning" at={it.at} title={<span className="row">{t("Another account from the same address")}<PersonLink name={it.username} /></span>} />;
+      return <Entry icon={Link2} tone="warning" at={it.at} title={<span className="row">{t("Another account made from the same address")}<PersonLink name={it.username} /></span>} />;
     case "account":
-      return <Entry icon={UserPlus} tone="success" at={it.at} title={tf("Account {name} made", { name: it.username })} text={it.country ? <Country code={it.country} /> : null} />;
+      return (
+        <Entry icon={UserPlus} tone="success" at={it.at} title={tf("Account {name} made", { name: it.username })}
+          text={it.country ? <span className="row"><span className="faint">{t("Profile country")}</span><Country code={it.country} /></span> : null} />
+      );
     default:
       return <Entry icon={History} at={(it as { at: number }).at} title={(it as { type: string }).type} />;
   }
@@ -120,14 +156,15 @@ export function PlayerTimeline({ d }: { d: UserDetail }) {
   };
   return (
     <Card>
-      <CardHead title={t("Timeline")} sub={admin ? t("Everything about the account, newest first") : t("Everything about the account, newest first (payments: administrators)")} />
-      <div className="card-body toolbar-in">
+      <CardHead title={t("Timeline")} icon={ListTree}
+        sub={admin ? t("Everything about the account, newest first") : t("Everything about the account, newest first (payments: administrators)")} />
+      <div className="card-body toolbar-in pl-filter">
         <Segmented<string> name={t("Filter")} value={kind} onChange={(v) => set({ kind: v === "all" ? null : v })}
           options={FILTERS.map(([id, label, ts]) => [id, t(label), ts.length ? all.filter((i) => ts.includes(i.type)).length : all.length] as [string, string, number])} />
       </div>
       <div className="card-body">
         {list.length ? (
-          <ol className="timeline">{list.map((it, k) => <TimelineEntry key={it.type + it.at + k} it={it} />)}</ol>
+          <Days list={list} />
         ) : (
           <Empty icon={ListTree} title={t("Nothing of this kind")} text={q.hasNextPage ? t("Load older entries to look further back.") : null} />
         )}

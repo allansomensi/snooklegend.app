@@ -1,7 +1,6 @@
 "use client";
 
-import { Bell, ChevronRight, Coins, History, ListTree, Package, Shield, Star, Target, Timer, Trophy, User, Users } from "lucide-react";
-import Link from "next/link";
+import { Bell, Coins, History, ListTree, Package, Shield, Star, Target, Timer, Trophy, User, Users } from "lucide-react";
 import { use } from "react";
 import { PlayerAchievements } from "@/admin/components/player/achievements";
 import { PlayerChanges } from "@/admin/components/player/changes";
@@ -48,14 +47,8 @@ export default function PlayerPage({ params }: { params: Promise<{ name: string;
   const asked = rest?.[0] || "overview";
   const tab: TabId = TABS.some((x) => x.id === asked) ? (asked as TabId) : "overview";
   const detail = useApi<UserDetail>("/users/" + seg(name));
-  const { t } = useLocale();
   return (
     <div>
-      <nav className="crumbs" aria-label={t("Players")}>
-        <Link href="/admin/players">{t("Players")}</Link>
-        <ChevronRight className="icon" aria-hidden />
-        <span aria-current="page">{detail.data?.user.username || name}</span>
-      </nav>
       <Loaded queries={[detail]}>{(d) => <Player d={d} tab={tab} />}</Loaded>
     </div>
   );
@@ -82,7 +75,7 @@ function Player({ d, tab }: { d: UserDetail; tab: TabId }) {
   return (
     <>
       <PlayerHeader d={d} />
-      <div className="section">
+      <div className="section pl-tabs">
         <Tabs
           current={tab}
           items={TABS.map((x) => ({

@@ -176,6 +176,20 @@ export interface UserDetail {
   two_step_at?: number | null;
   /** Their recovery e-mail was confirmed by its link (0.12.3). */
   recovery_email_confirmed?: boolean;
+  /** The addresses (IP) the account was made from and is connected from
+   * now, as the server counts them (an IPv6 address stands for its /64).
+   * Administrators only: null for moderators (0.14.3). */
+  addresses?: { register: string | null; current: string | null } | null;
+  /** Other accounts made from the address this one was made from, the
+   * newest first (every staff member; no address) (0.14.3). */
+  linked_accounts?: LinkedAccount[];
+}
+
+/** An account made from the same address as another. */
+export interface LinkedAccount {
+  id: number;
+  username: string;
+  created_at: number;
 }
 
 export interface Overview {
@@ -251,6 +265,10 @@ export interface LivePlayer {
   rules: RulesId;
   country?: string | null;
   standings?: Records;
+  avatar?: string;
+  level?: number;
+  /** Playing in focus mode (no chat, no invitations). */
+  focus?: boolean;
 }
 
 export interface Room {
@@ -278,15 +296,28 @@ export interface Tournament {
   players: { username: string; standings?: Records; records?: Records }[];
   champion?: string | null;
   rounds?: { players: [string | null, string | null]; winner?: number | null; live?: boolean }[][];
-  standings?: ({ username: string; points: number } | [string, number])[];
+  standings?: ({ username: string; points: number; games?: number; streak?: number } | [string, number])[];
+  ends_at?: number | null;
+  /** The champion's and the runner-up's prizes, in coins. */
+  prizes?: [number, number];
+  prize_pool?: number;
+  item_prize?: string;
 }
 
 export interface Live {
   rooms: Room[];
   players: LivePlayer[];
   tournaments: Tournament[];
+  /** Open tables. */
+  tables?: number;
   /** What each online player's game runs on, by name (0.14.0). */
   clients?: Record<string, ClientInfo>;
+  /** The address (IP) each online player is connected from, by name:
+   * administrators only, empty for moderators (0.14.3). */
+  addresses?: Record<string, string>;
+  /** Players online from one address, in groups of two or more (every
+   * staff member; no address) (0.14.3). */
+  shared_addresses?: string[][];
 }
 
 export interface System {
@@ -791,7 +822,9 @@ export interface Maintenance {
   created_at: number;
   cancelled_at: number | null;
   started_at: number | null;
-  status: "scheduled" | "due" | "started" | "cancelled";
+  /** "done": the stop began before the server now running started (0.14.3;
+   * older servers keep it "started"). */
+  status: "scheduled" | "due" | "started" | "done" | "cancelled";
 }
 
 export interface Maintenances {
@@ -908,12 +941,20 @@ export interface PlatformAnalytics {
   online: number;
 }
 
+/** Players of one country: the one their profile says (chosen by the
+ * player; never worked out from where they connect). */
 export interface CountryRow {
   /** "": not given. */
   country: string;
   players: number;
   new_7d: number;
   online: number;
+  /** Accounts seen in the last 7 and 30 days (0.14.3). */
+  active_7d?: number;
+  active_30d?: number;
+  /** The platforms of those seen in 30 days ("unknown": a game older than
+   * 0.14.0) (0.14.3). */
+  platforms?: Record<string, number>;
 }
 
 export interface PeakHours {

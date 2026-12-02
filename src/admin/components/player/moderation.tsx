@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, Flag, Shield, StickyNote, Trash2, TriangleAlert } from "lucide-react";
+import { Check, Clock, Flag, History, Shield, StickyNote, Trash2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/admin/lib/api";
 import { useIsAdmin, useMe } from "@/admin/lib/hooks";
@@ -13,6 +13,7 @@ import { useLocale } from "../providers/locale";
 import { useToasts } from "../providers/toasts";
 import { ReportCard } from "../report-card";
 import { Badge, Btn, Card, CardHead, Empty, TimeAgo } from "../ui/bits";
+import { rich } from "./ip";
 
 function NoteCard({ n }: { n: Note }) {
   const { t, tf, ago } = useLocale();
@@ -64,7 +65,8 @@ export function PlayerModeration({ d }: { d: UserDetail }) {
     <div className="grid-aside">
       <div className="stack">
         <Card>
-          <CardHead title={t("Staff notes and warnings")}>
+          <CardHead title={t("Staff notes and warnings")} icon={StickyNote}
+            sub={d.notes.length ? tn(d.notes.length, "{n} entry, newest first", "{n} entries, newest first") : null}>
             <Btn label={t("Note")} kind="sm" icon={StickyNote} onClick={() => actions.note(u, "note")} />
             {u.deleted_at ? null : <Btn label={t("Warn")} kind="sm" icon={TriangleAlert} onClick={() => actions.note(u, "warning")} />}
           </CardHead>
@@ -72,12 +74,12 @@ export function PlayerModeration({ d }: { d: UserDetail }) {
             {d.notes.length ? (
               <div className="stack">{d.notes.map((n) => <NoteCard key={n.id} n={n} />)}</div>
             ) : (
-              <Empty icon={StickyNote} title={t("No notes yet")} text={t("Notes stay among the staff; warnings are shown to the player.")} />
+              <Empty compact icon={StickyNote} title={t("No notes yet")} text={t("Notes stay among the staff; warnings are shown to the player.")} />
             )}
           </div>
         </Card>
         <Card>
-          <CardHead title={tf("Reports about {name}", { name: u.username })} sub={tn(d.reports.length, "{n} report", "{n} reports")} />
+          <CardHead title={tf("Reports about {name}", { name: u.username })} sub={tn(d.reports.length, "{n} report", "{n} reports")} icon={Flag} />
           {d.reports.length ? (
             <div className="stack card-body">
               {shown.map((r) => <ReportCard key={r.id} r={r} compact />)}
@@ -88,12 +90,12 @@ export function PlayerModeration({ d }: { d: UserDetail }) {
               ) : null}
             </div>
           ) : (
-            <Empty icon={Flag} title={t("No reports")} text={t("Nobody has reported this player.")} />
+            <Empty compact icon={Flag} title={t("No reports")} text={t("Nobody has reported this player.")} />
           )}
         </Card>
       </div>
       <Card>
-        <CardHead title={t("History")} sub={t("Every staff action on this account")} />
+        <CardHead title={t("History")} sub={t("Every staff action on this account")} icon={History} />
         <div className="card-body">
           {d.moderation.length ? (
             <ol className="timeline">
@@ -104,7 +106,9 @@ export function PlayerModeration({ d }: { d: UserDetail }) {
                     <div className={"tl-dot " + tone}><Icon className="icon" aria-hidden /></div>
                     <div className="tl-body">
                       <span className="tl-title">{auditLabel(e.action)}</span>
-                      {e.details ? <span className="tl-text">{e.action === "login" ? tf("from {ip}", { ip: e.details }) : e.details}</span> : null}
+                      {e.details ? (
+                        <span className="tl-text">{e.action === "login" ? rich(t("from {ip}"), { ip: <span className="ip">{e.details}</span> }) : e.details}</span>
+                      ) : null}
                       <span className="tl-meta">{tf("by {name}", { name: e.staff })} · <TimeAgo at={e.at} /></span>
                     </div>
                   </li>
@@ -112,7 +116,7 @@ export function PlayerModeration({ d }: { d: UserDetail }) {
               })}
             </ol>
           ) : (
-            <Empty icon={Shield} title={t("A clean record")} text={t("No staff action has been taken on this account.")} />
+            <Empty compact icon={Shield} title={t("A clean record")} text={t("No staff action has been taken on this account.")} />
           )}
         </div>
       </Card>

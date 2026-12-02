@@ -98,23 +98,23 @@ export function PlayerInbox({ d }: { d: UserDetail }) {
         const cats = Object.keys(CATEGORIES).filter((c) => all.some((n) => n.category === c));
         return (
           <div className="stack">
-            <div className="kpis">
+            <div className="kpis cols-4">
               <Kpi label={t("Notifications")} value={fmtNum(all.length)} sub={tn(fromStaff, "{n} from the staff", "{n} from the staff")} icon={Bell} tone="info" />
-              <Kpi label={t("Not read")} value={fmtNum(unread)} icon={Clock} tone={unread ? "warning" : "success"} />
-              <Kpi label={t("Important, not confirmed")} value={fmtNum(waiting)} icon={TriangleAlert} tone={waiting ? "danger" : "success"} />
+              <Kpi label={t("Not read")} value={fmtNum(unread)} icon={Clock} tone={unread ? "warning" : ""} />
+              <Kpi label={t("Important, not confirmed")} value={fmtNum(waiting)} icon={TriangleAlert} tone={waiting ? "danger" : ""} />
               <Kpi label={t("Pinned now")} value={fmtNum(pinned)} icon={Pin} />
             </div>
             <Card>
-              <CardHead title={t("Their inbox")} sub={t("Newest first, also what they took out; worded in English as the game words it")}>
+              <CardHead title={t("Their inbox")} sub={t("Newest first, also what they took out; worded in English as the game words it")} icon={Bell}>
                 {isSelf || u.deleted_at ? null : <Btn label={t("Send a message")} kind="sm primary" icon={Mail} onClick={() => actions.message(u)} />}
               </CardHead>
               {all.length ? (
                 <>
-                  <div className="card-body toolbar-in">
+                  <div className="card-body toolbar-in pl-filter">
                     <Segmented<string> name={t("Filter")} value={cat} onChange={(v) => set({ cat: v === "all" ? null : v })}
                       options={[["all", t("All"), all.length], ...cats.map((c) => [c, t(CATEGORIES[c]), all.filter((n) => n.category === c).length] as [string, string, number])]} />
                   </div>
-                  {list.length ? list.map((n) => <NotificationRow key={n.id} n={n} />) : <Empty icon={Bell} title={t("Nothing of this kind")} />}
+                  {list.length ? list.map((n) => <NotificationRow key={n.id} n={n} />) : <Empty compact icon={Bell} title={t("Nothing of this kind")} />}
                 </>
               ) : (
                 <Empty icon={Bell} title={t("Nothing sent yet")} text={t("Warnings, mutes, presents and messages from the staff show up here, with when they were read.")} />

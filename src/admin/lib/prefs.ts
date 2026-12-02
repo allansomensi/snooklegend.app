@@ -4,7 +4,7 @@ import { browserLang, isLang, type Lang } from "@/admin/i18n";
 export type Theme = "dark" | "light";
 /** Each theme's background (--bg in src/app/admin/globals.css): the colour
  * of a phone's bars around the portal (`theme-color`). */
-export const THEME_COLORS: Record<Theme, string> = { dark: "#0e0c0a", light: "#f4f1ec" };
+export const THEME_COLORS: Record<Theme, string> = { dark: "#09090b", light: "#f6f6f7" };
 export const KEYS = { lang: "snook-legend-admin-lang", theme: "snook-legend-admin-theme" } as const;
 
 export interface Prefs {

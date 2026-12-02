@@ -1,11 +1,11 @@
 "use client";
 
-import { KeyRound, LogOut, Monitor, ShieldCheck, Smartphone } from "lucide-react";
+import { KeyRound, LogOut, Monitor, ShieldAlert, ShieldCheck, Smartphone } from "lucide-react";
 import { useDialogs } from "@/admin/components/providers/dialogs";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";
 import { CodeField, RecoveryCodes } from "@/admin/components/security/two-step";
-import { Badge, Btn, Card, CardHead, Empty, PageHead, TimeAgo, useRoleLabel } from "@/admin/components/ui/bits";
+import { Avatar, Badge, Btn, Card, CardHead, Empty, Meter, TimeAgo, useRoleLabel } from "@/admin/components/ui/bits";
 import { FormDialog } from "@/admin/components/ui/form-dialog";
 import { Loaded } from "@/admin/components/ui/loaded";
 import { Modal } from "@/admin/components/ui/modal";
@@ -29,10 +29,13 @@ interface Security {
   device_days: number;
 }
 
+/** Recovery codes made at a time. */
+const CODES = 10;
+
 /** The staff member's own account: two-step verification, recovery codes
  * and the devices kept signed in. */
 export default function AccountPage() {
-  const { t, tn, tf, fmtDate } = useLocale();
+  const { t, tf, fmtDate, fmtDateOnly, fmtNum } = useLocale();
   const me = useMe();
   const roleLabel = useRoleLabel();
   const q = useApi<Security>("/security");
@@ -63,6 +66,7 @@ export default function AccountPage() {
               title={t("Your new recovery codes")}
               text={t("Keep them somewhere safe. Each one signs you in once if you lose your phone. They are not shown again.")}
               icon={ShieldCheck}
+              tone="success"
               onClose={done}
               footer={<Btn label={t("Done")} kind="primary" onClick={done} />}
             >
@@ -106,86 +110,106 @@ export default function AccountPage() {
   };
 
   return (
-    <Loaded queries={[q]}>
-      {(s) => (
-        <div>
-          <PageHead title={t("Your account")} sub={me.username + " · " + roleLabel(me.role)} />
-          <div className="security-grid">
-            <Card>
-              <CardHead title={t("Two-step verification")} sub={t("Required for moderators and administrators: your password and a code from an authenticator app.")} />
-              <div className="card-body stack">
-                <div className="security-row">
-                  <div className="security-text">
-                    <strong className="row">
-                      <ShieldCheck className="icon" aria-hidden />
-                      {s.two_step_at ? t("On") : t("Off")}
-                    </strong>
-                    {s.two_step_at ? <span>{tf("Since {date}", { date: fmtDate(s.two_step_at) })}</span> : null}
-                  </div>
-                </div>
-                <div className="security-row">
-                  <div className="security-text">
-                    <strong>{t("Recovery codes")}</strong>
-                    <span>
-                      {s.recovery_codes_left === 0
-                        ? t("None left: make new ones now.")
-                        : tn(s.recovery_codes_left, "{n} left, each works once.", "{n} left, each works once.")}
+    <div className="adm-account">
+      <div className="page-head">
+        <div className="adm-acc-head">
+          <Avatar name={me.username} size="lg" code={me.avatar} />
+          <div>
+            <h1>{t("Your account")}</h1>
+            <div className="sub">{me.username} · {roleLabel(me.role)}</div>
+          </div>
+        </div>
+      </div>
+      <Loaded queries={[q]}>
+        {(s) => {
+          const on = !!s.two_step_at;
+          const left = s.recovery_codes_left;
+          const codesTone = left === 0 ? "danger" : left <= 3 ? "warning" : "success";
+          return (
+            <div className="stack">
+              <Card>
+                <CardHead title={t("Two-step verification")} icon={ShieldCheck}
+                  sub={t("Required for moderators and administrators: your password and a code from an authenticator app.")} />
+                <div className="adm-acc-rows">
+                  <div className="adm-acc-row">
+                    <span className={"adm-acc-tile " + (on ? "success" : "warning")} aria-hidden>
+                      {on ? <ShieldCheck className="icon" /> : <ShieldAlert className="icon" />}
                     </span>
+                    <div className="adm-acc-main">
+                      <b className="row">
+                        {t("Authenticator app")}
+                        {on ? <Badge kind="success dot">{t("On")}</Badge> : <Badge kind="warning dot">{t("Off")}</Badge>}
+                      </b>
+                      <span>{on ? tf("Since {date}", { date: fmtDate(s.two_step_at) }) : t("You are asked to set it up the next time you sign in.")}</span>
+                    </div>
                   </div>
-                  <Btn label={t("Make new codes")} icon={KeyRound} kind={s.recovery_codes_left <= 3 ? "primary" : ""} onClick={newCodes} />
+                  <div className="adm-acc-row">
+                    <span className={"adm-acc-tile " + (on ? codesTone : "")} aria-hidden><KeyRound className="icon" /></span>
+                    <div className="adm-acc-main">
+                      <b>{t("Recovery codes")}</b>
+                      <span>
+                        {!on
+                          ? t("Made when two-step verification is set up.")
+                          : left === 0
+                            ? t("None left: make new ones now.")
+                            : tf("{n} of {all} left · each works once", { n: fmtNum(left), all: fmtNum(CODES) })}
+                      </span>
+                      {on ? <Meter value={left} max={CODES} tone={codesTone} label={t("Recovery codes")} /> : null}
+                    </div>
+                    <Btn label={t("Make new codes")} icon={KeyRound} kind={on && left <= 3 ? "primary" : ""} disabled={!on} onClick={newCodes} />
+                  </div>
                 </div>
-                <p className="hint">{t("Lost your phone and your codes? An administrator can turn your two-step verification off; you set it up again when you sign in.")}</p>
-              </div>
-            </Card>
+                <div className="card-foot adm-acc-foot">
+                  <span>{t("Lost your phone and your codes? An administrator can turn your two-step verification off; you set it up again when you sign in.")}</span>
+                </div>
+              </Card>
 
-            <Card>
-              <CardHead
-                title={t("Devices kept signed in")}
-                sub={tf("They stay signed in until {n} days without use. Choose “Keep me signed in on this device” when you sign in.", { n: s.device_days })}
-              />
-              <div className="card-body">
+              <Card>
+                <CardHead title={t("Devices kept signed in")} icon={Monitor}
+                  sub={tf("They stay signed in until {n} days without use. Choose “Keep me signed in on this device” when you sign in.", { n: s.device_days })} />
                 {s.devices.length === 0 ? (
-                  <Empty icon={Smartphone} title={t("No device kept signed in")} text={t("This tab signs out after 8 hours.")} />
+                  <Empty icon={Smartphone} title={t("No device kept signed in")} text={t("This tab signs out after 8 hours.")} compact />
                 ) : (
-                  <ul className="device-list">
-                    {s.devices.map((d) => {
+                  <ul className="adm-devices">
+                    {[...s.devices].sort((a, b) => Number(b.id === here) - Number(a.id === here) || b.last_used_at - a.last_used_at).map((d) => {
                       const phone = /Android|iPhone|iPad/.test(d.label);
                       const Icon = phone ? Smartphone : Monitor;
                       return (
-                        <li key={d.id} className="device-row">
-                          <span className="device-icon"><Icon className="icon" aria-hidden /></span>
-                          <div className="device-main">
-                            <span className="device-name">
-                              {d.label}
+                        <li key={d.id} className={"adm-device" + (d.id === here ? " here" : "")}>
+                          <span className="adm-acc-tile" aria-hidden><Icon className="icon" /></span>
+                          <div className="adm-acc-main">
+                            <b className="row">
+                              <span className="adm-device-name">{d.label}</span>
                               {d.id === here ? <Badge kind="accent">{t("This device")}</Badge> : null}
-                            </span>
-                            <span className="device-meta">
-                              {t("Last used")} <TimeAgo at={d.last_used_at} /> · {tf("signed in {date}", { date: fmtDate(d.created_at) })}
+                            </b>
+                            <span className="adm-device-meta">
+                              <span>{t("Last used")} <TimeAgo at={d.last_used_at} /></span>
+                              <span>{tf("signed in {date}", { date: fmtDate(d.created_at) })}</span>
+                              {d.expires_at ? <span>{tf("kept until {date}", { date: fmtDateOnly(d.expires_at) })}</span> : null}
                             </span>
                           </div>
-                          <Btn label={t("Sign out")} icon={LogOut} kind="ghost" onClick={() => void signOutDevice(d)} />
+                          <Btn label={t("Sign out")} icon={LogOut} kind="sm ghost" onClick={() => void signOutDevice(d)} />
                         </li>
                       );
                     })}
                   </ul>
                 )}
-              </div>
-            </Card>
+              </Card>
 
-            <Card>
-              <div className="card-body">
-                <div className="security-row">
-                  <div className="security-text">
-                    <strong>{t("Sign out everywhere")}</strong>
+              <Card className="adm-danger">
+                <div className="adm-acc-row">
+                  <span className="adm-acc-tile danger" aria-hidden><LogOut className="icon" /></span>
+                  <div className="adm-acc-main">
+                    <b>{t("Sign out everywhere")}</b>
                     <span>{t("Lost a device, or signed in somewhere you shouldn't have? End every session of yours in the portal.")}</span>
                   </div>
                   <Btn label={t("Sign out everywhere")} icon={LogOut} kind="danger-soft" onClick={() => void everywhere()} />
                 </div>
-              </div>
-            </Card>
-          </div>
-        </div>
-      )}
-    </Loaded>
+              </Card>
+            </div>
+          );
+        }}
+      </Loaded>
+    </div>
   );
 }

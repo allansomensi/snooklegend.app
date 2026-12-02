@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/admin/components/providers";
 import { THEME_COLORS, THEME_SCRIPT } from "@/admin/lib/prefs";
 import { RegisterServiceWorker, ThemeColor } from "./pwa";
 import "./globals.css";
+
+// The portal's type (served from this site: the Content Security Policy's
+// font-src 'self'): Geist for the text, Geist Mono for codes and numbers set
+// in columns. Latin covers English, Portuguese and Spanish.
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: "Snook Legend · Staff",
@@ -34,7 +41,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // The nonce of this page's Content Security Policy (src/proxy.ts).
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={sans.variable + " " + mono.variable} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

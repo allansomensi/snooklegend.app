@@ -1,7 +1,7 @@
 // The operations pages' plain functions: settings checked as the server
 // checks them, time zones, the calendar's month and clashes, date ranges
 // for the exports, and the coin economy's series.
-import type { CalendarItem, CoinDay, CoinHealth, Setting, SettingValue } from "./types";
+import type { CalendarItem, CoinDay, CoinHealth, Maintenance, Setting, SettingValue } from "./types";
 
 // --------------------------------------------------------------- settings
 
@@ -249,3 +249,13 @@ export function prizeSplit(fees: number, house: number, share: number): [number,
   const h = Math.floor(house * 0.7);
   return [Math.floor(fees * 0.7) + h, Math.floor(fees * 0.2) + (house - h)];
 }
+
+/** A maintenance stop that is over: the server says "done" (0.14.3); an
+ * older server keeps it "started", so one that started longer ago than its
+ * length and an hour more counts as over too. */
+export const maintenanceOver = (m: Maintenance, now: number) =>
+  m.status === "done" || (m.status === "started" && (m.started_at || m.at) + m.minutes * 60 + 3600 < now);
+
+/** The stop to announce: planned, due, or under way (not over). */
+export const maintenanceAhead = (list: Maintenance[] | undefined, now: number) =>
+  list?.find((m) => m.status === "scheduled" || m.status === "due" || (m.status === "started" && !maintenanceOver(m, now)));

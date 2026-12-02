@@ -123,10 +123,6 @@
   .item-chip.bad { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
   .item-chip.hit { border-color: var(--danger); color: var(--danger); }
   /* The lounge's pinned line, and a mention in a line. */
-  .pinned-line { display: flex; gap: 10px; align-items: flex-start; padding: 12px 18px; background: var(--accent-soft); border-bottom: 1px solid var(--border); }
-  .pinned-line .icon { color: var(--accent); margin-top: 2px; }
-  .chat-line.pinned { background: var(--accent-soft); }
-  .mention { color: var(--accent); font-weight: 650; }
 }
 
 /* The live settings. */
@@ -156,37 +152,14 @@
 }
 @layer components { .w-num { width: 110px !important; flex: none; } }
 
-/* Maintenance's countdown, an auction's numbers. */
+/* A compact table (an auction's bids). */
 @layer components {
-  .countdown { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; font-size: 13px; color: var(--text-2); }
-  .countdown b { font-size: 30px; font-variant-numeric: tabular-nums; color: var(--text); margin-right: 3px; }
-  .maintenance-card { border-top: 3px solid var(--warning); }
-  .auction-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  @media (max-width: 640px) { .auction-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .auction-numbers > div { display: grid; gap: 2px; }
-  .auction-numbers b { font-size: 18px; font-variant-numeric: tabular-nums; }
   table.data.compact td, table.data.compact th { padding: 6px 10px; }
 }
 
 /* The analytics' charts: a palette for stacked series, a heatmap. */
 @layer components {
-  :root, :root[data-theme="dark"] {
-    --p1: #e7b955; --p2: #49b37a; --p3: #6fa8e8; --p4: #c07ae0; --p5: #e5813a; --p6: #4fc1c6; --p7: #e2685a; --p8: #9a8c7a; --ink: #f1e8da;
-  }
-  :root[data-theme="light"] {
-    --p1: #a87412; --p2: #1f8a55; --p3: #2a6cb8; --p4: #8a3fb0; --p5: #c2601c; --p6: #18868b; --p7: #c43d2e; --p8: #7d6f60; --ink: #221a12;
-  }
-  svg.chart .col.p1, .legend .p1 { fill: var(--p1); background: var(--p1); }
-  svg.chart .col.p2, .legend .p2 { fill: var(--p2); background: var(--p2); }
-  svg.chart .col.p3, .legend .p3 { fill: var(--p3); background: var(--p3); }
-  svg.chart .col.p4, .legend .p4 { fill: var(--p4); background: var(--p4); }
-  svg.chart .col.p5, .legend .p5 { fill: var(--p5); background: var(--p5); }
-  svg.chart .col.p6, .legend .p6 { fill: var(--p6); background: var(--p6); }
-  svg.chart .col.p7, .legend .p7 { fill: var(--p7); background: var(--p7); }
-  svg.chart .col.p8, .legend .p8 { fill: var(--p8); background: var(--p8); }
-  svg.chart .line.c-ink { stroke: var(--ink); stroke-dasharray: 4 3; }
-  .legend .c-ink { background: var(--ink); }
-  svg.chart .grid-line.zero { stroke: var(--border-strong); stroke-width: 1.5; }
+  /* (The palette p1…p8 and the charts' colours: globals.css.) */
   table.heatmap { border-collapse: separate; border-spacing: 2px; font-size: 11px; width: 100%; min-width: 640px; }
   table.heatmap th { color: var(--text-3); font-weight: 600; padding: 2px 4px; text-align: center; white-space: nowrap; }
   table.heatmap th[scope="row"] { text-align: right; padding-right: 8px; }
@@ -206,60 +179,475 @@
   td.bar-cell .bl-fill { height: 100%; border-radius: 4px; background: var(--accent); }
 }
 
-/* Exports and the calendar. */
+/* Labels with an icon. */
 @layer components {
-  .export-card { display: flex; gap: 14px; align-items: center; }
-  .stack-tight-left { display: grid; gap: 3px; }
-  /* On a phone: the icon and the words, the button under them. */
-  @media (max-width: 600px) {
-    .export-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-    .export-card > .btn { grid-column: 1 / -1; }
-  }
-  .month-title { min-width: 150px; text-align: center; }
-  .k-event { --k: var(--p2); } .k-tournament { --k: var(--p3); } .k-cup { --k: var(--p6); } .k-promotion { --k: var(--p1); }
-  .k-maintenance { --k: var(--p7); } .k-auction { --k: var(--p4); } .k-vip { --k: var(--p5); }
-  .chip.cal-chip { display: inline-flex; align-items: center; gap: 6px; }
-  .chip.cal-chip .icon { width: 14px; height: 14px; color: var(--k); }
-  .chip.cal-chip.on { background: color-mix(in srgb, var(--k) 16%, transparent); border-color: var(--k); color: var(--text); }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .cal-head { padding: 8px 10px; font-size: 12px; font-weight: 650; color: var(--text-3); text-transform: capitalize; border-bottom: 1px solid var(--border); }
-  .cal-day { min-height: 112px; padding: 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); display: grid; align-content: start; gap: 4px; min-width: 0; }
-  .cal-day:nth-child(7n) { border-right: 0; }
-  .cal-day.out { background: var(--bg-2); }
-  .cal-day.out .cal-date { color: var(--text-3); }
-  .cal-date { font-size: 12px; font-weight: 650; }
-  .cal-day.today .cal-date { background: var(--accent); color: var(--on-accent); border-radius: 10px; padding: 0 7px; justify-self: start; }
-  .cal-items { display: grid; gap: 3px; min-width: 0; }
-  .cal-item { display: flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 2px 6px; border-radius: 5px; color: var(--text); background: color-mix(in srgb, var(--k) 18%, transparent); border-left: 3px solid var(--k); min-width: 0; text-decoration: none !important; }
-  .cal-item .icon { width: 12px; height: 12px; color: var(--k); flex: none; }
-  .cal-item:hover { background: color-mix(in srgb, var(--k) 30%, transparent); }
-  .cal-item.off { opacity: .5; text-decoration: line-through !important; }
-  .cal-item.clash { box-shadow: inset 0 0 0 1px var(--warning); }
-  .cal-item.clash .icon { color: var(--warning); }
-  .cal-more { font-size: 11px; }
-  .cal-dot { background: color-mix(in srgb, var(--k) 18%, transparent) !important; color: var(--k) !important; border-color: transparent !important; }
-  a.agenda-row { color: inherit; text-decoration: none !important; }
-  .clash-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
-  @media (max-width: 700px) {
-    .cal-day { min-height: 64px; padding: 4px; }
-    .cal-items { display: flex; flex-wrap: wrap; gap: 3px; }
-    .cal-item { padding: 3px; border-left-width: 0; }
-    .cal-item .ellipsis { display: none; }
-    .cal-head { padding: 6px 2px; text-align: center; }
-  }
-  /* An agenda's line on a phone: its status and when under its title. */
-  @media (max-width: 640px) {
-    .mini-list a.agenda-row { flex-wrap: wrap; }
-    .mini-list a.agenda-row .mi-main { flex: 1 1 calc(100% - 42px); }
-    .mini-list a.agenda-row .mi-side { margin-left: 42px; }
-  }
-  @media (max-width: 700px) and (pointer: coarse) {
-    .cal-items { gap: 4px; }
-    .cal-item { min-width: 26px; min-height: 26px; justify-content: center; }
-  }
-
   /* A platform's or a channel's name after its icon (Analytics → Platforms,
      a player's page, the players online): on one line. */
   .labeled { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .labeled .icon { flex: none; color: var(--text-3); }
+}
+
+/* -------------------------------------------------------------------------
+   The operations pages (community, events, tournaments, the calendar,
+   maintenance, promotions, auctions, presents, the economy, exports): a
+   scheduled thing's card, its timing and progress, the history's table,
+   the calendar's month and agenda. Every class starts with "ops-". */
+@layer components {
+  /* A thing's icon on its tone. */
+  .ops-icon {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none;
+    background: var(--surface-2); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .ops-icon .icon { width: 18px; height: 18px; }
+  .ops-icon.sm { width: 30px; height: 30px; border-radius: 8px; }
+  .ops-icon.sm .icon { width: 15px; height: 15px; }
+  .ops-icon.success { background: var(--success-soft); color: var(--success); box-shadow: none; }
+  .ops-icon.warning { background: var(--warning-soft); color: var(--warning); box-shadow: none; }
+  .ops-icon.info { background: var(--info-soft); color: var(--info); box-shadow: none; }
+  .ops-icon.danger { background: var(--danger-soft); color: var(--danger); box-shadow: none; }
+  .ops-icon.accent { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+  .ops-icon.violet { background: var(--violet-soft); color: var(--violet); box-shadow: none; }
+
+  /* A section's title, its count and a line about it. */
+  .ops-section-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .ops-section-title .sub { color: var(--text-3); font-size: 13px; }
+  .ops-count {
+    display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 10px; align-self: center;
+    background: var(--surface-3); color: var(--text-2); font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums;
+  }
+  .ops-empty-action { margin-top: 8px; }
+  .ops-empty.empty-state { padding-top: 32px; padding-bottom: 32px; }
+
+  /* A scheduled thing: what it is on the left (icon, title, status, what,
+     items), when on the right; who scheduled it and the actions under. */
+  .ops-card { display: grid; }
+  .ops-card-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 14px 24px; padding: 16px 18px; align-items: start; }
+  .ops-card-head { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+  .ops-card-title { flex: 1; min-width: 0; display: grid; gap: 3px; padding-top: 1px; }
+  .ops-card-name { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; min-width: 0; }
+  .ops-card-name h3 { font-size: 15px; font-weight: 640; letter-spacing: -.012em; overflow-wrap: anywhere; min-width: 0; }
+  .ops-card-what { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+  .ops-card-body { display: grid; gap: 10px; min-width: 0; margin-top: 8px; }
+  .ops-card-foot {
+    padding: 9px 18px; min-height: 46px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3);
+    display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    background: color-mix(in srgb, var(--surface-2) 40%, transparent); border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .ops-card-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+  .ops-card.over { box-shadow: none; }
+  .ops-card.over .ops-card-name h3 { color: var(--text-2); }
+  .ops-when { padding: 11px 14px; display: grid; gap: 10px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); min-width: 0; }
+  .ops-when-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+  .ops-when-cells > div { display: grid; gap: 1px; min-width: 0; align-content: start; }
+  .ops-when-cells span { font-size: 10.5px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .ops-when-cells b { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .ops-when-cells small { font-size: 12px; color: var(--text-3); }
+  .ops-when-cells small.hot { font-weight: 600; }
+  .ops-when-cells small.hot.success { color: var(--success); }
+  .ops-when-cells small.hot.info { color: var(--info); }
+  .ops-when-cells small.hot.warning { color: var(--warning); }
+  @media (max-width: 1180px) {
+    .ops-card-main { grid-template-columns: minmax(0, 1fr); }
+    .ops-when { margin-left: 54px; }
+  }
+
+  /* How far a running thing is. */
+  .ops-progress { display: flex; align-items: center; gap: 12px; }
+  .ops-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; min-width: 0; }
+  .ops-bar > i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .4s ease; }
+  .ops-bar.success > i { background: var(--success); }
+  .ops-bar.warning > i { background: var(--warning); }
+  .ops-bar.info > i { background: var(--info); }
+  .ops-bar.danger > i { background: var(--danger); }
+  .ops-bar.violet > i { background: var(--violet); }
+  .ops-progress-pct { font-size: 12px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+
+  /* The history: a thing a line. */
+  .ops-past-title { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+  .ops-past-text { display: grid; gap: 1px; min-width: 0; }
+  .ops-past-text b { font-weight: 600; }
+  .ops-past-text .faint { font-size: 12px; }
+  table.data tr.ops-row-off .ops-past-text b { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-3); }
+
+  /* A form's start and end. */
+  .ops-range { display: grid; gap: 10px; }
+  .ops-range-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+  .ops-range-head .label { font-size: 13px; font-weight: 560; }
+
+  /* A form in a window: its parts, a line between. */
+  .ops-form-part { display: grid; gap: 14px; }
+  .ops-form-part + .ops-form-part { padding-top: 14px; border-top: 1px solid var(--border); }
+  .ops-form-title { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .ops-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ops-inline .input.w-num { width: 96px !important; }
+
+  /* What players will see (a live preview). */
+  .ops-preview { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--border-strong); background: var(--bg-2); }
+  .ops-preview-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .ops-preview-label .icon { width: 13px; height: 13px; }
+  .ops-preview-title { font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+  .ops-preview-lines { display: grid; gap: 2px; color: var(--text-2); font-size: 13px; }
+
+  /* Figures side by side in a card (an auction's, a tournament's). */
+  .ops-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border-radius: 10px; overflow: hidden; background: var(--border); border: 1px solid var(--border); }
+  .ops-figures > div { background: var(--bg-2); padding: 10px 12px; display: grid; gap: 2px; min-width: 0; align-content: start; }
+  .ops-figures > div > span:first-child { font-size: 10.5px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .ops-figures b { font-size: 17px; font-weight: 650; letter-spacing: -.015em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ops-figures small { font-size: 12px; color: var(--text-3); min-width: 0; }
+  .ops-figures .person { font-size: 13px; }
+
+  /* Items in a promotion: their names in their rarity's colour, a price. */
+  .ops-items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ops-item {
+    display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12.5px;
+    background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; max-width: 100%;
+  }
+  .ops-item .icon { width: 13px; height: 13px; color: var(--text-3); }
+  .ops-item .ops-item-name { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .ops-item s { color: var(--text-3); }
+  .ops-item .ops-item-price { color: var(--success); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 640px) {
+    .ops-card-main { padding: 14px 16px; gap: 12px; }
+    .ops-card-head { gap: 12px; }
+    .ops-card-head .ops-icon { width: 36px; height: 36px; }
+    .ops-when { margin-left: 0; }
+    .ops-when-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ops-card-foot { padding: 9px 16px; }
+    .ops-card-actions { margin-left: 0; justify-content: flex-start; }
+    .ops-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
+/* The calendar: kinds by colour (what they mean), the month with each
+   thing as a bar across its days, the agenda a day after another. */
+@layer components {
+  .k-event { --k: var(--success); }
+  .k-tournament { --k: var(--info); }
+  .k-cup { --k: var(--p6); }
+  .k-promotion { --k: var(--accent); }
+  .k-maintenance { --k: var(--danger); }
+  .k-auction { --k: var(--violet); }
+  .k-vip { --k: var(--p5); }
+
+  /* The kinds, as a legend that also filters. */
+  .ops-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ops-kind {
+    display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 9px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-3); font-size: 13px; font-weight: 560;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .ops-kind .ops-swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--k); opacity: .35; flex: none; }
+  .ops-kind:hover { color: var(--text); border-color: var(--text-3); }
+  .ops-kind.on { color: var(--text); border-color: color-mix(in srgb, var(--k) 45%, var(--border-strong)); background: color-mix(in srgb, var(--k) 9%, var(--surface)); }
+  .ops-kind.on .ops-swatch { opacity: 1; }
+  .ops-kind .ops-kind-n { font-size: 11px; font-weight: 650; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  .ops-cal-bar-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .ops-cal-nav { display: flex; align-items: center; gap: 6px; }
+  .ops-cal-nav h2 { font-size: 16px; font-weight: 650; min-width: 168px; text-align: center; letter-spacing: -.015em; }
+  .ops-cal-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
+  .ops-cal-note > span { display: inline-flex; align-items: center; gap: 6px; }
+  .ops-cal-note .ops-today-dot { width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 750; display: grid; place-items: center; }
+  .ops-cal-note .ops-clash-key { width: 18px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--warning); }
+  .ops-cal-note .ops-off-key { text-decoration: line-through; }
+  .ops-cal-note .ops-live-key { width: 7px; height: 7px; border-radius: 50%; background: var(--text-2); }
+
+  /* The month: weeks, each a grid of seven days with the bars over them. */
+  .ops-month { display: grid; }
+  .ops-month-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+  .ops-month-head > div { padding: 8px 10px; font-size: 11.5px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+  .ops-week {
+    --lanes: 1;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 34px repeat(var(--lanes), 24px) minmax(14px, 1fr);
+    row-gap: 3px; min-height: 124px; position: relative; border-bottom: 1px solid var(--border);
+  }
+  .ops-week:last-child { border-bottom: 0; }
+  .ops-day { grid-row: 1 / -1; border-right: 1px solid var(--border); min-width: 0; padding: 6px 8px; }
+  .ops-day:nth-child(7) { border-right: 0; }
+  .ops-day.weekend { background: color-mix(in srgb, var(--bg-2) 55%, transparent); }
+  .ops-day.out { background: var(--bg-2); }
+  .ops-day.out .ops-date { color: var(--text-3); font-weight: 500; }
+  .ops-date { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; font-size: 12.5px; font-weight: 620; font-variant-numeric: tabular-nums; }
+  .ops-day.today { background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 2px 0 var(--accent); }
+  .ops-day.today .ops-date { background: var(--accent); color: var(--on-accent); font-weight: 750; }
+  .ops-bar-item {
+    position: relative; z-index: 1; margin: 0 4px; display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 7px; height: 24px;
+    border-radius: 6px; font-size: 12px; font-weight: 560; color: var(--text); text-decoration: none !important; white-space: nowrap; overflow: hidden;
+    background: color-mix(in srgb, var(--k) 17%, var(--surface)); box-shadow: inset 3px 0 0 var(--k);
+    transition: background .1s;
+  }
+  .ops-bar-item:hover { background: color-mix(in srgb, var(--k) 28%, var(--surface)); }
+  .ops-bar-item:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+  .ops-bar-item .icon { width: 12px; height: 12px; color: var(--k); flex: none; }
+  .ops-bar-item .ops-bar-time { color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .ops-bar-item .ellipsis { min-width: 0; }
+  .ops-bar-item.cont-l { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; box-shadow: none; }
+  .ops-bar-item.cont-r { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .ops-bar-item.live::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--k); margin-left: auto; flex: none; }
+  .ops-bar-item.clash { box-shadow: inset 0 0 0 1.5px var(--warning); }
+  .ops-bar-item.clash .icon { color: var(--warning); }
+  .ops-bar-item.off { opacity: .55; }
+  .ops-bar-item.off .ellipsis { text-decoration: line-through; }
+  .ops-more {
+    position: relative; z-index: 1; margin: 0 4px; height: 22px; padding: 0 6px; border: 0; border-radius: 6px; background: none; cursor: pointer;
+    font-size: 11.5px; font-weight: 600; color: var(--text-2); text-align: left;
+  }
+  .ops-more:hover { background: var(--surface-2); color: var(--text); }
+
+  /* The agenda: the date on the left, that day's things on the right. */
+  .ops-agenda { display: grid; }
+  .ops-ag-day { display: grid; grid-template-columns: 92px minmax(0, 1fr); border-bottom: 1px solid var(--border); }
+  .ops-ag-day:last-child { border-bottom: 0; }
+  .ops-ag-date { padding: 14px 0 14px 18px; display: grid; align-content: start; gap: 0; line-height: 1.15; }
+  .ops-ag-date b { font-size: 24px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .ops-ag-date span { font-size: 12px; color: var(--text-3); font-weight: 560; text-transform: capitalize; }
+  .ops-ag-day.today .ops-ag-date b { color: var(--accent); }
+  .ops-ag-day.today .ops-ag-date .ops-ag-today { color: var(--accent); font-weight: 700; text-transform: none; }
+  .ops-ag-items { display: grid; padding: 8px 0; min-width: 0; }
+  .ops-ag-item {
+    display: grid; grid-template-columns: 4px 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 18px 8px 4px;
+    color: inherit; text-decoration: none !important; border-radius: 8px; margin: 0 8px 0 0;
+  }
+  .ops-ag-item:hover { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+  .ops-ag-item:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+  .ops-ag-item .ops-ag-k { width: 4px; align-self: stretch; border-radius: 2px; background: var(--k); }
+  .ops-ag-item .ops-icon { color: var(--k); background: color-mix(in srgb, var(--k) 14%, transparent); box-shadow: none; }
+  .ops-ag-main { display: grid; gap: 2px; min-width: 0; }
+  .ops-ag-title { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; }
+  .ops-ag-title b { font-weight: 620; overflow-wrap: anywhere; }
+  .ops-ag-sub { font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .ops-ag-side { display: grid; justify-items: end; gap: 3px; font-size: 12px; color: var(--text-3); text-align: right; white-space: nowrap; }
+  .ops-ag-item.off .ops-ag-title b { text-decoration: line-through; color: var(--text-3); }
+  .ops-kind-label { font-size: 12px; font-weight: 600; color: var(--k); }
+
+  @media (max-width: 760px) {
+    .ops-month-head > div { padding: 6px 2px; text-align: center; font-size: 10.5px; letter-spacing: .02em; }
+    .ops-week { grid-template-rows: 30px repeat(var(--lanes), 8px) minmax(12px, 1fr); row-gap: 3px; min-height: 76px; }
+    .ops-day { padding: 4px 2px; text-align: center; }
+    .ops-date { min-width: 22px; height: 22px; font-size: 12px; }
+    .ops-bar-item { height: 8px; padding: 0; margin: 0 2px; border-radius: 4px; background: var(--k); box-shadow: none; }
+    .ops-bar-item > * { display: none; }
+    .ops-bar-item.live::after { display: none; }
+    .ops-bar-item.clash { box-shadow: 0 0 0 1.5px var(--warning); }
+    .ops-bar-item.cont-l { margin-left: 0; }
+    .ops-bar-item.cont-r { margin-right: 0; }
+    .ops-more { height: 12px; font-size: 10px; padding: 0 2px; margin: 0; text-align: center; line-height: 1; }
+    .ops-cal-nav h2 { min-width: 0; font-size: 15px; }
+  }
+  @media (max-width: 640px) {
+    .ops-ag-day { grid-template-columns: 58px minmax(0, 1fr); }
+    .ops-ag-date { padding: 12px 0 12px 14px; }
+    .ops-ag-date b { font-size: 20px; }
+    .ops-ag-item { grid-template-columns: 4px minmax(0, 1fr); gap: 10px; padding: 8px 12px 8px 2px; }
+    .ops-ag-item .ops-icon { display: none; }
+    .ops-ag-side { grid-column: 2; justify-items: start; text-align: left; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .ops-cal-bar-tools { padding: 10px 12px; }
+  }
+}
+
+@layer components {
+  /* A note before the page's figures (a moderator's), a line after its sections. */
+  .ops-lead { margin-bottom: 16px; }
+  .ops-foot-note { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+  .ops-foot-note .icon { width: 14px; height: 14px; flex: none; }
+  .ops-item .item-label b { font-weight: 600; }
+}
+
+@layer components {
+  .ops-figures.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ops-figures .meter { margin-top: 6px; height: 5px; }
+  .ops-figures .badges { margin-top: 3px; }
+  /* A running thing's bar across its card, under its figures. */
+  .ops-card-progress { padding: 0 18px 14px; }
+  /* The weekly cup: the server's own tournament, its next one. */
+  .ops-cup { border-color: color-mix(in srgb, var(--accent) 28%, var(--border)); }
+  .ops-cup-main { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px 14px; }
+  .ops-cup-figures { margin: 0 18px 16px; }
+  @media (max-width: 640px) {
+    .ops-figures.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ops-figures.cols-3 > div:first-child { grid-column: 1 / -1; }
+    .ops-card-progress { padding: 0 16px 12px; }
+    .ops-cup-main { padding: 14px 16px 12px; flex-wrap: wrap; }
+    .ops-cup-main .ops-card-title { flex-basis: calc(100% - 54px); }
+    .ops-cup-figures { margin: 0 16px 14px; }
+  }
+}
+
+@layer components {
+  /* An auction: the item's name and rarity; its latest bids. */
+  .ops-auction-title { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .ops-auction-title .item-label b { font-size: 15px; }
+  .ops-bids { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: grid; }
+  .ops-bids table.data.compact th { padding: 6px 12px; font-size: 11.5px; }
+  .ops-bids table.data.compact td { padding: 6px 12px; font-size: 13px; }
+  .ops-bids tr.ops-lead-bid td { background: color-mix(in srgb, var(--violet) 7%, transparent); }
+  .ops-bids tr.ops-lead-bid td.num { color: var(--violet); font-weight: 650; }
+  .ops-bids > .btn { justify-self: start; margin: 4px 6px 6px; }
+}
+
+@layer components {
+  /* Maintenance: the planned stop's countdown, the steps of a stop. */
+  .ops-maint { border-top: 3px solid var(--warning); }
+  .ops-card-main.ops-maint-main { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ops-countdown { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ops-countdown > span {
+    display: grid; justify-items: center; gap: 2px; min-width: 78px; padding: 12px 10px 10px; border-radius: 12px;
+    background: var(--bg-2); border: 1px solid var(--border);
+  }
+  .ops-countdown b { font-size: 34px; line-height: 1; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .ops-countdown small { font-size: 11px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .ops-countdown .ops-countdown-now { font-size: 16px; font-weight: 620; color: var(--warning); letter-spacing: -.01em; line-height: 1.4; }
+  .ops-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ops-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; position: relative; padding-bottom: 16px; }
+  .ops-steps li:last-child { padding-bottom: 0; }
+  .ops-steps li:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--border); }
+  .ops-steps li.done:not(:last-child)::before { background: color-mix(in srgb, var(--success) 45%, var(--border)); }
+  .ops-step-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-3); box-shadow: inset 0 0 0 1px var(--border); }
+  .ops-step-dot .icon { width: 15px; height: 15px; }
+  .ops-steps li.done .ops-step-dot { background: var(--success-soft); color: var(--success); box-shadow: none; }
+  .ops-steps li.now .ops-step-dot { background: var(--warning-soft); color: var(--warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 18%, transparent); }
+  .ops-steps li > div { display: grid; gap: 1px; padding-top: 5px; min-width: 0; }
+  .ops-steps li b { font-weight: 600; font-size: 13.5px; }
+  .ops-steps li span { font-size: 12.5px; color: var(--text-3); }
+  .ops-steps li.now b { color: var(--warning); }
+  @media (max-width: 640px) {
+    .ops-countdown > span { min-width: 0; flex: 1 1 0; padding: 10px 6px 8px; }
+    .ops-countdown b { font-size: 26px; }
+  }
+}
+
+@layer components {
+  .ops-clash-list { margin: 4px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 3px; }
+  .ops-clash-list b { color: var(--text); font-weight: 600; }
+  .card-foot.ops-ag-foot { justify-content: flex-start; }
+}
+
+@layer components {
+  /* The lounge's board: notes as players see them; an announcement in the chat. */
+  .ops-notes { display: grid; gap: 12px; }
+  .board-note.ops-note { padding: 12px 14px; gap: 8px; background: var(--bg-2); }
+  .board-note.ops-note .bn-text { font-size: 14px; line-height: 1.5; }
+  .ops-note-kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); }
+  .ops-note-kind.accent { color: var(--accent); }
+  .ops-note-kind.success { color: var(--success); }
+  .ops-note-kind.info { color: var(--info); }
+  .ops-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); padding-top: 8px; border-top: 1px solid var(--border); margin-top: 2px; }
+  .ops-note-foot .btn { margin: -4px -6px -4px 0; }
+  .ops-chat-line { display: flex; gap: 9px; align-items: flex-start; padding: 9px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 560; overflow-wrap: anywhere; }
+  .ops-chat-line .icon { margin-top: 2px; flex: none; }
+  .ops-sent .ops-sent-text { overflow-wrap: anywhere; }
+  .ops-check-box { height: 34px; }
+}
+
+@layer components {
+  /* A form in numbered steps (presents to many). */
+  .ops-steps-form { display: grid; }
+  .ops-step { display: grid; gap: 12px; padding: 16px 18px 18px; border-bottom: 1px solid var(--border); }
+  .ops-step:last-of-type { border-bottom: 0; }
+  .ops-step-head { display: flex; align-items: center; gap: 12px; }
+  .ops-step-head h3 { font-size: 14px; font-weight: 640; }
+  .ops-step-head .sub { font-size: 12.5px; color: var(--text-3); }
+  .ops-step-n {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12.5px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .ops-step-body { display: grid; gap: 14px; padding-left: 38px; min-width: 0; }
+  .ops-step-error { padding: 0 18px 16px; }
+  .card-foot.ops-gift-foot { justify-content: space-between; align-items: center; }
+  /* The present, summed up. */
+  .ops-summary { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 13.5px; align-items: center; }
+  .ops-summary dt { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); }
+  .ops-summary dt .icon { width: 15px; height: 15px; color: var(--text-3); }
+  .ops-summary dd { margin: 0; text-align: right; font-weight: 600; min-width: 0; justify-self: end; }
+  .ops-summary-reason { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; }
+  .ops-howto { margin: 0; padding-left: 18px; list-style: decimal; display: grid; gap: 8px; font-size: 13px; color: var(--text-2); }
+  .ops-outcome.done { border-color: color-mix(in srgb, var(--success) 35%, var(--border)); }
+  @media (max-width: 640px) {
+    .ops-step { padding: 14px 16px 16px; }
+    .ops-step-body { padding-left: 0; }
+    .ops-step-error { padding: 0 16px 14px; }
+  }
+}
+
+@layer components {
+  /* The economy: coins in and out by reason, payments (tests marked), the catalogue. */
+  td.ops-flow-cell { width: 26%; min-width: 150px; }
+  .ops-flow { display: grid; gap: 4px; justify-items: end; }
+  .ops-flow-v { display: inline-flex; align-items: center; gap: 3px; font-weight: 620; font-variant-numeric: tabular-nums; }
+  .ops-flow-v .icon { width: 13px; height: 13px; }
+  /* A bar on a track: a small amount reads as a sliver at its end, not a stray dot. */
+  .ops-flow-track { display: flex; justify-content: flex-end; width: 100%; max-width: 160px; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+  .ops-flow i { display: block; height: 100%; border-radius: 2px; min-width: 3px; }
+  .ops-flow.in .ops-flow-v { color: var(--success); }
+  .ops-flow.in i { background: color-mix(in srgb, var(--success) 70%, transparent); }
+  .ops-flow.out .ops-flow-v { color: var(--danger); }
+  .ops-flow.out i { background: color-mix(in srgb, var(--danger) 70%, transparent); }
+  table.data tr.ops-test-row td { background: color-mix(in srgb, var(--warning) 5%, transparent); }
+  table.data tr.ops-test-row td:first-child { box-shadow: inset 3px 0 0 var(--warning); }
+  table.data tr.ops-test-row .ops-amount { color: var(--text-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--warning) 60%, transparent); }
+  table.data tr.ops-row-refunded .ops-amount { color: var(--text-3); text-decoration: line-through; }
+  .ops-amount { font-weight: 620; }
+  .toolbar.ops-toolbar { margin-bottom: 0; }
+  .ops-toolbar-end { margin-left: auto; }
+  .ops-search { position: relative; flex: 1 1 260px; max-width: 400px; }
+  .ops-search .icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+  .ops-search .input { width: 100%; padding-left: 32px; }
+  .ops-cat-item { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  .ops-price { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .ops-price .icon { width: 13px; height: 13px; color: var(--accent); }
+  @media (max-width: 640px) {
+    td.ops-flow-cell { width: auto; min-width: 0; }
+    .ops-flow { justify-items: start; }
+    .ops-flow-track { justify-content: flex-start; }
+    .ops-search { flex-basis: 100%; max-width: none; }
+    .ops-toolbar-end { margin-left: 0; }
+    table.data.cards tr.ops-test-row { box-shadow: inset 3px 0 0 var(--warning); }
+    table.data.cards tr.ops-test-row td:first-child { box-shadow: none; }
+  }
+}
+
+@layer components {
+  /* Exports: a file a line. */
+  .ops-files { display: grid; }
+  .ops-file { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .ops-file:last-child { border-bottom: 0; }
+  .ops-file-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .ops-file-main b { font-weight: 620; }
+  .ops-file-main .muted { font-size: 13px; }
+  .ops-file-main .mono { font-size: 11.5px; margin-top: 2px; }
+  .ops-bullets { list-style: disc; }
+  @media (max-width: 640px) {
+    .ops-file { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 14px 16px; }
+    .ops-file > .btn { grid-column: 1 / -1; }
+  }
+}
+
+@layer components {
+  /* The range before the files when they're one above the other. */
+  @media (max-width: 1180px) { .ops-exports > .stack { order: -1; } }
+}
+
+@layer components {
+  @media (max-width: 640px) {
+    /* The kinds in one line that scrolls sideways. */
+    .ops-kinds { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px 2px; overscroll-behavior-x: contain; }
+    .ops-kinds::-webkit-scrollbar { display: none; }
+    .ops-kind { flex: none; }
+  }
+  @media (max-width: 600px) {
+    /* Three figures on two columns: the third takes the line. */
+    .kpis.cols-3.ops-kpis > :nth-child(3):last-child { grid-column: 1 / -1; }
+  }
+}
+
+@layer components {
+  /* An empty card as tall as the card beside it (maintenance with none planned). */
+  .card.ops-fill { align-self: stretch; display: grid; align-content: center; }
+  @media (max-width: 640px) {
+    /* On a phone, a card's figures, items and bids take its whole width
+       (under the icon too): an auction's bids keep their columns. */
+    .ops-card-head .ops-card-body { margin-left: -48px; }
+    .ops-bids table.data.compact td.nowrap { white-space: normal; }
+  }
 }

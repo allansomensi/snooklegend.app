@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Crown, Target, Trophy } from "lucide-react";
+import { CalendarDays, Clock, Crown, Medal, Target, Trophy } from "lucide-react";
 import type { UserDetail } from "@/admin/lib/types";
 import { useLocale } from "../providers/locale";
 import { Badge, Card, CardHead, DataTable, Empty, Kpi } from "../ui/bits";
@@ -36,14 +36,14 @@ export function PlayerComputer({ d }: { d: UserDetail }) {
   );
   return (
     <div className="stack">
-      <div className="kpis">
+      <div className="kpis cols-4">
         <Kpi label={t("The tour")} value={c.tour_won_at ? t("Won") : t("Not won yet")} sub={tourSub} icon={Crown} tone={c.tour_won_at ? "success" : ""} />
         <Kpi label={t("Tournament medals")} value={fmtNum(allMedals)} sub={tn(golds, "{n} gold", "{n} gold")} icon={Trophy} tone="warning" />
         <Kpi label={t("Drill stars")} value={tf("{n} of {max}", stars)} sub={tn(drills.length, "{n} drill done", "{n} drills done")} icon={Target} tone="info" />
         <Kpi label={t("Daily challenges topped")} value={fmtNum(c.daily_wins || 0)} icon={CalendarDays} />
       </div>
       <Card>
-        <CardHead title={t("The tour")} sub={t("Its final is checked by the server; the stages before it stay in the player's game.")} />
+        <CardHead title={t("The tour")} sub={t("Its final is checked by the server; the stages before it stay in the player's game.")} icon={Crown} />
         <div className="card-body stack">
           <div>{c.tour_won_at ? tf("Won the final on {when}: the tour's cue and achievement.", { when: fmtDate(c.tour_won_at) }) : t("Has not won the tour's final yet.")}</div>
           <div className="faint">
@@ -54,7 +54,7 @@ export function PlayerComputer({ d }: { d: UserDetail }) {
         </div>
       </Card>
       <Card>
-        <CardHead title={t("Medals of the tournaments against the computer")} sub={t("Kept in the account once the player is online; shown only here and on the game's Tournament tab.")} />
+        <CardHead title={t("Medals of the tournaments against the computer")} sub={t("Kept in the account once the player is online; shown only here and on the game's Tournament tab.")} icon={Medal} />
         <DataTable cards={false} headers={[t("Format"), { label: t("Gold"), cls: "num" }, { label: t("Silver"), cls: "num" }, { label: t("Bronze"), cls: "num" }, { label: t("Total"), cls: "num" }]}>
           {medalRow(t("Knockout"), medals.knockout)}
           {medalRow(t("Arena"), medals.arena)}
@@ -62,7 +62,7 @@ export function PlayerComputer({ d }: { d: UserDetail }) {
       </Card>
       {recent.length ? (
         <Card>
-          <CardHead title={t("Latest medals")} sub={tn(recent.length, "{n} shown", "{n} shown")} />
+          <CardHead title={t("Latest medals")} sub={tn(recent.length, "{n} shown", "{n} shown")} icon={Clock} />
           <DataTable headers={[t("When"), t("Medal"), t("Format"), t("Tournament")]}>
             {recent.map((m, k) => (
               <tr key={k}>
@@ -76,7 +76,7 @@ export function PlayerComputer({ d }: { d: UserDetail }) {
         </Card>
       ) : null}
       <Card>
-        <CardHead title={t("Drills")} sub={tf("{n} of {max} stars", stars)} />
+        <CardHead title={t("Drills")} sub={tf("{n} of {max} stars", stars)} icon={Target} />
         {drills.length ? (
           <DataTable cards={false} headers={[t("Drill"), { label: t("Best"), cls: "num" }, t("Stars")]}>
             {drills.map((x) => (
@@ -93,7 +93,7 @@ export function PlayerComputer({ d }: { d: UserDetail }) {
             ))}
           </DataTable>
         ) : (
-          <div className="card-body"><Empty icon={Target} title={t("No drill done yet")} /></div>
+          <Empty compact icon={Target} title={t("No drill done yet")} />
         )}
       </Card>
     </div>
