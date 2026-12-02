@@ -55,7 +55,8 @@ function Dashboard({ o, m, reports, audit, at, onRefresh }: { o: Overview; m: Me
   const dayBefore = hours.length >= 48 ? hours.slice(-48, -24) : [];
   const gamesBefore = sum(dayBefore, "games");
   const gamesChange = dayBefore.length === 24 && gamesBefore > 0 ? ((sum(day, "games") - gamesBefore) * 100) / gamesBefore : null;
-  const oldest = reports.length ? Math.min(...reports.map((r) => r.created_at)) : 0;
+  // The list holds the newest 200: the oldest only when it holds them all.
+  const oldest = reports.length && reports.length >= open ? Math.min(...reports.map((r) => r.created_at)) : 0;
 
   return (
     <div className="dash-page">
@@ -103,7 +104,7 @@ function Dashboard({ o, m, reports, audit, at, onRefresh }: { o: Overview; m: Me
         </div>
         <div className="stack dash-side">
           <ThisWeek />
-          <OpenReports reports={reports} />
+          <OpenReports reports={reports} total={open} />
           <StaffActivity audit={audit} />
           <ServerHealth o={o} m={m} />
         </div>

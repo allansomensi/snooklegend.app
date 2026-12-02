@@ -236,6 +236,7 @@ export function usePlayerActions() {
               </div>
             ) },
           ]}
+          submit={t("Change the role")}
           onSubmit={async (v) => {
             await post(u.username, "role", { role: v.role });
             toast(t("Role changed."));
@@ -292,7 +293,7 @@ export function usePlayerActions() {
       }
       const givable = items.filter(GIVABLE).map(fromCatalog);
       dialogs.open((close) => (
-        <FormDialog onClose={close} title={tf("An item for {name}", { name: u.username })} icon={Gift} wide
+        <FormDialog onClose={close} title={tf("An item for {name}", { name: u.username })} icon={Gift} tone="success" wide
           text={t("Items sold for coins, a pack's, or only won (event and season prizes). The reason is shown under the item in their collection.")}
           fields={[
             { name: "item", label: t("Item"), type: "custom", required: true,
@@ -311,7 +312,7 @@ export function usePlayerActions() {
 
     vip(u: Target) {
       dialogs.open((close) => (
-        <FormDialog onClose={close} title={tf("VIP for {name}", { name: u.username })} text={t("Added to the VIP they have (or from today).")} icon={Star}
+        <FormDialog onClose={close} title={tf("VIP for {name}", { name: u.username })} text={t("Added to the VIP they have (or from today).")} icon={Star} tone="success"
           fields={[
             { name: "days", label: t("Days"), type: "choices", value: "30", options: [7, 30, 90, 365].map((d) => [String(d), tn(d, "{n} day", "{n} days")]) },
             { name: "reason", label: t("Reason (shown to the player)"), required: true, max: 300 },

@@ -80,7 +80,8 @@ export function NeedsAttention({ o, m, reports }: { o: Overview; m: Metrics; rep
   }
   const open = o.stored.open_reports || 0;
   if (open > 0) {
-    const oldest = reports.length ? Math.min(...reports.map((r) => r.created_at)) : 0;
+    // The list holds the newest 200: the oldest only when it holds them all.
+    const oldest = reports.length && reports.length >= open ? Math.min(...reports.map((r) => r.created_at)) : 0;
     items.push({
       key: "reports", tone: "warning", icon: Flag, title: tn(open, "{n} report waiting", "{n} reports waiting"),
       text: t("Players are waiting for an answer.") + (oldest ? " " + tf("The oldest came in {when}.", { when: ago(oldest) }) : ""),

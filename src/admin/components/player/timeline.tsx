@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { msg } from "@/admin/i18n";
 import { api, seg } from "@/admin/lib/api";
 import { useGameEnd } from "@/admin/lib/games";
+import { nowSecs } from "@/admin/lib/format";
 import { flatNotification } from "@/admin/lib/inbox";
 import { useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
 import type { TimelineItem, TimelinePage, TimelineType, UserDetail } from "@/admin/lib/types";
@@ -52,8 +53,9 @@ const dayKey = (at: number) => new Date(at * 1000).toDateString();
 /** The entries grouped by day, each day under its date. */
 function Days({ list }: { list: TimelineItem[] }) {
   const { t, fmtDateOnly } = useLocale();
-  const today = dayKey(Date.now() / 1000);
-  const yesterday = dayKey(Date.now() / 1000 - 86400);
+  const now = nowSecs();
+  const today = dayKey(now);
+  const yesterday = dayKey(now - 86400);
   const days: { key: string; at: number; items: TimelineItem[] }[] = [];
   for (const it of list) {
     const key = dayKey(it.at);
@@ -156,7 +158,7 @@ export function PlayerTimeline({ d }: { d: UserDetail }) {
     <Card>
       <CardHead title={t("Timeline")} icon={ListTree}
         sub={admin ? t("Everything about the account, newest first") : t("Everything about the account, newest first (payments: administrators)")} />
-      <div className="card-body toolbar-in">
+      <div className="card-body toolbar-in pl-filter">
         <Segmented<string> name={t("Filter")} value={kind} onChange={(v) => set({ kind: v === "all" ? null : v })}
           options={FILTERS.map(([id, label, ts]) => [id, t(label), ts.length ? all.filter((i) => ts.includes(i.type)).length : all.length] as [string, string, number])} />
       </div>

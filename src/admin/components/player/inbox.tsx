@@ -110,7 +110,7 @@ export function PlayerInbox({ d }: { d: UserDetail }) {
               </CardHead>
               {all.length ? (
                 <>
-                  <div className="card-body toolbar-in">
+                  <div className="card-body toolbar-in pl-filter">
                     <Segmented<string> name={t("Filter")} value={cat} onChange={(v) => set({ cat: v === "all" ? null : v })}
                       options={[["all", t("All"), all.length], ...cats.map((c) => [c, t(CATEGORIES[c]), all.filter((n) => n.category === c).length] as [string, string, number])]} />
                   </div>

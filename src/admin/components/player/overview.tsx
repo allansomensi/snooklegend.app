@@ -213,7 +213,7 @@ function NetworkCard({ d }: { d: UserDetail }) {
   // null: a moderator's (the server leaves them out); undefined: an older server.
   const hidden = d.addresses === null;
   const a = d.addresses || null;
-  const unknown = <span className="faint">{t("Not known")}</span>;
+  const unknown = <span className="faint">{t("Not recorded")}</span>;
   return (
     <section className="card" id={NETWORK_ID} aria-labelledby={NETWORK_ID + "-title"}>
       <CardHead title={<span id={NETWORK_ID + "-title"}>{t("Network")}</span>} sub={t("The addresses (IP) the server keeps for this account")} icon={Network} />
@@ -246,7 +246,7 @@ function NetworkCard({ d }: { d: UserDetail }) {
             </div>
             {linked.length > SHORT_LIST ? (
               <div className="pl-net-more">
-                <Btn label={all ? t("Show fewer") : tf("Show all {n}", { n: fmtNum(linked.length) })} kind="sm ghost" onClick={() => setAll(!all)} />
+                <Btn label={all ? t("Show fewer") : tf("Show all {n} accounts", { n: fmtNum(linked.length) })} kind="sm ghost" onClick={() => setAll(!all)} />
               </div>
             ) : null}
           </>

@@ -62,13 +62,14 @@ export function ThisWeek() {
 }
 
 /** The latest open reports; a click opens the reports. */
-export function OpenReports({ reports }: { reports: Report[] }) {
-  const { t, tf } = useLocale();
+export function OpenReports({ reports, total }: { reports: Report[]; total: number }) {
+  const { t, tf, fmtNum } = useLocale();
   const router = useRouter();
   const latest = [...reports].sort((a, b) => b.created_at - a.created_at).slice(0, 5);
+  const all = Math.max(total, reports.length);
   return (
     <Card>
-      <CardHead title={t("Open reports")} sub={reports.length > latest.length ? tf("The latest {n} of {total}", { n: latest.length, total: reports.length }) : undefined}>
+      <CardHead title={t("Open reports")} sub={all > latest.length ? tf("The latest {n} of {total}", { n: latest.length, total: fmtNum(all) }) : undefined}>
         <HeadLink href="/admin/reports">{t("See all")}</HeadLink>
       </CardHead>
       {latest.length ? (
