@@ -316,6 +316,34 @@ that include custom events):
 | `Copy command` | a command is copied | `command`: `shell`, `powershell` or `verify` |
 | `Microsoft Store` | the Store link is clicked | |
 
+## Promotion
+
+Where the game is published and promoted, the accounts it has, what was done so
+far and the plan in progress are written in the game's repository, in Portuguese:
+[`docs/MARKETING.md`](https://github.com/allansomensi/snook-legend/blob/main/docs/MARKETING.md),
+with `MARKETING-LOG.md` (the diary) and `MARKETING-PLAN.md` (the plan) beside it.
+Read it before changing anything here to promote the game. What this site does
+for it:
+
+- **The game's page** (`/`, `/pt/`, `/es/`): a visitor on a computer gets the
+  right download, the Microsoft Store or itch.io. It shows no trailer yet.
+- **The way into the test on Android** (`/android/`, `/pt/android/`,
+  `/es/android/`; `src/components/AndroidPage.tsx`): the three steps of Google
+  Play's closed test (the testers' group, becoming a tester, installing). On an
+  Android phone the home page's notice leads there (`MobileNotice` in
+  `src/components/DownloadButton.tsx`); on a computer nothing points to it. Its
+  three buttons send no analytics event yet.
+- **The official profiles** (`SOCIAL_PROFILES` in `src/lib/site.ts`): Bluesky,
+  Instagram, Facebook, X and Threads, in the footer and the structured data. A
+  new account is one line there and its icon in `src/components/icons.tsx`;
+  write it in the game's `docs/MARKETING.md` too.
+- **Signs that people play**: the world ranking, the players' pages and the
+  tournaments, each with a picture for sharing (`…/card.png`).
+- **The numbers**: Vercel Web Analytics ([Analytics](#analytics)).
+
+Once the game is in production on Google Play, the phone's notice and `/android/`
+have to lead to the game's page there (`PLAY_URL`) instead of the test.
+
 ## Changing things
 
 | What | Where |
