@@ -22,7 +22,8 @@ const LOOK: Record<string, [string, LucideIcon]> = {
   Spam: ["violet", Repeat2],
 };
 
-export const reasonLook = (reason: string): [string, LucideIcon] => LOOK[reason] || ["", CircleHelp];
+// (Own keys only: a reason is whatever text the game sent, "constructor" too.)
+export const reasonLook = (reason: string): [string, LucideIcon] => (Object.hasOwn(LOOK, reason) ? LOOK[reason] : ["", CircleHelp]);
 
 /** A reason's name in the language chosen. */
 export function useReasonName() {

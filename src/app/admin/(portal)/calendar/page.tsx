@@ -234,7 +234,7 @@ function MonthView({ grid, month, items, clashing, weekStart, onMore }: {
 }
 
 function Agenda({ items, clashing, now }: { items: CalendarItem[]; clashing: Set<string>; now: number }) {
-  const { t, lang, ago, fmtClock, fmtDate } = useLocale();
+  const { t, lang, ago, fmtClock, fmtDate, fmtDateOnly } = useLocale();
   const short = useShortDate();
   const list = items.filter((i) => i.ends_at > now - 86400).sort((a, b) => a.starts_at - b.starts_at);
   const todayStart = dayStart(new Date(now * 1000));
@@ -277,7 +277,7 @@ function Agenda({ items, clashing, now }: { items: CalendarItem[]; clashing: Set
                           {clash ? <span className="badge warning"><TriangleAlert className="icon" aria-hidden />{t("Clash")}</span> : null}
                         </span>
                         <span className="ops-ag-sub">
-                          {i.kind === "vip_item" ? short(i.starts_at) + " → " + short(i.ends_at)
+                          {i.kind === "vip_item" ? fmtDateOnly(i.starts_at) + " → " + fmtDateOnly(i.ends_at - 1)
                             : sameDay ? fmtClock(i.starts_at) + " – " + fmtClock(i.ends_at) : short(i.starts_at) + " → " + short(i.ends_at)}
                         </span>
                       </div>

@@ -580,7 +580,9 @@
   .ops-flow { display: grid; gap: 4px; justify-items: end; }
   .ops-flow-v { display: inline-flex; align-items: center; gap: 3px; font-weight: 620; font-variant-numeric: tabular-nums; }
   .ops-flow-v .icon { width: 13px; height: 13px; }
-  .ops-flow i { display: block; height: 4px; border-radius: 2px; min-width: 2px; }
+  /* A bar on a track: a small amount reads as a sliver at its end, not a stray dot. */
+  .ops-flow-track { display: flex; justify-content: flex-end; width: 100%; max-width: 160px; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+  .ops-flow i { display: block; height: 100%; border-radius: 2px; min-width: 3px; }
   .ops-flow.in .ops-flow-v { color: var(--success); }
   .ops-flow.in i { background: color-mix(in srgb, var(--success) 70%, transparent); }
   .ops-flow.out .ops-flow-v { color: var(--danger); }
@@ -601,6 +603,7 @@
   @media (max-width: 640px) {
     td.ops-flow-cell { width: auto; min-width: 0; }
     .ops-flow { justify-items: start; }
+    .ops-flow-track { justify-content: flex-start; }
     .ops-search { flex-basis: 100%; max-width: none; }
     .ops-toolbar-end { margin-left: 0; }
     table.data.cards tr.ops-test-row { box-shadow: inset 3px 0 0 var(--warning); }
@@ -639,5 +642,16 @@
   @media (max-width: 600px) {
     /* Three figures on two columns: the third takes the line. */
     .kpis.cols-3.ops-kpis > :nth-child(3):last-child { grid-column: 1 / -1; }
+  }
+}
+
+@layer components {
+  /* An empty card as tall as the card beside it (maintenance with none planned). */
+  .card.ops-fill { align-self: stretch; display: grid; align-content: center; }
+  @media (max-width: 640px) {
+    /* On a phone, a card's figures, items and bids take its whole width
+       (under the icon too): an auction's bids keep their columns. */
+    .ops-card-head .ops-card-body { margin-left: -48px; }
+    .ops-bids table.data.compact td.nowrap { white-space: normal; }
   }
 }

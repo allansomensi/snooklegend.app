@@ -9,7 +9,7 @@ import { useRefresh } from "@/admin/components/providers";
 import { useDialogs } from "@/admin/components/providers/dialogs";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";
-import { Avatar, Badge, Btn, Card, DropMenu, Empty, PageHead, Segmented, Updated, playerHref, useBusy, type MenuItem } from "@/admin/components/ui/bits";
+import { Avatar, Badge, Btn, Card, DropMenu, Empty, PageHead, Segmented, TimeAgo, Updated, playerHref, useBusy, type MenuItem } from "@/admin/components/ui/bits";
 import { Loaded, updatedAt } from "@/admin/components/ui/loaded";
 import { api, seg } from "@/admin/lib/api";
 import { useApi, useDebouncedParam, useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
@@ -122,9 +122,9 @@ const dayKey = (at: number) => new Date(at * 1000).toDateString();
 function DayLine({ at }: { at: number }) {
   const label = useDayLabel()(at);
   return (
-    <div className="mod-day" role="separator" aria-label={label}>
+    <h3 className="mod-day">
       <span>{label}</span>
-    </div>
+    </h3>
   );
 }
 
@@ -177,7 +177,13 @@ function PinnedLine({ line }: { line: ChatLine | null }) {
         <Pin className="icon" />
       </span>
       <div className="mod-pinned-main">
-        <span className="mod-pinned-hint">{t("Pinned at the top of the lounge's chat for everyone")}</span>
+        <span className="mod-pinned-hint">
+          {t("Pinned at the top of the lounge's chat for everyone")}
+          <span className="mod-pinned-when">
+            {" · "}
+            <TimeAgo at={line.at} />
+          </span>
+        </span>
         <span>
           <b>{line.from}</b> <LineText l={line} />
         </span>

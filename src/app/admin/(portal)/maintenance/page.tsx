@@ -47,7 +47,7 @@ export default function MaintenancePage() {
             ) : null}
             <div className="grid-main-side">
               {planned ? <Planned m={planned} d={d} /> : (
-                <Card>
+                <Card className="ops-fill">
                   <div className="empty-state ops-empty">
                     <div className="empty-icon"><Power className="icon" aria-hidden /></div>
                     <b>{t("No maintenance planned")}</b>
@@ -214,9 +214,11 @@ function Planned({ m, d }: { m: Maintenance; d: Maintenances }) {
   );
 }
 
+/** The first full hour at least an hour from now: time for every lounge
+ * notice (the first is an hour before). */
 const nextHour = () => {
   const d = new Date(Date.now() + 3600000);
-  d.setMinutes(0, 0, 0);
+  if (d.getMinutes() || d.getSeconds() || d.getMilliseconds()) d.setHours(d.getHours() + 1, 0, 0, 0);
   return Math.floor(d.getTime() / 1000);
 };
 
@@ -240,13 +242,14 @@ function PlanDialog({ d, onClose }: { d: Maintenances; onClose: () => void }) {
   const [at, setAt] = useState(() => toLocalInput(nextHour()));
   const [minutes, setMinutes] = useState(20);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState<{ text: string; where: "at" | "minutes" | "message" } | null>(null);
+  // `where`: the field at fault (null: the server's answer).
+  const [error, setError] = useState<{ text: string; where: "at" | "minutes" | "message" | null } | null>(null);
   const [busy, run] = useBusy();
   const when = fromLocalInput(at);
   const n = charCount(message);
   const quick: [string, number][] = [
     [t("In 30 minutes"), inMinutes(30)],
-    [t("In an hour"), nextHour()],
+    [t("In an hour"), inMinutes(60)],
     [t("Tonight at 3 am"), nextAtHour(3)],
   ];
   const submit = () =>
@@ -271,7 +274,7 @@ function PlanDialog({ d, onClose }: { d: Maintenances; onClose: () => void }) {
         void refresh();
         onClose();
       } catch (e) {
-        setError({ text: e instanceof Error ? e.message : String(e), where: "at" });
+        setError({ text: e instanceof Error ? e.message : String(e), where: null });
       }
     });
   return (

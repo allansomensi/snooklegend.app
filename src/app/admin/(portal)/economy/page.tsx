@@ -50,7 +50,8 @@ function EconomyView({ e, m, at, onRefresh }: { e: Economy; m: Metrics; at: numb
   const debited = eco.flows.reduce((a, f) => a + f.debited, 0);
   const net = credited - debited;
   const [main, ...others] = [...revenue].sort((a, b) => b[1] - a[1]);
-  const paid = revenue.reduce((a, r) => a + r[2], 0) + (ms ? ms[2] : 0);
+  // Card payments (the Microsoft Store's are counted on their own).
+  const paid = revenue.reduce((a, r) => a + r[2], 0);
   const tests = e.payments.filter((p) => p.test).length;
 
   return (
@@ -65,7 +66,7 @@ function EconomyView({ e, m, at, onRefresh }: { e: Economy; m: Metrics; at: numb
           sub={tf("+{given} given · −{spent} spent", { given: fmtNum(credited), spent: fmtNum(debited) })} icon={Coins} tone={net > 0 ? "success" : net < 0 ? "danger" : ""} />
         <Kpi label={t("VIP members")} value={fmtNum(eco.vip_now)} sub={t("with VIP now")} icon={Star} tone="success" />
         <Kpi label={t("Revenue in 30 days")} value={main ? money(main[1], main[0]) : "—"} icon={CreditCard} tone="info"
-          sub={main ? [tn(paid, "{n} payment", "{n} payments"), ...others.map((r) => money(r[1], r[0])), ms ? tf("{n} on the Microsoft Store", { n: fmtNum(ms[2]) }) : null].filter(Boolean).join(" · ")
+          sub={main ? [tn(paid, "{n} payment", "{n} payments"), ...others.filter((r) => r[1] > 0).map((r) => money(r[1], r[0])), ms ? tf("{n} on the Microsoft Store", { n: fmtNum(ms[2]) }) : null].filter(Boolean).join(" · ")
             : ms ? tf("{n} on the Microsoft Store", { n: fmtNum(ms[2]) }) : t("no payments")} />
       </div>
       {!e.stripe ? (
@@ -125,7 +126,7 @@ function Flows({ flows }: { flows: Economy["economy"]["flows"] }) {
             {f.credited ? (
               <span className="ops-flow in">
                 <span className="ops-flow-v"><ArrowUpRight className="icon" aria-hidden />{fmtNum(f.credited)}</span>
-                <i style={{ width: Math.max(2, (f.credited * 100) / max) + "%" }} />
+                <span className="ops-flow-track" aria-hidden><i style={{ width: (f.credited * 100) / max + "%" }} /></span>
               </span>
             ) : <span className="faint">—</span>}
           </td>
@@ -133,7 +134,7 @@ function Flows({ flows }: { flows: Economy["economy"]["flows"] }) {
             {f.debited ? (
               <span className="ops-flow out">
                 <span className="ops-flow-v"><ArrowDownRight className="icon" aria-hidden />{fmtNum(f.debited)}</span>
-                <i style={{ width: Math.max(2, (f.debited * 100) / max) + "%" }} />
+                <span className="ops-flow-track" aria-hidden><i style={{ width: (f.debited * 100) / max + "%" }} /></span>
               </span>
             ) : <span className="faint">—</span>}
           </td>

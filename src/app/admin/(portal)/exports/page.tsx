@@ -13,7 +13,7 @@ import { exportRange, toDateInput } from "@/admin/lib/ops";
 import "@/admin/styles/ops.css";
 
 const KINDS: [ExportKind, LucideIcon, string, string, string][] = [
-  ["players", Users, "info", msg("Players"), msg("Accounts made in the range: name, country, role, when made and last seen, each rating and record.")],
+  ["players", Users, "info", msg("Players"), msg("Accounts made in the range: name, profile country, role, when made and last seen, each rating and record.")],
   ["matches", Trophy, "success", msg("Games"), msg("Games finished in the range: the players, rules, rated or not, the winner, how it ended, rating changes.")],
   ["purchases", CreditCard, "violet", msg("Purchases"), msg("Payments in the range: who, what, coins, amount and currency, refunded or test.")],
   ["ledger", Coins, "warning", msg("Coin ledger"), msg("Every coin credited or taken in the range, with the reason.")],

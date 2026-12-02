@@ -117,6 +117,8 @@ function AuctionCard({ a, now, rarity }: { a: Auction; now: number; rarity?: str
   };
   const next = a.leader ? a.bid + a.min_increment : a.min_bid;
   const bids = all ? a.latest_bids : a.latest_bids.slice(0, 3);
+  // Bidders, from the latest bids (the server sends 20): "at least" when more were made.
+  const bidders = new Set(a.latest_bids.map((b) => b.username)).size;
   return (
     <ScheduleCard icon={Gavel} tone={a.state === "open" ? "violet" : "info"} progressTone="violet"
       title={<span className="ops-auction-title"><ItemLabel code={a.code} name={a.name} rarity={rarity} showCode={false} /><RarityBadge rarity={rarity} /></span>}
@@ -137,7 +139,7 @@ function AuctionCard({ a, now, rarity }: { a: Auction; now: number; rarity?: str
         <div>
           <span>{t("Bids")}</span>
           <b>{fmtNum(a.bids)}</b>
-          <small>{tn(new Set(a.latest_bids.map((b) => b.username)).size, "{n} bidder", "{n} bidders")}</small>
+          <small>{a.bids > a.latest_bids.length ? tf("{n}+ bidders", { n: fmtNum(bidders) }) : tn(bidders, "{n} bidder", "{n} bidders")}</small>
         </div>
       </div>
       {a.latest_bids.length ? (
@@ -164,7 +166,7 @@ function AuctionCard({ a, now, rarity }: { a: Auction; now: number; rarity?: str
 }
 
 function AuctionDialog({ d, onClose }: { d: Auctions; onClose: () => void }) {
-  const { t, tf, fmtNum, fmtDate } = useLocale();
+  const { t, tf, tn, fmtNum, fmtDate } = useLocale();
   const { toast } = useToasts();
   const refresh = useRefresh();
   const uid = useId();
@@ -183,7 +185,7 @@ function AuctionDialog({ d, onClose }: { d: Auctions; onClose: () => void }) {
     // A start at half the shop's price, when it has one.
     if (!minBid && i?.price) setMinBid(String(Math.max(1, Math.round(i.price / 2 / 100) * 100)));
   };
-  const presets: [string, () => [number, number]][] = [1, 3, 7].map((n) => [tf("From now, {n} days", { n }), () => [minuteNow(), minuteNow() + n * 86400]]);
+  const presets: [string, () => [number, number]][] = [1, 3, 7].map((n) => [tn(n, "From now, {n} day", "From now, {n} days"), () => [minuteNow(), minuteNow() + n * 86400]]);
   const save = async () => {
     if (sending) return;
     const mb = Number(minBid);

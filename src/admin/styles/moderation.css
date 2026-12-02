@@ -1,7 +1,7 @@
-/* The moderation and community pages: what the shared stylesheet lacks.
-   The moderation pages' own parts are named "mod-…" (this file is also
-   imported by the community, tournaments, events, promotions and auctions
-   pages, which use the classes before them). */
+/* The moderation pages (reports, lounge chat, banned words, fair play, the
+   audit log) and the report cards of a player's page: what the shared
+   stylesheet lacks. Their parts are named "mod-…". (.event-progress stays
+   for any page that still imports this file for it.) */
 @layer components {
   /* How far a running event is. */
   .event-progress { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
@@ -144,13 +144,16 @@
   .mod-pinned-icon .icon { width: 14px; height: 14px; }
   .mod-pinned-main { display: grid; gap: 1px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .mod-pinned-hint { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+  .mod-pinned-when { font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
   .mod-pinned b { font-weight: 640; }
   .mod-log { display: grid; padding: 4px 0 8px; }
   .mod-day {
-    display: flex; align-items: center; gap: 12px; padding: 14px 18px 6px; font-size: 11px; font-weight: 650; color: var(--text-3);
-    text-transform: uppercase; letter-spacing: .06em;
+    display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px 6px; font-size: 11px; font-weight: 650; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: .06em; line-height: 1.4;
   }
   .mod-day::before, .mod-day::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+  /* (The heading rule of globals.css is unlayered: the label sets its own spacing.) */
+  .mod-day > span { letter-spacing: .06em; font-weight: 650; }
   .mod-line {
     display: grid; grid-template-columns: 44px 24px minmax(0, 1fr) auto; gap: 0 12px; align-items: start;
     padding: 7px 18px; position: relative; transition: background .08s;
@@ -278,8 +281,9 @@
   /* ========================================================= audit log */
   .mod-audit-card { transition: opacity .15s; }
   .mod-audit-card.fetching { opacity: .65; }
-  .mod-audit { list-style: none; margin: 0; padding: 0 0 6px; }
-  .mod-audit > .mod-day:first-child { padding-top: 12px; }
+  .mod-audit { padding: 0 0 6px; }
+  .mod-audit-day:first-child .mod-day { padding-top: 12px; }
+  .mod-entries { list-style: none; margin: 0; padding: 0; }
   .mod-entry {
     display: grid; grid-template-columns: 44px minmax(120px, 160px) minmax(170px, 220px) minmax(110px, 190px) minmax(0, 1fr);
     gap: 4px 14px; align-items: center; padding: 8px 18px; font-size: 13px; min-height: 44px;
@@ -337,7 +341,10 @@
     .mod-lang { padding: 14px 16px; }
     .mod-added li { padding: 9px 16px; }
 
-    .mod-pinned { padding: 12px 14px; flex-wrap: wrap; }
+    /* The pinned line the width of the card, its button under it. */
+    .mod-pinned { padding: 12px 14px; flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+    .mod-pinned-main { flex-basis: calc(100% - 40px); }
+    .mod-pinned > .btn { margin-left: 40px; }
     .mod-day { padding: 14px 14px 6px; }
     .mod-line { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 10px 8px 14px; }
     .mod-time { display: none; }

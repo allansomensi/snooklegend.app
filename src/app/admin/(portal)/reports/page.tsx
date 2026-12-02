@@ -87,7 +87,7 @@ export default function ReportsPage() {
                 ) : (
                   <Card>
                     {status === "open" && !filtered ? (
-                      <Empty icon={CircleCheck} title={t("All caught up")} text={t("No report waits for review.")} />
+                      <Empty icon={CircleCheck} title={t("All caught up")} text={t("Players' reports show here as they come in.")} />
                     ) : (
                       <Empty icon={Flag} title={t("No reports here")} text={filtered ? t("Try another name, or another filter.") : null} />
                     )}
@@ -96,7 +96,7 @@ export default function ReportsPage() {
               </div>
               <aside className="stack mod-side" aria-label={t("Summary")}>
                 {d.reports.length ? <ReasonSummary reports={d.reports} reason={reason} onReason={(v) => set({ reason: v === reason ? null : v })} /> : null}
-                {d.reports.length ? <MostReported about={about} current={term} onPlayer={byPlayer} /> : null}
+                <MostReported about={about} current={term} onPlayer={byPlayer} />
                 <HowAnswers />
               </aside>
             </div>
@@ -146,15 +146,18 @@ function ReasonSummary({ reports, reason, onReason }: { reports: Report[]; reaso
   );
 }
 
-/** The players with the most reports in the list: one of them filters it. */
+/** The players reported more than once in the list (a pattern, not a
+ * one-off), the most first: one of them filters it. None: no card. */
 function MostReported({ about, current, onPlayer }: { about: Record<string, number>; current: string; onPlayer: (name: string) => void }) {
   const { t, tf, fmtNum } = useLocale();
   const top = Object.keys(about)
+    .filter((name) => about[name] > 1)
     .sort((a, b) => about[b] - about[a] || a.localeCompare(b))
     .slice(0, 5);
+  if (!top.length) return null;
   return (
     <Card>
-      <CardHead title={t("Most reported")} sub={t("In this list")} icon={UsersRound} />
+      <CardHead title={t("Most reported")} sub={t("More than one report in this list")} icon={UsersRound} />
       <ul className="mod-facets">
         {top.map((name) => (
           <li key={name}>
@@ -163,7 +166,7 @@ function MostReported({ about, current, onPlayer }: { about: Record<string, numb
               <Avatar name={name} size="sm" />
               <span className="mod-facet-label">
                 <span className="ellipsis">{name}</span>
-                <b className={"num" + (about[name] > 1 ? " tone-danger" : "")}>{fmtNum(about[name])}</b>
+                <b className="num tone-danger">{fmtNum(about[name])}</b>
               </span>
             </button>
           </li>

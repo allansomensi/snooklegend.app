@@ -141,7 +141,7 @@ function ItemName({ code }: { code: string }) {
 }
 
 function WeeklyCup({ cup }: { cup: NonNullable<Officials["weekly_cup"]> }) {
-  const { t, tf, fmtNum, fmtDate, ago } = useLocale();
+  const { t, fmtNum, fmtDate, ago } = useLocale();
   return (
     <Card className="section ops-cup">
       <div className="ops-cup-main">
@@ -159,7 +159,7 @@ function WeeklyCup({ cup }: { cup: NonNullable<Officials["weekly_cup"]> }) {
         <div><span>{t("Next")}</span><b className="num">{ago(cup.next_start)}</b><small>{fmtDate(cup.next_start)}</small></div>
         <div><span>{t("Game")}</span><span className="badges"><RulesBadge rules={cup.rules} /><Badge>{cup.format === "arena" ? t("Arena") : t("Knockout")}</Badge></span></div>
         <div><span>{t("Entry fee")}</span><b>{cup.entry_fee ? fmtNum(cup.entry_fee) : t("Free")}</b><small>{cup.entry_fee ? t("coins") : t("free entry")}</small></div>
-        <div><span>{t("Prize from the house")}</span><b>{fmtNum(cup.house_prize)}</b><small>{cup.house_prize ? tf("the house adds {n} coins", { n: fmtNum(cup.house_prize) }) : t("coins")}</small></div>
+        <div><span>{t("Prize from the house")}</span><b>{fmtNum(cup.house_prize)}</b><small>{cup.house_prize ? t("coins, added to the prize pool") : t("only the entry fees")}</small></div>
       </div>
     </Card>
   );
@@ -167,6 +167,7 @@ function WeeklyCup({ cup }: { cup: NonNullable<Officials["weekly_cup"]> }) {
 
 function LiveCard({ x, now }: { x: OfficialLive; now: number }) {
   const { t, tf, fmtNum, fmtDate, ago } = useLocale();
+  const short = useShortDate();
   const admin = useIsAdmin();
   const dialogs = useDialogs();
   const { attempt } = useToasts();
@@ -219,7 +220,7 @@ function LiveCard({ x, now }: { x: OfficialLive; now: number }) {
           <div>
             <span>{running ? t("Ends") : t("Starts")}</span>
             <b className="num">{x.starts_at && x.ends_at ? ago(running ? x.ends_at : x.starts_at) : "—"}</b>
-            <small>{x.starts_at && x.ends_at ? fmtDate(running ? x.ends_at : x.starts_at) : null}</small>
+            <small title={x.starts_at && x.ends_at ? fmtDate(running ? x.ends_at : x.starts_at) : undefined}>{x.starts_at && x.ends_at ? short(running ? x.ends_at : x.starts_at) : null}</small>
           </div>
         </div>
       </div>

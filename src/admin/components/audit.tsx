@@ -2,7 +2,7 @@
 
 import {
   Ban, CalendarDays, Coins, Download, Flag, Gavel, Gift, Info, Key, Lock, Mail, Megaphone, MessageSquare, MicOff, Pencil, Percent, Pin, PinOff, RefreshCw,
-  Scale, Shield, SlidersHorizontal, Square, Star, StickyNote, Timer, Trash2, Trophy, TriangleAlert, Undo2, UserX, LogOut, WholeWord, Wrench, type LucideIcon,
+  Scale, Shield, ShieldOff, SlidersHorizontal, Square, Star, StickyNote, Timer, Trash2, Trophy, TriangleAlert, Undo2, UserX, LogOut, WholeWord, Wrench, type LucideIcon,
 } from "lucide-react";
 import { msg } from "@/admin/i18n";
 import type { AuditEntry } from "@/admin/lib/types";
@@ -67,17 +67,28 @@ export const AUDIT: Record<string, [string, LucideIcon, string]> = {
   // 0.12: the modes.
   "doubles-void": ["danger", Undo2, msg("Doubles game annulled")],
   "time-attack-remove": ["danger", Timer, msg("Time taken off the ranking")],
+  // A staff member's own sign-in security (the target is that member).
+  "recovery-codes": ["", Key, msg("New recovery codes")],
+  "device-signed-out": ["", LogOut, msg("Device signed out")],
+  "signed-out-everywhere": ["", LogOut, msg("Portal sessions ended")],
+  "two-step-reset": ["warning", ShieldOff, msg("Two-step verification turned off")],
 };
 
+/** An action's look and name, when the portal knows it (own keys only:
+ * an unknown action, "constructor" too, gets the plain look). */
+const known = (action: string) => (Object.hasOwn(AUDIT, action) ? AUDIT[action] : undefined);
+export const isKnownAction = (action: string) => !!known(action);
+
 export const auditLook = (action: string): [string, LucideIcon] => {
-  const a = AUDIT[action];
+  const a = known(action);
   return a ? [a[0], a[1]] : ["", Info];
 };
 
 /** The actions whose target is a player (the others name an event, a
  * report, a payment, a place…, shown as plain text). */
 export const PLAYER_ACTIONS = new Set(["ban", "unban", "mute", "unmute", "kick", "warn", "note", "logout-all", "role", "password-reset", "coins", "item",
-  "vip", "revoke", "rename", "clear-status", "remove-seek", "chat-delete", "message", "rating", "gift", "match-void", "match-end", "doubles-void", "time-attack-remove"]);
+  "vip", "revoke", "rename", "clear-status", "remove-seek", "chat-delete", "message", "rating", "gift", "match-void", "match-end", "doubles-void", "time-attack-remove",
+  "recovery-codes", "device-signed-out", "signed-out-everywhere", "two-step-reset"]);
 
 /** The actions in groups, for the log's filter. */
 export const AUDIT_GROUPS: [string, string[]][] = [
@@ -85,7 +96,8 @@ export const AUDIT_GROUPS: [string, string[]][] = [
   [msg("Reports, chat and lounge"), ["report", "chat-delete", "chat-pin", "chat-unpin", "clear-chat", "announce", "motd", "pin", "unpin", "remove-seek", "banned-word", "banned-word-remove"]],
   [msg("Economy"), ["coins", "item", "vip", "revoke", "gift", "gift-batch", "payment", "msstore-retry", "promotion", "promotion-edit", "promotion-cancel", "auction", "auction-cancel"]],
   [msg("Games and events"), ["match-void", "match-end", "doubles-void", "time-attack-remove", "tournament-cancel", "event", "event-cancel"]],
-  [msg("Server and portal"), ["setting", "setting-reset", "maintenance", "maintenance-cancel", "export", "login"]],
+  [msg("Server and portal"), ["setting", "setting-reset", "maintenance", "maintenance-cancel", "export", "login", "recovery-codes", "device-signed-out",
+    "signed-out-everywhere", "two-step-reset"]],
 ];
 
 /** "Today", "Yesterday" or the date of a moment (the viewer's own day). */
@@ -95,18 +107,26 @@ export function useDayLabel() {
     const day = new Date(at * 1000).toDateString();
     const now = new Date();
     if (day === now.toDateString()) return t("Today");
-    if (day === new Date(now.getTime() - 86400000).toDateString()) return t("Yesterday");
+    // The calendar's day before (a day of 23 or 25 hours too).
+    now.setDate(now.getDate() - 1);
+    if (day === now.toDateString()) return t("Yesterday");
     return fmtDateOnly(at);
   };
 }
 
 const PLACES: Record<string, string> = { lounge: msg("the lounge"), board: msg("the board"), batch: msg("many players") };
+/** A banned word's list is named by its language code ("*": every language). */
+const WORD_LISTS: Record<string, string> = { pt: msg("Portuguese"), en: msg("English"), es: msg("Spanish"), "*": msg("Every language") };
+const own = (table: Record<string, string>, k: string) => (Object.hasOwn(table, k) ? table[k] : undefined);
 
 export function useAuditWords() {
   const { t } = useLocale();
   return {
-    auditLabel: (a: string) => t(AUDIT[a]?.[2] || a),
-    auditTarget: (e: AuditEntry) => (PLACES[e.target] ? t(PLACES[e.target]) : e.target),
+    auditLabel: (a: string) => t(known(a)?.[2] || a),
+    auditTarget: (e: AuditEntry) => {
+      const name = e.action.startsWith("banned-word") ? own(WORD_LISTS, e.target) : own(PLACES, e.target);
+      return name ? t(name) : e.target;
+    },
   };
 }
 

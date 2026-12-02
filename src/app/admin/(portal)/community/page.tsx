@@ -37,7 +37,7 @@ export default function CommunityPage() {
   return (
     <div>
       <PageHead title={t("Board & announcements")} sub={t("What players read in the lounge: the board, announcements and the welcome message")}>
-        <Updated at={updatedAt(board, seeks)} onRefresh={() => { void board.refetch(); void seeks.refetch(); void sent.refetch(); }} />
+        <Updated at={updatedAt(board, seeks)} onRefresh={() => { void board.refetch(); void seeks.refetch(); void sent.refetch(); void overview.refetch(); }} />
         <Btn label={t("Send an announcement")} icon={Megaphone} onClick={announce} />
         <Btn label={t("Put up a note")} kind="primary" icon={Pin} onClick={putUp} />
       </PageHead>
@@ -163,9 +163,11 @@ function WelcomeMessage({ motd }: { motd: string }) {
               <span>{t("Message")}</span>
               <span className={"counter" + (charCount(text) > 300 ? " over" : "")}>{fmtNum(charCount(text))} / 300</span>
             </label>
-            <textarea id={id} className="textarea" rows={3} maxLength={300} value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (text !== motd) void save(); } }} />
+            {/* One line, as players see it: Enter saves; a pasted line break is a space. */}
+            <textarea id={id} className="textarea" rows={3} maxLength={300} value={text} aria-describedby={id + "-h"}
+              onChange={(e) => setText(e.target.value.replace(/\r?\n/g, " "))}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (text !== motd) void save(); } }} />
+            <div className="hint" id={id + "-h"}>{t("Enter saves.")}</div>
           </div>
         ) : (
           <div className="ops-preview">
@@ -302,7 +304,7 @@ function BoardNotes({ notes, onNew }: { notes: BoardNote[]; onNew: () => void })
   return (
     <Card>
       <CardHead title={t("On the board now")} icon={MessageSquareText}
-        sub={notes.length ? tn(notes.length, "{n} note", "{n} notes") + (pinned ? " · " + tf("pinned: {n}", { n: pinned }) : "") : t("What players read in the lounge")} />
+        sub={notes.length ? tn(notes.length, "{n} note", "{n} notes") + (pinned ? " · " + tn(pinned, "{n} is pinned", "{n} are pinned") : "") : t("What players read in the lounge")} />
       {notes.length ? (
         <div className="card-body ops-notes">
           {sorted.map((n) => (

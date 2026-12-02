@@ -11,9 +11,12 @@ import type { FairPlay } from "@/admin/lib/types";
 import "@/admin/styles/moderation.css";
 
 export default function FairPlayPage() {
-  const { t, tf, tn, fmtNum, fmtPct } = useLocale();
+  const { t, tf, tn, fmtNum, fmtPct, lang } = useLocale();
   const router = useRouter();
   const q = useApi<FairPlay>("/aim");
+  // How far above the tier, with the language's decimal sign ("+5,6σ").
+  const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const sigma = (z: number) => "+" + one.format(z) + "σ";
   return (
     <Loaded queries={[q]}>
       {(d) => {
@@ -53,8 +56,8 @@ export default function FairPlayPage() {
               <Kpi label={t("Players compared")} value={fmtNum(d.players)} icon={Users} sub={tf("With {n} or more hard shots", { n: fmtNum(d.min_attempts) })} />
               <Kpi label={t("Standing out")} value={fmtNum(d.flagged.length)} icon={Target} tone={d.flagged.length ? "warning" : "success"}
                 sub={d.players ? tf("{pct} of the players compared", { pct: fmtPct((d.flagged.length / d.players) * 100, 1) }) : null} />
-              <Kpi label={t("Furthest from their tier")} value={top ? "+" + top.z.toFixed(1) + "σ" : "—"} icon={Sigma} tone={top && top.z >= 5 ? "danger" : ""}
-                sub={top ? top.username : t("Nobody stands out")} />
+              <Kpi label={t("Furthest from their tier")} value={top ? sigma(top.z) : "—"} icon={Sigma} tone={top && top.z >= 5 ? "danger" : ""}
+                sub={top ? top.username : t("Nobody stands out")} href={top ? playerHref(top.username) : undefined} />
             </div>
 
             <div className="section">
@@ -81,7 +84,7 @@ export default function FairPlayPage() {
                             </div>
                           </td>
                           <td className="num">{fmtPct(r.tier_mean * 100, 0)}<div className="faint">{tn(r.tier_players, "{n} player", "{n} players")}</div></td>
-                          <td className="num"><Badge kind={r.z >= 5 ? "danger" : "warning"}>{"+" + r.z.toFixed(1) + "σ"}</Badge></td>
+                          <td className="num"><Badge kind={r.z >= 5 ? "danger" : "warning"}>{sigma(r.z)}</Badge></td>
                           <td className="actions-cell">
                             <Link className="btn sm" href={playerHref(r.username, "games")} onClick={(e) => e.stopPropagation()}>
                               <Film className="icon" aria-hidden />

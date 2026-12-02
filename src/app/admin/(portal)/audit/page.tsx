@@ -2,14 +2,14 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Download, FileText, X } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
-import { AUDIT, AUDIT_GROUPS, PLAYER_ACTIONS, auditLook, useAuditWords, useDayLabel } from "@/admin/components/audit";
+import type { ReactNode } from "react";
+import { AUDIT, AUDIT_GROUPS, PLAYER_ACTIONS, auditLook, isKnownAction, useAuditWords, useDayLabel } from "@/admin/components/audit";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";
 import { Badge, Btn, Card, Empty, ErrorPage, PageHead, PageLoading, PersonLink } from "@/admin/components/ui/bits";
 import { api } from "@/admin/lib/api";
 import { saveFile } from "@/admin/lib/download";
-import { useDebouncedParam, useQueryParams } from "@/admin/lib/hooks";
+import { useDebouncedParam, useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
 import type { AuditEntry } from "@/admin/lib/types";
 import "@/admin/styles/moderation.css";
 
@@ -51,6 +51,13 @@ export default function AuditPage() {
   });
 
   const entries = log.data?.pages.flatMap((p) => p.entries) ?? [];
+  // The entries by the viewer's day, newest first (as they come).
+  const days: AuditEntry[][] = [];
+  for (const e of entries) {
+    const last = days[days.length - 1];
+    if (last && new Date(last[0].at * 1000).toDateString() === new Date(e.at * 1000).toDateString()) last.push(e);
+    else days.push([e]);
+  }
   const byName = (a: string, b: string) => auditLabel(a).localeCompare(auditLabel(b), lang);
   const grouped = new Set(AUDIT_GROUPS.flatMap(([, as]) => as));
   const others = Object.keys(AUDIT).filter((a) => !grouped.has(a)).sort(byName);
@@ -68,14 +75,11 @@ export default function AuditPage() {
       <Card className={"mod-audit-card" + (log.isFetching && !log.isFetchingNextPage ? " fetching" : "")}>
         {entries.length ? (
           <>
-            <ol className="mod-audit" aria-label={t("Audit log")}>
-              {entries.map((e, k) => (
-                <Fragment key={e.id}>
-                  {k === 0 || new Date(entries[k - 1].at * 1000).toDateString() !== new Date(e.at * 1000).toDateString() ? <DayHead at={e.at} /> : null}
-                  <Entry e={e} />
-                </Fragment>
+            <div className="mod-audit">
+              {days.map((list) => (
+                <Day key={list[0].id} list={list} />
               ))}
-            </ol>
+            </div>
             <div className="pager">
               <span>{tn(entries.length, "{n} entry shown", "{n} entries shown")}</span>
               {log.hasNextPage ? (
@@ -94,7 +98,7 @@ export default function AuditPage() {
   return (
     <div>
       <PageHead title={t("Audit log")} sub={t("Every staff action, newest first")}>
-        <Btn label={t("Export CSV")} icon={Download} disabled={!entries.length} title={tn(entries.length, "The {n} entry shown, as a spreadsheet", "The {n} entries shown, as a spreadsheet")}
+        <Btn label={t("Export CSV")} icon={Download} disabled={!entries.length} title={tn(entries.length, "{n} entry shown, as a spreadsheet", "{n} entries shown, as a spreadsheet")}
           onClick={() => exportCsv(entries)} />
       </PageHead>
       <div className="toolbar">
@@ -107,7 +111,7 @@ export default function AuditPage() {
             </optgroup>
           ))}
           {others.map((a) => <option key={a} value={a}>{auditLabel(a)}</option>)}
-          {action && !AUDIT[action] ? <option value={action}>{action}</option> : null}
+          {action && !isKnownAction(action) ? <option value={action}>{action}</option> : null}
         </select>
         {target ? (
           <span className="mod-filter-chip">
@@ -122,12 +126,21 @@ export default function AuditPage() {
   );
 }
 
-function DayHead({ at }: { at: number }) {
-  const label = useDayLabel()(at);
+/** One day of the log: its name as a heading (a screen reader goes from
+ * day to day), then its entries. */
+function Day({ list }: { list: AuditEntry[] }) {
+  const label = useDayLabel()(list[0].at);
   return (
-    <li className="mod-day" role="separator" aria-label={label}>
-      <span>{label}</span>
-    </li>
+    <div className="mod-audit-day">
+      <h3 className="mod-day">
+        <span>{label}</span>
+      </h3>
+      <ol className="mod-entries">
+        {list.map((e) => (
+          <Entry key={e.id} e={e} />
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -135,6 +148,7 @@ function DayHead({ at }: { at: number }) {
 function Entry({ e }: { e: AuditEntry }) {
   const { t, fmtClock, fmtDate } = useLocale();
   const { auditLabel, auditTarget } = useAuditWords();
+  const admin = useIsAdmin();
   const [tone, Icon] = auditLook(e.action);
   const login = e.action === "login";
   const target = login ? null : PLAYER_ACTIONS.has(e.action) && e.target ? (
@@ -152,9 +166,10 @@ function Entry({ e }: { e: AuditEntry }) {
         <Badge kind={tone} icon={Icon}>{auditLabel(e.action)}</Badge>
       </span>
       <span className="mod-entry-target">{target ?? <span className="faint">—</span>}</span>
-      {/* A sign-in's address (administrators only; never a place). */}
+      {/* A sign-in's address: administrators only (the server sends it to
+          them alone), and never a place. */}
       <span className="mod-entry-details">
-        {login ? (e.details ? withIp(t("from {ip}"), <span className="ip">{e.details}</span>) : null) : e.details}
+        {login ? (admin && e.details ? withIp(t("from {ip}"), <span className="ip">{e.details}</span>) : null) : e.details}
       </span>
     </li>
   );
