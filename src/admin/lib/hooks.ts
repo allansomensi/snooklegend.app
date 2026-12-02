@@ -53,11 +53,28 @@ export function useQueryParams() {
 export function useDebouncedParam(key: string, ms = 300) {
   const { get, set } = useQueryParams();
   const [value, setValue] = useState(get(key));
+  // What this field last put in the address: a change to anything else came
+  // from elsewhere (the command palette, a link, the back button), and the
+  // field follows it; its own change, arriving while the user goes on
+  // typing, never takes their newest letters away.
+  const [mine, setMine] = useState(get(key));
+  const url = get(key);
+  const [seen, setSeen] = useState(url);
+  if (url !== seen) {
+    setSeen(url);
+    if (url !== mine) {
+      setMine(url);
+      setValue(url);
+    }
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const onChange = (v: string) => {
     setValue(v);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => set({ [key]: v.trim(), page: null }), ms);
+    timer.current = setTimeout(() => {
+      setMine(v.trim());
+      set({ [key]: v.trim(), page: null });
+    }, ms);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   return [value, onChange] as const;

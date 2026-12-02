@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LANGS, msg } from "@/admin/i18n";
 import { api, signOutHere } from "@/admin/lib/api";
+import { isIp } from "@/admin/lib/format";
 import { useDebounced, useIsAdmin, useMe } from "@/admin/lib/hooks";
 import { layoutPrefs, useLayoutPrefs } from "@/admin/lib/layout-prefs";
 import { NAV, navFor, type NavItem } from "@/admin/lib/nav";
@@ -64,8 +65,6 @@ function match(q: string, texts: string[]): number | null {
   return hay.some((h) => h.startsWith(words[0])) ? 0 : 1;
 }
 
-/** An IP address as typed (version 4, or 6 with its colons). */
-const IP = /^(\d{1,3}(\.\d{1,3}){3}|[0-9a-f]{0,4}(:[0-9a-f]{0,4}){2,7})$/i;
 
 interface Item {
   key: string;
@@ -105,7 +104,8 @@ function Palette({ initial, onClose, onShortcuts }: { initial: string; onClose: 
   const text = q.trim();
   const term = useDebounced(text, 160);
   const game = text.match(/^#(\d{1,18})$/);
-  const ip = admin && IP.test(text) && /[.:]/.test(text) ? text : null;
+  // An address, told from a name the way the server does (administrators).
+  const ip = admin && isIp(text) ? text : null;
   const searching = !!term && !game && !ip && term.length >= 1;
   const found = useQuery({
     queryKey: ["search", term],
