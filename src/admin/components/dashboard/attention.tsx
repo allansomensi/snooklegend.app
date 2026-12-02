@@ -118,7 +118,7 @@ export function NeedsAttention({ o, m, reports }: { o: Overview; m: Metrics; rep
           })}
         </>
       ),
-      href: "/admin/live", action: t("See live"),
+      href: "/admin/live?tab=players&shared=1", action: t("See live"),
     });
   }
   const c = coins.data;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Ban, Coins, Gift, Key, Mail, MicOff, Pencil, Scale, Shield, Square, Star, StickyNote, TriangleAlert, Undo2, UserX } from "lucide-react";
+import { Ban, CircleStop, Coins, Gift, Key, Mail, MicOff, Pencil, Scale, Shield, Star, StickyNote, TriangleAlert, Undo2, UserX } from "lucide-react";
 import { msg } from "@/admin/i18n";
 import { api, seg } from "@/admin/lib/api";
 import { fromLocalInput, toLocalInput } from "@/admin/components/events/event-words";
@@ -437,7 +437,7 @@ export function usePlayerActions() {
      * without a result. */
     endLive(r: LiveTarget, tournament: boolean, after?: () => void) {
       dialogs.open((close) => (
-        <FormDialog onClose={close} title={tf("End live game #{id}?", { id: r.id })} icon={Square} tone="danger" wide
+        <FormDialog onClose={close} title={tf("End live game #{id}?", { id: r.id })} icon={CircleStop} tone="danger" wide
           text={t("For a game that is stuck. Both players are told.")}
           fields={[
             { name: "winner", label: t("Result"), type: "choices", value: "0", options: [

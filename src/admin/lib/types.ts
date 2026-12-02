@@ -265,6 +265,10 @@ export interface LivePlayer {
   rules: RulesId;
   country?: string | null;
   standings?: Records;
+  avatar?: string;
+  level?: number;
+  /** Playing in focus mode (no chat, no invitations). */
+  focus?: boolean;
 }
 
 export interface Room {
@@ -292,13 +296,20 @@ export interface Tournament {
   players: { username: string; standings?: Records; records?: Records }[];
   champion?: string | null;
   rounds?: { players: [string | null, string | null]; winner?: number | null; live?: boolean }[][];
-  standings?: ({ username: string; points: number } | [string, number])[];
+  standings?: ({ username: string; points: number; games?: number; streak?: number } | [string, number])[];
+  ends_at?: number | null;
+  /** The champion's and the runner-up's prizes, in coins. */
+  prizes?: [number, number];
+  prize_pool?: number;
+  item_prize?: string;
 }
 
 export interface Live {
   rooms: Room[];
   players: LivePlayer[];
   tournaments: Tournament[];
+  /** Open tables. */
+  tables?: number;
   /** What each online player's game runs on, by name (0.14.0). */
   clients?: Record<string, ClientInfo>;
   /** The address (IP) each online player is connected from, by name:

@@ -68,12 +68,18 @@ export function useDebouncedParam(key: string, ms = 300) {
     }
   }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The address's newest setter: a filter changed while the delay runs is
+  // kept, not undone by the one from when typing began.
+  const latest = useRef(set);
+  useEffect(() => {
+    latest.current = set;
+  }, [set]);
   const onChange = (v: string) => {
     setValue(v);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       setMine(v.trim());
-      set({ [key]: v.trim(), page: null });
+      latest.current({ [key]: v.trim(), page: null });
     }, ms);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
