@@ -1,48 +1,160 @@
-/* Two-step verification: the sign-in's steps and the account's page. */
-.login-card .login-step { display: grid; gap: 14px; }
-.login-card .login-back { justify-self: start; }
-.login-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
-.login-links a { color: var(--accent); text-decoration: none; }
-.login-links a:hover { text-decoration: underline; }
-.login-card .check { font-size: 14px; color: var(--text-2); min-height: 40px; }
-.login-card .check input { width: 20px; height: 20px; }
+/* Two-step verification and the sign-in: its card and its steps (the
+   password, the code or setting up the app, the recovery codes), the parts
+   the account's page shares (the QR code, the code field, the codes). */
+@layer components {
+  /* The sign-in: one card in the middle, the language under it. */
+  .adm-login-wrap { width: min(440px, 100%); display: grid; gap: 14px; justify-items: center; }
+  .adm-login-wrap:has(.adm-login-card.wide) { width: min(720px, 100%); }
+  .login-card.adm-login-card { width: 100%; padding: 30px 32px 28px; gap: 22px; }
+  .adm-login-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .adm-login-brand .brand-mark { width: 40px; height: 40px; }
+  .adm-login-brand h1 { font-size: 17px; letter-spacing: -.015em; }
+  .adm-login-brand p { color: var(--text-3); font-size: 12.5px; font-weight: 550; }
+  .adm-login-step { display: grid; gap: 16px; }
+  .adm-login-head { display: grid; gap: 5px; }
+  .adm-login-head h2 { font-size: 21px; font-weight: 660; letter-spacing: -.02em; }
+  .adm-login-head p { color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+  .adm-login-head.with-icon { grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+  .adm-login-head.with-icon > div { display: grid; gap: 4px; }
+  .adm-login-head.with-icon h2 { font-size: 18px; }
+  .adm-login-icon {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .adm-login-icon .icon { width: 19px; height: 19px; }
+  .adm-login-icon.success { background: var(--success-soft); color: var(--success); }
+  .adm-login-icon.warning { background: var(--warning-soft); color: var(--warning); }
+  .adm-login-icon.danger { background: var(--danger-soft); color: var(--danger); }
+  .adm-login-card .input:not(.code-input) { height: 40px; font-size: 14px; }
+  .adm-login-card .pass-wrap .btn { top: 4px; right: 4px; height: 32px; }
+  .adm-login-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .adm-login-label a { font-size: 12.5px; color: var(--accent); font-weight: 550; }
+  .adm-login-label .label { font-size: 13px; font-weight: 560; color: var(--text); }
+  .adm-login-keep { display: grid; gap: 2px; }
+  .adm-login-keep .check, .adm-login-saved { font-size: 13.5px; color: var(--text); min-height: 32px; }
+  .adm-login-keep .hint { display: flex; align-items: center; gap: 6px; padding-left: 24px; }
+  .adm-login-keep .hint .icon { width: 13px; height: 13px; }
+  .adm-login-submit { width: 100%; height: 42px; font-size: 14.5px; margin-top: 2px; }
+  .adm-login-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .adm-login-back { margin-left: -8px; }
+  .adm-login-foot { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--text-3); font-size: 12.5px; }
+  .adm-login-lang { position: relative; display: inline-flex; align-items: center; }
+  .adm-login-lang .icon { position: absolute; left: 10px; width: 14px; height: 14px; color: var(--text-3); pointer-events: none; }
+  .adm-login-lang .select { width: auto; height: 32px; padding-left: 30px; font-size: 13px; background-color: transparent; border-color: var(--border); }
 
-.login-foot > .row { flex: 1; min-width: 0; flex-wrap: nowrap; align-items: center; gap: 6px; }
-.login-foot > .row .icon { flex: none; }
+  /* Where the sign-in is (password, app, codes). */
+  .adm-steps { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); }
+  .adm-steps li { display: inline-flex; align-items: center; gap: 6px; }
+  .adm-steps li + li::before { content: ""; width: 16px; height: 1px; background: var(--border-strong); margin-right: 2px; }
+  .adm-step-n {
+    width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border-strong); color: var(--text-3); font-variant-numeric: tabular-nums;
+  }
+  .adm-step-n .icon { width: 12px; height: 12px; stroke-width: 2.6; }
+  .adm-steps li.on { color: var(--text); font-weight: 600; }
+  .adm-steps li.on .adm-step-n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .adm-steps li.done .adm-step-n { background: var(--success-soft); border-color: transparent; color: var(--success); }
+  .adm-steps li:not(.on) .adm-step-label { display: none; }
 
-.code-input { font-size: 22px; letter-spacing: .18em; text-align: center; height: 52px; }
+  /* Setting up the app: the steps and the key beside the QR code (one
+     column on a narrow card). */
+  .two-step-setup {
+    display: grid; gap: 14px 22px; grid-template-columns: minmax(0, 1fr);
+    padding: 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .two-step-list { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--text-2); font-size: 13.5px; line-height: 1.45; list-style: decimal; }
+  .two-step-list li { padding-left: 4px; }
+  .two-step-list li::marker { color: var(--accent); font-weight: 700; }
+  .two-step-qr { display: grid; place-items: center; }
+  .qr { width: min(196px, 60vw); height: auto; border-radius: 10px; display: block; box-shadow: 0 0 0 1px var(--border), var(--shadow-md); }
+  .two-step-key { display: grid; gap: 4px; justify-items: center; }
+  .two-step-key code {
+    font-size: 14.5px; letter-spacing: .06em; word-break: break-all; text-align: center; user-select: all; color: var(--text);
+    padding: 6px 10px; border-radius: 8px; background: var(--surface); border: 1px dashed var(--border-strong); width: 100%;
+  }
+  .two-step-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .adm-login-card.wide .two-step-setup {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "list qr" "key qr" "actions qr"; align-items: start;
+  }
+  .adm-login-card.wide .two-step-list { grid-area: list; }
+  .adm-login-card.wide .two-step-qr { grid-area: qr; align-self: center; }
+  .adm-login-card.wide .two-step-key { grid-area: key; justify-items: start; }
+  .adm-login-card.wide .two-step-key code { text-align: left; }
+  .adm-login-card.wide .two-step-actions { grid-area: actions; justify-content: flex-start; }
 
-.two-step-setup { display: grid; gap: 14px; }
-.two-step-list { margin: 0; padding-left: 22px; display: grid; gap: 6px; color: var(--text-2); font-size: 14px; line-height: 1.45; list-style: decimal; }
-.two-step-list li::marker { color: var(--accent); font-weight: 700; }
-.two-step-qr { display: grid; place-items: center; }
-.qr { width: min(208px, 62vw); height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
-.two-step-key { display: grid; gap: 4px; justify-items: center; }
-.two-step-key code { font-size: 15px; letter-spacing: .06em; word-break: break-all; text-align: center; user-select: all; }
-.two-step-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.two-step-actions .btn { min-height: 40px; }
+  /* The field for a code: big, its figures spaced. */
+  .input.code-input { font-size: 22px; letter-spacing: .2em; text-align: center; height: 54px; font-weight: 600; }
+  .input.code-input::placeholder { letter-spacing: .2em; color: color-mix(in srgb, var(--text-3) 60%, transparent); }
 
-.recovery { display: grid; gap: 12px; }
-.recovery-codes {
-  list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px;
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 16px; text-align: center; user-select: all;
+  /* The recovery codes, to copy or save. */
+  .recovery { display: grid; gap: 12px; }
+  .recovery-codes {
+    list-style: none; margin: 0; padding: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px;
+    counter-reset: code; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; font-size: 15.5px; user-select: all;
+  }
+  .recovery-codes li { counter-increment: code; display: flex; align-items: baseline; gap: 10px; justify-content: center; letter-spacing: .03em; }
+  .recovery-codes li::before { content: counter(code); font-size: 11px; color: var(--text-3); min-width: 14px; text-align: right; user-select: none; }
+
+  @media (max-width: 760px) {
+    .adm-login-wrap:has(.adm-login-card.wide) { width: min(440px, 100%); }
+    .adm-login-card.wide .two-step-setup { grid-template-columns: minmax(0, 1fr); grid-template-areas: "list" "qr" "key" "actions"; }
+    .adm-login-card.wide .two-step-key { justify-items: center; }
+    .adm-login-card.wide .two-step-key code { text-align: center; }
+    .adm-login-card.wide .two-step-actions { justify-content: center; }
+  }
+  @media (max-width: 480px) {
+    .login-card.adm-login-card { padding: 22px 18px 20px; gap: 18px; border-radius: var(--radius-lg); }
+    .adm-login-head h2 { font-size: 19px; }
+    .two-step-setup { padding: 14px 12px; }
+    .two-step-actions .btn { flex: 1 1 auto; }
+  }
+  @media (pointer: coarse) {
+    .adm-login-card .input:not(.code-input) { height: 44px; font-size: 16px; }
+    .adm-login-card .pass-wrap .btn { top: 3px; height: 38px; width: 40px; }
+    .adm-login-keep .check, .adm-login-saved { min-height: 40px; }
+    .adm-login-lang .select { height: 40px; font-size: 16px; }
+    .two-step-actions .btn { min-height: 40px; }
+  }
 }
 
-.security-grid { display: grid; gap: 16px; }
-.device-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.device-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
-.device-row:first-child { border-top: 0; }
-.device-row .device-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); flex: none; }
-.device-row .device-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.device-row .device-name { font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.device-row .device-meta { font-size: 12px; color: var(--text-3); }
-.security-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 4px 0; }
-.security-row .security-text { display: grid; gap: 2px; min-width: 0; }
-.security-row .security-text strong { font-size: 15px; }
-.security-row .security-text span { font-size: 13px; color: var(--text-2); }
+/* ------------------------------------------------------------------------
+   The account's page (classes "adm-"): two-step verification, recovery
+   codes, the devices kept signed in, signing out everywhere. */
+@layer components {
+  .adm-account { max-width: 940px; }
+  .adm-acc-head { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .adm-acc-head .avatar.lg { width: 56px; height: 56px; font-size: 23px; }
+  .adm-acc-rows { display: grid; }
+  .adm-acc-rows .adm-acc-row + .adm-acc-row { border-top: 1px solid var(--border); }
+  .adm-acc-row { display: flex; align-items: center; gap: 14px; padding: 16px 18px; min-width: 0; }
+  .adm-acc-tile {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none;
+    background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+  }
+  .adm-acc-tile .icon { width: 18px; height: 18px; }
+  .adm-acc-tile.success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+  .adm-acc-tile.warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+  .adm-acc-tile.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .adm-acc-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .adm-acc-main > b { font-size: 14px; font-weight: 620; gap: 8px; }
+  .adm-acc-main > span { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+  .adm-acc-main .meter { max-width: 280px; margin-top: 5px; }
+  .adm-acc-foot { justify-content: flex-start; font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
 
-@media (max-width: 600px) {
-  .device-row { align-items: flex-start; }
-  .device-row .btn { min-height: 40px; }
-  .security-row .btn { width: 100%; justify-content: center; min-height: 44px; }
+  .adm-devices { list-style: none; margin: 0; padding: 0; display: grid; }
+  .adm-device { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid var(--border); min-width: 0; }
+  .adm-device:first-child { border-top: 0; }
+  .adm-device.here { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+  .adm-device:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .adm-device-name { overflow-wrap: anywhere; }
+  .adm-device-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; color: var(--text-3) !important; }
+  .adm-danger { border-color: color-mix(in srgb, var(--danger) 22%, var(--border)); }
+
+  @media (max-width: 640px) {
+    .adm-acc-head .avatar.lg { width: 46px; height: 46px; font-size: 19px; }
+    .adm-acc-row { flex-wrap: wrap; padding: 14px 16px; align-items: flex-start; }
+    .adm-acc-row > .btn { flex-basis: 100%; min-height: 42px; }
+    .adm-device { flex-wrap: wrap; padding: 12px 16px; align-items: flex-start; }
+    .adm-device > .btn { margin-left: 52px; }
+  }
 }

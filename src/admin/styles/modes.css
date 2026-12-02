@@ -167,3 +167,52 @@
     .adm-set-index .adm-set-link { min-height: 38px; }
   }
 }
+
+/* The server: its health first, each check a light. */
+@layer components {
+  .adm-health.bad { border-color: color-mix(in srgb, var(--danger) 26%, var(--border)); }
+  .adm-health.warn { border-color: color-mix(in srgb, var(--warning) 24%, var(--border)); }
+  .adm-lights { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-light {
+    display: flex; align-items: flex-start; gap: 12px; padding: 13px 18px; min-width: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .adm-lights .adm-light:nth-child(odd) { border-right: 1px solid var(--border); }
+  .adm-lights .adm-light:nth-last-child(1), .adm-lights .adm-light:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .adm-light-mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .adm-light-mark .icon { width: 15px; height: 15px; }
+  .adm-light.ok .adm-light-mark { background: var(--success-soft); color: var(--success); }
+  .adm-light.warn .adm-light-mark { background: var(--warning-soft); color: var(--warning); }
+  .adm-light.bad .adm-light-mark { background: var(--danger-soft); color: var(--danger); }
+  .adm-light-main { display: grid; gap: 1px; min-width: 0; flex: 1; }
+  .adm-light-main b { font-size: 12px; font-weight: 600; color: var(--text-3); letter-spacing: .01em; }
+  .adm-light-main span { font-size: 13.5px; color: var(--text); line-height: 1.45; }
+  .adm-light.bad .adm-light-main span { color: var(--danger); font-weight: 560; }
+  .adm-light-side { font-size: 12px; color: var(--text-3); max-width: 38%; text-align: right; line-height: 1.45; padding-top: 2px; }
+
+  .adm-busy { border: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .adm-busy > div { padding: 14px 18px; }
+  .adm-busy b { font-size: 20px; }
+  .adm-busy .adm-busy-warn b { color: var(--warning); }
+  .adm-kv { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+  .adm-kv dd { font-variant-numeric: tabular-nums; font-weight: 550; }
+  .adm-sys-grid { align-items: start; }
+  .adm-sys-note { font-size: 13.5px; line-height: 1.55; }
+  .adm-staff .mi { gap: 10px; }
+  .adm-staff .adm-staff-seen { min-width: 92px; text-align: right; }
+
+  @media (max-width: 920px) {
+    .adm-lights { grid-template-columns: minmax(0, 1fr); }
+    .adm-lights .adm-light:nth-child(odd) { border-right: 0; }
+    .adm-lights .adm-light:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 640px) {
+    .adm-light { padding: 12px 16px; flex-wrap: wrap; }
+    .adm-light-side { max-width: none; text-align: left; flex-basis: 100%; padding-left: 40px; padding-top: 0; }
+    .adm-busy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adm-busy > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .adm-staff .adm-staff-seen { min-width: 0; }
+    .adm-kv { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
+    .adm-kv dd { text-align: right; }
+  }
+}

@@ -1,14 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Crown, Download, Eye, Film, Undo2 } from "lucide-react";
+import { ArrowLeft, Crown, Download, Eye, Film, Info, ListOrdered, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { use, type ReactNode } from "react";
 import { useModeActions } from "@/admin/components/modes/actions";
 import { Delta, DoublesStatus } from "@/admin/components/modes/doubles";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useViewer } from "@/admin/components/providers/viewer";
-import { AlertBox, Badge, Btn, Card, CardHead, Flag, PageHead, PersonLink, RulesBadge, playerHref } from "@/admin/components/ui/bits";
+import { AlertBox, Avatar, Badge, Btn, Card, CardHead, Flag, PageHead, RulesBadge, playerHref } from "@/admin/components/ui/bits";
 import { Loaded } from "@/admin/components/ui/loaded";
 import { api, seg } from "@/admin/lib/api";
 import { saveFile } from "@/admin/lib/download";
@@ -17,7 +17,6 @@ import { useIsAdmin } from "@/admin/lib/hooks";
 import { parseDoublesDetail, parseDoublesPage, teamName } from "@/admin/lib/modes";
 import type { DoublesDetail } from "@/admin/lib/types";
 import "@/admin/styles/modes.css";
-import "@/admin/styles/ops.css";
 
 const TEAM_CLS = ["c-accent", "c-info"];
 
@@ -25,7 +24,7 @@ const TEAM_CLS = ["c-accent", "c-info"];
  * change, its replay; annulling it (administrators). */
 export default function DoublesGamePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { t, tf } = useLocale();
+  const { t } = useLocale();
   const q = useQuery({
     queryKey: ["/doubles/" + id],
     queryFn: async ({ signal }) => {
@@ -34,16 +33,7 @@ export default function DoublesGamePage({ params }: { params: Promise<{ id: stri
       return g;
     },
   });
-  return (
-    <div>
-      <nav className="crumbs" aria-label={t("Doubles")}>
-        <Link href="/admin/doubles">{t("Doubles")}</Link>
-        <ChevronRight className="icon" aria-hidden />
-        <span aria-current="page">{tf("Doubles game #{id}", { id })}</span>
-      </nav>
-      <Loaded queries={[q]}>{(g) => <Game g={g} />}</Loaded>
-    </div>
-  );
+  return <Loaded queries={[q]}>{(g) => <Game g={g} />}</Loaded>;
 }
 
 function Game({ g }: { g: DoublesDetail }) {
@@ -79,7 +69,8 @@ function Game({ g }: { g: DoublesDetail }) {
   return (
     <div className="stack modes-page">
       <PageHead
-        title={<span className="row">{tf("Doubles game #{id}", { id: g.id })}<RulesBadge rules={g.rules} long /><DoublesStatus g={g} /></span>}
+        eyebrow={<Link href="/admin/doubles" className="adm-back"><ArrowLeft className="icon" aria-hidden />{t("Doubles")}</Link>}
+        title={<span className="adm-title-row">{tf("Doubles game #{id}", { id: g.id })}<RulesBadge rules={g.rules} long /><DoublesStatus g={g} /></span>}
         sub={tf("Ended {when} · {how} · {n}", { when: fmtDate(g.ended_at), how: gameEnd(g.reason), n: tn(g.shots, "{n} stroke", "{n} strokes") })}
       >
         {room ? <Btn label={room.finished ? t("Replay") : t("Watch")} kind="primary" icon={Eye} onClick={() => viewer.open("/live/" + room.id + "/view")} /> : null}
@@ -92,15 +83,19 @@ function Game({ g }: { g: DoublesDetail }) {
       ) : null}
       {!g.rated ? <AlertBox tone="info" title={t("A casual game")} text={t("No rating changed: there is nothing to annul.")} /> : null}
 
-      <div className="grid-2">
-        {([0, 1] as const).map((k) => <TeamCard key={k} g={g} k={k} />)}
+      <div className="adm-versus">
+        <TeamCard g={g} k={0} />
+        <div className="adm-versus-mid" aria-hidden>
+          <span>×</span>
+        </div>
+        <TeamCard g={g} k={1} />
       </div>
 
       <div className="grid-2">
         <Card>
-          <CardHead title={t("The game")} />
+          <CardHead title={t("The game")} icon={ListOrdered} />
           <div className="card-body">
-            <dl className="kv">
+            <dl className="kv adm-kv">
               {facts.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt>{k}</dt>
@@ -111,19 +106,21 @@ function Game({ g }: { g: DoublesDetail }) {
           </div>
         </Card>
         <Card>
-          <CardHead title={<span className="row"><Film className="icon" aria-hidden />{t("Replay")}</span>} />
+          <CardHead title={t("Replay")} icon={Film} />
           <div className="card-body stack">
             {room ? (
               <p>{room.finished ? t("Its room is still on this server: the replay viewer shows it.") : t("It is being played on this server: watch it live.")}</p>
             ) : g.replay_data ? (
-              <p className="muted">{t("The portal's viewer shows a doubles game while its room is on this server. This one is kept for the game: download it to keep a copy of its strokes.")}</p>
+              <p className="adm-note"><Info className="icon" aria-hidden />{t("The portal's viewer shows a doubles game while its room is on this server. This one is kept for the game: download it to keep a copy of its strokes.")}</p>
             ) : (
-              <p className="muted">{t("Only the result was kept.")}</p>
+              <p className="adm-note"><Info className="icon" aria-hidden />{t("Only the result was kept.")}</p>
             )}
-            <div className="row">
-              {room ? <Btn label={room.finished ? t("Replay") : t("Watch")} kind="sm primary" icon={Eye} onClick={() => viewer.open("/live/" + room.id + "/view")} /> : null}
-              {g.replay_data ? <Btn label={t("Download")} kind="sm" icon={Download} onClick={download} /> : null}
-            </div>
+            {room || g.replay_data ? (
+              <div className="row">
+                {room ? <Btn label={room.finished ? t("Replay") : t("Watch")} kind="sm primary" icon={Eye} onClick={() => viewer.open("/live/" + room.id + "/view")} /> : null}
+                {g.replay_data ? <Btn label={t("Download")} kind="sm" icon={Download} onClick={download} /> : null}
+              </div>
+            ) : null}
           </div>
         </Card>
       </div>
@@ -132,21 +129,37 @@ function Game({ g }: { g: DoublesDetail }) {
 }
 
 function TeamCard({ g, k }: { g: DoublesDetail; k: 0 | 1 }) {
-  const { t, tf } = useLocale();
+  const { t, tf, countryName } = useLocale();
   const won = g.winner === k;
   return (
-    <Card className={"seat-card team-card " + TEAM_CLS[k] + (g.voided_at ? " voided" : "")}>
-      <CardHead title={<span className="row">{k === 0 ? t("Team 1") : t("Team 2")}{won ? <Badge kind="success" icon={Crown}>{t("Winner")}</Badge> : null}</span>}
-        sub={teamName(g.teams[k])} />
-      <div className="card-body team-players">
+    <Card className={"seat-card team-card adm-team " + TEAM_CLS[k] + (won ? " won" : "") + (g.voided_at ? " voided" : "")}>
+      <div className="adm-team-head">
+        <div>
+          <span className="adm-team-label">{k === 0 ? t("Team 1") : t("Team 2")}</span>
+          <b className="adm-team-name">{teamName(g.teams[k])}</b>
+        </div>
+        {won ? <Badge kind="success" icon={Crown}>{t("Winner")}</Badge> : null}
+      </div>
+      <div className="team-players">
         {([0, 1] as const).map((p) => {
           const name = g.teams[k][p];
+          const country = g.countries[k][p];
           return (
             <div key={p} className="team-player">
               <span className="tp-name">
-                <PersonLink name={name} />
-                <Flag code={g.countries[k][p]} />
-                <span className="tp-place">{p === 0 ? t("first player") : t("partner")}</span>
+                <Avatar name={name} size="sm" />
+                <span className="adm-tp-who">
+                  <span className="row adm-tp-line">
+                    <Link className="adm-tp-link" href={playerHref(name)}>{name}</Link>
+                    {country ? (
+                      <span className="adm-flag" title={tf("Profile country: {country}", { country: countryName(country) })}>
+                        <Flag code={country} />
+                        <span className="sr-only">{tf("Profile country: {country}", { country: countryName(country) })}</span>
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="tp-place">{p === 0 ? t("first player") : t("partner")}</span>
+                </span>
               </span>
               <span className="tp-side">
                 {g.rated ? <Delta n={g.deltas[k][p]} /> : <span className="faint">—</span>}

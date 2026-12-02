@@ -1,7 +1,8 @@
 /* The dashboard (src/app/admin/(portal)/dashboard, components/dashboard).
    Every class here starts with "dash-": the portal's CSS is global. */
 @layer components {
-  .dash-page a.btn { text-decoration: none; }
+  .dash-page a.btn, .dash-page a.mi { text-decoration: none; }
+  .dash-page a.mi { color: inherit; }
   .dash-page > .kpis.section { margin-top: 16px; }
 
   /* ------------------------------------------------ needs attention */
@@ -44,8 +45,11 @@
   .dash-clear-text span { font-size: 13px; color: var(--text-2); }
 
   /* -------------------------------------------- the strip of figures */
+  /* Two rows of four (what is played now; the community and the
+     business), one row of eight on a wide screen, four rows of two on a
+     phone: never a cell left alone. */
   .dash-strip {
-    margin-top: 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px;
+    margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
     background: var(--border); overflow: hidden;
   }
   .dash-stat { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 11px 16px 12px; background: var(--surface); color: var(--text); }
@@ -83,6 +87,7 @@
   .dash-geo-note { font-size: 12px; color: var(--text-3); padding: 0 8px; }
   .dash-geo-all { justify-self: start; margin-top: 2px; }
   .dash-geo .empty-state.compact { padding: 18px 8px; }
+  .dash-geo-error { display: grid; justify-items: center; gap: 4px; padding-bottom: 14px; }
   /* A narrow list (a phone, or beside the map): a shorter bar, the name
      keeps its room; narrower still, no bar (the share says it). */
   @container (max-width: 460px) {
@@ -110,8 +115,8 @@
   @media (max-width: 1280px) and (min-width: 921px) {
     .dash-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   }
-  @media (max-width: 1360px) {
-    .dash-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 1800px) {
+    .dash-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
     .dash-attn-head { padding: 12px 16px 11px; }
@@ -128,7 +133,7 @@
     .dash-geo .card-head .segmented { display: flex; width: 100%; flex-wrap: nowrap; }
     .dash-geo .card-head .segmented button { flex: 1 1 auto; justify-content: center; padding: 0 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .dash-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 }

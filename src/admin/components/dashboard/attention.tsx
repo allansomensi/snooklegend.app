@@ -95,7 +95,9 @@ export function NeedsAttention({ o, m, reports }: { o: Overview; m: Metrics; rep
     const ips = live.data?.addresses || {};
     items.push({
       key: "shared", tone: "info", icon: Network,
-      title: groups.length === 1 ? tf("{n} players online from one address", { n: players }) : tf("{n} players online from {groups} shared addresses", { n: players, groups: groups.length }),
+      title: groups.length === 1
+        ? tf("{n} players online from one address", { n: fmtNum(players) })
+        : tf("{n} players online from {groups} shared addresses", { n: fmtNum(players), groups: fmtNum(groups.length) }),
       text: (
         <>
           {groups.map((g, k) => {
@@ -160,14 +162,14 @@ export function NeedsAttention({ o, m, reports }: { o: Overview; m: Metrics; rep
                 <Icon className="icon" />
               </span>
               <div className="dash-attn-text">
-                <b>
+                <b id={"dash-attn-" + it.key}>
                   <span className="sr-only">{it.tone === "danger" ? t("Urgent") + ": " : it.tone === "warning" ? t("Warning") + ": " : ""}</span>
                   {it.title}
                 </b>
                 {it.text ? <span>{it.text}</span> : null}
               </div>
               {it.href && it.action ? (
-                <Link className="btn sm dash-attn-go" href={it.href} aria-label={it.action} title={it.action}>
+                <Link className="btn sm dash-attn-go" href={it.href} aria-label={it.action} aria-describedby={"dash-attn-" + it.key} title={it.action}>
                   <span className="dash-attn-go-label">{it.action}</span>
                   <ChevronRight className="icon" aria-hidden />
                 </Link>

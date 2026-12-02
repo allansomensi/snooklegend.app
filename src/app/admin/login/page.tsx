@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck, Smartphone, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Globe, KeyRound, Lock, ShieldCheck, Smartphone, TriangleAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
@@ -173,12 +173,16 @@ function Login() {
       <div>{shown}</div>
     </div>
   ) : null;
+  const sessionNote = remember ? t("Signed in here until 30 days without use.") : t("Sessions end after 8 hours.");
 
   let body;
   if (step.kind === "password") {
     body = (
-      <form className="login-step" noValidate onSubmit={submitPassword}>
-        <p className="muted">{t("Sign in with your game account. Only moderators and administrators have access.")}</p>
+      <form className="adm-login-step" noValidate onSubmit={submitPassword}>
+        <div className="adm-login-head">
+          <h2>{t("Sign in")}</h2>
+          <p>{t("Sign in with your game account. Only moderators and administrators have access.")}</p>
+        </div>
         {alert}
         <div className="field">
           <label className="label" htmlFor="login-user">{t("Username")}</label>
@@ -186,7 +190,10 @@ function Login() {
             value={username} onChange={(e) => setUsername(e.target.value)} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="login-pass">{t("Password")}</label>
+          <div className="adm-login-label">
+            <label className="label" htmlFor="login-pass">{t("Password")}</label>
+            <a href={forgotPasswordHref(lang)}>{t("Forgot your password?")}</a>
+          </div>
           <div className="pass-wrap">
             <input ref={pass} id="login-pass" className="input" type={show ? "text" : "password"} autoComplete="current-password" required
               value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -196,39 +203,47 @@ function Login() {
             </button>
           </div>
         </div>
-        <label className="check">
-          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-          {t("Keep me signed in on this device")}
-        </label>
-        <button className="btn primary login-submit" type="submit" disabled={sending}>
-          {sending ? <><Spinner />{t("Signing in…")}</> : t("Continue")}
-        </button>
-        <div className="login-links">
-          <a href={forgotPasswordHref(lang)}>{t("Forgot your password?")}</a>
+        <div className="adm-login-keep">
+          <label className="check">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} aria-describedby="login-keep-note" />
+            {t("Keep me signed in on this device")}
+          </label>
+          <span id="login-keep-note" className="hint">
+            <Lock className="icon" aria-hidden />
+            {sessionNote}
+          </span>
         </div>
+        <button className="btn primary lg adm-login-submit" type="submit" disabled={sending}>
+          {sending ? <><Spinner />{t("Signing in…")}</> : <>{t("Continue")}<ArrowRight className="icon" aria-hidden /></>}
+        </button>
       </form>
     );
   } else if (step.kind === "code" || step.kind === "setup") {
     const setup = step.kind === "setup";
     body = (
-      <form className="login-step" noValidate onSubmit={submitCode}>
-        <button type="button" className="btn ghost login-back" onClick={back}>
-          <ArrowLeft className="icon" aria-hidden />
-          {t("Back")}
-        </button>
-        <div className="row">
-          {setup ? <ShieldCheck className="icon" aria-hidden /> : <Smartphone className="icon" aria-hidden />}
-          <strong>{setup ? t("Set up two-step verification") : t("Two-step verification")}</strong>
+      <form className="adm-login-step" noValidate onSubmit={submitCode}>
+        <div className="adm-login-top">
+          <button type="button" className="btn ghost sm adm-login-back" onClick={back}>
+            <ArrowLeft className="icon" aria-hidden />
+            {t("Back")}
+          </button>
+          <Steps items={setup ? [t("Password"), t("Authenticator app"), t("Recovery codes")] : [t("Password"), t("Code from the app")]} at={1} />
         </div>
-        <p className="muted">
-          {setup
-            ? t("Moderators and administrators sign in with a code from an authenticator app too. It takes a minute, once.")
-            : t("Open your authenticator app and type the code it shows for Snook Legend.")}
-        </p>
+        <div className="adm-login-head with-icon">
+          <span className="adm-login-icon" aria-hidden>{setup ? <ShieldCheck className="icon" /> : <Smartphone className="icon" />}</span>
+          <div>
+            <h2>{setup ? t("Set up two-step verification") : t("Two-step verification")}</h2>
+            <p>
+              {setup
+                ? t("Moderators and administrators sign in with a code from an authenticator app too. It takes a minute, once.")
+                : t("Open your authenticator app and type the code it shows for Snook Legend.")}
+            </p>
+          </div>
+        </div>
         {setup ? <SetupSteps secret={step.secret} uri={step.uri} /> : null}
         {alert}
         <CodeField id="login-code" value={code} onChange={setCode} recovery={!setup} inputRef={codeRef} />
-        <button className="btn primary login-submit" type="submit" disabled={sending}>
+        <button className="btn primary lg adm-login-submit" type="submit" disabled={sending}>
           {sending ? <><Spinner />{t("Checking…")}</> : setup ? t("Turn on and sign in") : t("Sign in")}
         </button>
       </form>
@@ -236,64 +251,89 @@ function Login() {
   } else if (step.kind === "codes") {
     const s = step.signed;
     body = (
-      <div className="login-step">
-        <div className="row">
-          <ShieldCheck className="icon" aria-hidden />
-          <strong>{t("Two-step verification is on")}</strong>
+      <div className="adm-login-step">
+        <div className="adm-login-top">
+          <Steps items={[t("Password"), t("Authenticator app"), t("Recovery codes")]} at={2} />
         </div>
-        <p className="muted">
-          {t("Keep these recovery codes somewhere safe (a password manager, a printed page). If you lose your phone, each one signs you in once. They are not shown again.")}
-        </p>
+        <div className="adm-login-head with-icon">
+          <span className="adm-login-icon success" aria-hidden><ShieldCheck className="icon" /></span>
+          <div>
+            <h2>{t("Two-step verification is on")}</h2>
+            <p>{t("Keep these recovery codes somewhere safe (a password manager, a printed page). If you lose your phone, each one signs you in once. They are not shown again.")}</p>
+          </div>
+        </div>
         <RecoveryCodes codes={s.recovery_codes || []} username={step.username} />
-        <label className="check">
+        <label className="check adm-login-saved">
           <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
           {t("I saved my recovery codes")}
         </label>
-        <button className="btn primary login-submit" type="button" disabled={!saved} onClick={() => finish(s)}>
+        <button className="btn primary lg adm-login-submit" type="button" disabled={!saved} onClick={() => finish(s)}>
           {t("Continue to the portal")}
+          <ArrowRight className="icon" aria-hidden />
         </button>
       </div>
     );
   } else {
     const left = step.signed.codes_left ?? 0;
     body = (
-      <div className="login-step">
-        <div className={"alert " + (left === 0 ? "danger" : "warning")} role="alert">
-          <TriangleAlert className="icon" aria-hidden />
+      <div className="adm-login-step">
+        <div className="adm-login-head with-icon">
+          <span className={"adm-login-icon " + (left === 0 ? "danger" : "warning")} aria-hidden><KeyRound className="icon" /></span>
           <div>
-            {left === 0
-              ? t("That was your last recovery code. Make new ones now, in your account's page.")
-              : tn(left, "You have {n} recovery code left. Make new ones in your account's page.", "You have {n} recovery codes left. Make new ones in your account's page.")}
+            <h2>{t("Recovery codes")}</h2>
+            <p role="alert">
+              {left === 0
+                ? t("That was your last recovery code. Make new ones now, in your account's page.")
+                : tn(left, "You have {n} recovery code left. Make new ones in your account's page.", "You have {n} recovery codes left. Make new ones in your account's page.")}
+            </p>
           </div>
         </div>
-        <button className="btn primary login-submit" type="button" onClick={() => finish(step.signed)}>
+        <button className="btn primary lg adm-login-submit" type="button" onClick={() => finish(step.signed)}>
           {t("Continue to the portal")}
+          <ArrowRight className="icon" aria-hidden />
         </button>
       </div>
     );
   }
 
   return (
-    <div className="login">
-      <div className="login-card">
-        <div className="login-brand">
-          <BrandMark />
-          <div>
-            <h1>Snook Legend</h1>
-            <p>{t("Staff portal")}</p>
+    <div className="login adm-login">
+      <div className="adm-login-wrap">
+        <main className={"login-card adm-login-card" + (step.kind === "setup" ? " wide" : "")}>
+          <div className="adm-login-brand">
+            <BrandMark />
+            <div>
+              <h1>Snook Legend</h1>
+              <p>{t("Staff portal")}</p>
+            </div>
           </div>
-        </div>
-        {body}
-        <div className="login-foot">
-          <span className="row">
-            <Lock className="icon" aria-hidden />
-            {remember ? t("Signed in here until 30 days without use.") : t("Sessions end after 8 hours.")}
+          {body}
+        </main>
+        <footer className="adm-login-foot">
+          <span className="adm-login-lang">
+            <Globe className="icon" aria-hidden />
+            <select className="select" aria-label={t("Language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+              {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+            </select>
           </span>
-          <select className="select" aria-label={t("Language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-            {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-          </select>
-        </div>
+        </footer>
       </div>
     </div>
+  );
+}
+
+/** Where the sign-in is: the steps done, the one now, those after. */
+function Steps({ items, at }: { items: string[]; at: number }) {
+  const { t, tf } = useLocale();
+  return (
+    <ol className="adm-steps" aria-label={tf("Step {n} of {total}", { n: at + 1, total: items.length })}>
+      {items.map((label, k) => (
+        <li key={label} className={k < at ? "done" : k === at ? "on" : ""} aria-current={k === at ? "step" : undefined}>
+          <span className="adm-step-n" aria-hidden>{k < at ? <Check className="icon" /> : k + 1}</span>
+          <span className="adm-step-label">{label}</span>
+          {k < at ? <span className="sr-only">{t("Done")}</span> : null}
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -2,11 +2,10 @@
 
 import { CalendarRange, CircleCheck, FileText, Gavel, Percent, Trophy, Wrench } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AuditMini } from "@/admin/components/audit";
 import { useLocale } from "@/admin/components/providers/locale";
 import { ReasonBadge } from "@/admin/components/report-reason";
-import { Card, CardHead, Empty, HealthRow, TimeAgo, clickable } from "@/admin/components/ui/bits";
+import { Card, CardHead, Empty, HealthRow, TimeAgo } from "@/admin/components/ui/bits";
 import { useApi } from "@/admin/lib/hooks";
 import type { AuditEntry, CalendarRange as Range, Maintenances, Metrics, Overview, Report } from "@/admin/lib/types";
 
@@ -61,10 +60,9 @@ export function ThisWeek() {
   );
 }
 
-/** The latest open reports; a click opens the reports. */
+/** The latest open reports; a click opens the reports about that player. */
 export function OpenReports({ reports, total }: { reports: Report[]; total: number }) {
   const { t, tf, fmtNum } = useLocale();
-  const router = useRouter();
   const latest = [...reports].sort((a, b) => b.created_at - a.created_at).slice(0, 5);
   const all = Math.max(total, reports.length);
   return (
@@ -75,7 +73,7 @@ export function OpenReports({ reports, total }: { reports: Report[]; total: numb
       {latest.length ? (
         <div className="mini-list">
           {latest.map((r) => (
-            <div key={r.id} className="mi click dash-report" {...clickable(() => router.push("/admin/reports"))}>
+            <Link key={r.id} className="mi click dash-report" href={"/admin/reports?q=" + encodeURIComponent(r.target)}>
               <div className="mi-main">
                 <span className="dash-report-top">
                   <b className="ellipsis">{r.target}</b>
@@ -84,7 +82,7 @@ export function OpenReports({ reports, total }: { reports: Report[]; total: numb
                 <span className="mi-sub ellipsis">{tf("by {name}", { name: r.reporter })}</span>
               </div>
               <span className="mi-side"><TimeAgo at={r.created_at} /></span>
-            </div>
+            </Link>
           ))}
         </div>
       ) : (

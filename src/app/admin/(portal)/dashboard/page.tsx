@@ -36,7 +36,19 @@ export default function DashboardPage() {
   );
 }
 
-const sum = (xs: HourSample[], k: "games" | "peak_players") => xs.reduce((a, h) => a + (h[k] || 0), 0);
+/** Games that ended in the hours [from, to), and how many of those hours
+ * the samples hold. */
+function gamesIn(hours: HourSample[], from: number, to: number): [number, number] {
+  let games = 0;
+  let n = 0;
+  for (const h of hours) {
+    if (h.hour >= from && h.hour < to) {
+      games += h.games || 0;
+      n += 1;
+    }
+  }
+  return [games, n];
+}
 
 function Dashboard({ o, m, reports, audit, at, onRefresh }: { o: Overview; m: Metrics; reports: Report[]; audit: AuditEntry[]; at: number; onRefresh: () => void }) {
   const { t, tf, lang, fmtNum, fmtPct, ago } = useLocale();
@@ -50,11 +62,16 @@ function Dashboard({ o, m, reports, audit, at, onRefresh }: { o: Overview; m: Me
   const hours = m.metrics.hours || [];
   const label = (h: number) => String(new Date(h * 3600000).getHours()).padStart(2, "0") + "h";
   const title = (h: number) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(h * 3600000));
-  // The last day of hourly samples, and the day before it for the change.
+  // The last day of hourly samples (the lines), and the change of games
+  // against the day before: whole hours only (the hour under way would make
+  // the last day look slower), 23 and 23 since the server keeps 48 samples;
+  // none when an hour is missing or the day before had too few games to
+  // make a share mean something.
   const day = hours.slice(-24);
-  const dayBefore = hours.length >= 48 ? hours.slice(-48, -24) : [];
-  const gamesBefore = sum(dayBefore, "games");
-  const gamesChange = dayBefore.length === 24 && gamesBefore > 0 ? ((sum(day, "games") - gamesBefore) * 100) / gamesBefore : null;
+  const thisHour = Math.floor(m.now / 3600);
+  const [gamesLast, hoursLast] = gamesIn(hours, thisHour - 23, thisHour);
+  const [gamesBefore, hoursBefore] = gamesIn(hours, thisHour - 46, thisHour - 23);
+  const gamesChange = hoursLast === 23 && hoursBefore === 23 && gamesBefore >= 5 ? ((gamesLast - gamesBefore) * 100) / gamesBefore : null;
   // The list holds the newest 200: the oldest only when it holds them all.
   const oldest = reports.length && reports.length >= open ? Math.min(...reports.map((r) => r.created_at)) : 0;
 
@@ -70,7 +87,7 @@ function Dashboard({ o, m, reports, audit, at, onRefresh }: { o: Overview; m: Me
         <Kpi label={t("Online now")} value={fmtNum(o.online)} sub={perRules(o.online_by_rules)} icon={Users} tone="success" href="/admin/live"
           spark={day.length > 1 ? day.map((h) => h.peak_players) : undefined} title={t("The line: the most online at once, each hour of the last 24")} />
         <Kpi label={t("Games in 24 h")} value={fmtNum(o.stored.matches_24h)} icon={Trophy} tone="info" href="/admin/metrics"
-          delta={gamesChange !== null ? <Delta value={Math.round(gamesChange * 10) / 10} pct pill title={t("Against the 24 hours before")} /> : null}
+          delta={gamesChange !== null ? <Delta value={Math.round(gamesChange * 10) / 10} pct pill title={t("Games ended in the last day, against the day before")} /> : null}
           sub={perRules(o.stored.matches_24h_by_rules) + " · " + tf("{n} in all", { n: fmtNum(o.stored.matches_total) })}
           spark={day.length > 1 ? day.map((h) => h.games) : undefined} title={t("The line: games that ended each hour of the last 24")} />
         <Kpi label={t("Active in 7 days")} value={fmtNum(o.stored.active_users_7d)} icon={Activity} tone="success" href="/admin/metrics"
