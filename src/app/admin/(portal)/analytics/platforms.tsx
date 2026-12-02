@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp, Download, MonitorSmartphone, Users } from "lucide-react";
+import { CircleHelp, Download, Layers, MonitorSmartphone, Users } from "lucide-react";
 import { CHANNELS, Labeled, PLATFORMS, PlatformDonut, channelIcon, platformIcon, usePlatformWords } from "@/admin/components/platform";
 import { useLocale } from "@/admin/components/providers/locale";
 import { Card, CardHead, DataTable, Empty, Kpi, Segmented, Updated } from "@/admin/components/ui/bits";
@@ -96,7 +96,7 @@ export function PlatformsTab() {
               </div>
 
               <Card>
-                <CardHead title={t("By platform and way of installing")} sub={tf("Sorted by “{span}” · the share is of that column", { span: spanName[span] })} />
+                <CardHead title={t("By platform and way of installing")} sub={tf("Sorted by “{span}” · the share is of that column", { span: spanName[span] })} icon={Layers} />
                 {rows.length ? (
                   <DataTable className="geo-plat-table" headers={[
                     t("Platform"), t("Installed from"), { label: t("Share"), text: t("Share"), cls: "geo-share-h" },

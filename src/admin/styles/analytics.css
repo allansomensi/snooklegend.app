@@ -19,8 +19,12 @@
   .geo-cap { display: inline-block; }
   .geo-cap::first-letter { text-transform: uppercase; }
   .geo-strong { font-weight: 650; color: var(--text); }
-  .geo-live { display: inline-flex; align-items: center; gap: 6px; color: var(--success); font-weight: 620; }
-  .geo-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  /* A live count: a dot before the figure, the figure on the row's baseline. */
+  .geo-live { color: var(--success); font-weight: 620; white-space: nowrap; }
+  .geo-live::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+    background: currentColor; vertical-align: middle; transform: translateY(-1px);
+  }
 
   /* KPIs: a word for a value (a country, an item), a thin bar under. */
   .geo-kpi-meter { display: block; margin-top: 10px; }
@@ -44,6 +48,15 @@
   /* Bars whose figure carries its share ("1.234 · 12 %"). */
   .geo-bl .barlist .bl-row { grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) auto; }
   .geo-bl .barlist .bl-value { min-width: 70px; white-space: nowrap; }
+  /* A phone: the label and its figure on a line, the bar under them. */
+  @media (max-width: 640px) {
+    .geo-bl .barlist .bl-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+    .geo-bl .barlist .bl-track { grid-column: 1 / -1; grid-row: 2; }
+    .geo-bl .barlist .bl-value { min-width: 0; }
+  }
+
+  /* A chart beside a column of lists: both ending on the same line. */
+  .grid-main-side.geo-coins-grid, .grid-main-side.geo-hours-grid { align-items: stretch; }
 
   /* ------------------------------------------- where players play from */
   .geo-map-grid { display: grid; grid-template-columns: minmax(0, 1fr) 368px; }

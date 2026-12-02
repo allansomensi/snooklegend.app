@@ -13,6 +13,9 @@ import { recordOf } from "@/admin/lib/rules";
 import type { LivePlayer } from "@/admin/lib/types";
 import { standingsOf, type LiveTournament } from "./live-data";
 
+/** The host the server gives the tournaments it runs itself. */
+const SERVER_HOST = "Snook Legend";
+
 /** What a player online is doing, as a badge: blue while in a game, amber
  * while waiting for an opponent, quiet otherwise. */
 export function Doing({ p }: { p: LivePlayer }) {
@@ -47,6 +50,9 @@ export function TournamentCard({ tm }: { tm: LiveTournament }) {
   };
 
   const ratings = new Map(tm.players.map((p) => [p.username, recordOf(p, tm.rules).rating]));
+  // The server names itself (the game's name, which no username can be:
+  // they have no spaces) as the host of the tournaments it runs.
+  const host = tm.host && tm.host !== SERVER_HOST ? tm.host : null;
   const rounds = tm.rounds || [];
   const standings = standingsOf(tm);
   const prizes = tm.prizes || [0, 0];
@@ -97,14 +103,14 @@ export function TournamentCard({ tm }: { tm: LiveTournament }) {
         {prizes[0] || prizes[1] ? (
           <div>
             <dt>{t("Prizes")}</dt>
-            <dd className="num" title={tf("Champion {first} coins, runner-up {second} coins", { first: fmtNum(prizes[0]), second: fmtNum(prizes[1]) })}>
+            <dd className="num" title={tf("Champion: {first} coins · runner-up: {second} coins", { first: fmtNum(prizes[0]), second: fmtNum(prizes[1]) })}>
               {tf("{first} · {second} coins", { first: fmtNum(prizes[0]), second: fmtNum(prizes[1]) })}
             </dd>
           </div>
         ) : null}
         <div>
           <dt>{t("Organised by")}</dt>
-          <dd className="ellipsis">{tm.host ? <Link href={playerHref(tm.host)}>{tm.host}</Link> : t("The server")}</dd>
+          <dd className="ellipsis">{host ? <Link href={playerHref(host)}>{host}</Link> : t("The server")}</dd>
         </div>
         {when ? (
           <div>

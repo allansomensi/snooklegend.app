@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Clock, Flame, Moon, Sunrise } from "lucide-react";
+import { CalendarDays, Clock, Flame, Grid3x3, Moon, Sunrise } from "lucide-react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { Card, CardHead, Empty, Kpi, Segmented, Updated } from "@/admin/components/ui/bits";
 import { BarList, Chart, Heatmap } from "@/admin/components/ui/charts";
@@ -56,7 +56,8 @@ export function HoursTab() {
               </Card>
             );
           }
-          const sampled = d.cells.filter((c) => c.samples);
+          // The cells with samples (every cell, should a server not say).
+          const sampled = d.cells.some((c) => c.samples) ? d.cells.filter((c) => c.samples) : d.cells;
           const peak = sampled.reduce((a, c) => (c[show] > a[show] ? c : a), sampled[0]);
           const quiet = sampled.reduce((a, c) => (c[show] < a[show] ? c : a), sampled[0]);
           const days = weekOrder(weekStartOf(lang));
@@ -82,16 +83,16 @@ export function HoursTab() {
           return (
             <>
               <div className="kpis cols-4">
-                <Kpi label={t("Busiest time")} value={weekday(peak.weekday) + " " + hour(peak.hour)} sub={figure(peak[show])} icon={Flame} tone="accent" />
+                <Kpi label={t("Busiest time")} value={<span className="geo-cap">{weekday(peak.weekday) + " " + hour(peak.hour)}</span>} sub={figure(peak[show])} icon={Flame} tone="accent" />
                 <Kpi label={t("Best hours of the day")} value={bestText || "—"}
-                  sub={t("Every day of the week together")} icon={Sunrise} tone="success" />
+                  sub={t("Across the whole week")} icon={Sunrise} tone="success" />
                 <Kpi label={t("Busiest day")} value={<span className="geo-cap">{weekday(bestDay.wd, "long")}</span>} sub={figure(bestDay.n)} icon={CalendarDays} tone="info" />
-                <Kpi label={t("Quietest time")} value={weekday(quiet.weekday) + " " + hour(quiet.hour)} sub={figure(quiet[show]) + " · " + t("a good time for maintenance")}
+                <Kpi label={t("Quietest time")} value={<span className="geo-cap">{weekday(quiet.weekday) + " " + hour(quiet.hour)}</span>} sub={figure(quiet[show]) + " · " + t("a good time for maintenance")}
                   icon={Moon} />
               </div>
 
               <Card>
-                <CardHead title={t("Players online by weekday and hour")} sub={tf("{zone} · sampled every minute, by the hour", { zone: offsetLabel(d.utc_offset_minutes) }) + " · " + measure} />
+                <CardHead title={t("Players online by weekday and hour")} sub={tf("{zone} · sampled every minute, by the hour", { zone: offsetLabel(d.utc_offset_minutes) }) + " · " + measure} icon={Grid3x3} />
                 <div className="card-body stack tight">
                   <Heatmap label={t("Players online by weekday and hour")}
                     rows={days.map((wd) => ({ key: wd, label: weekday(wd) }))}
@@ -108,7 +109,7 @@ export function HoursTab() {
                       {[1, 2, 3, 4, 5].map((l) => <i key={l} className={"l" + l} />)}
                       {t("more")}
                     </span>
-                    <span>{tf("The darkest: {n} players", { n: dec(max) })}</span>
+                    <span>{tf("Strongest shade: {n} online", { n: dec(max) })}</span>
                     <span className="geo-heat-hint">{t("Point at a cell for its average and its most")}</span>
                   </div>
                 </div>

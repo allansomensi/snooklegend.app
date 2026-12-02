@@ -51,6 +51,8 @@ function MetricsView({ d, at, onRefresh }: { d: Metrics; at: number; onRefresh: 
   const f = m.funnel;
   const countries = d.countries || [];
   const totalActive = countries.reduce((a, c) => a + c[1], 0);
+  // The countries past the first ten (the accounts without one aren't a country).
+  const moreCountries = countries.slice(10).filter(([c]) => c).length;
   const level = (x: number | null | undefined) => (x === null || x === undefined ? "h0" : x >= 40 ? "h4" : x >= 25 ? "h3" : x >= 12 ? "h2" : x > 0 ? "h1" : "h0");
   const pct = (x: number | null | undefined) => <td className={"hcell " + level(x)}>{x === null || x === undefined ? "—" : fmtPct(x, 0)}</td>;
   const longest = q.waiting.reduce((a, w) => Math.max(a, w.secs), 0);
@@ -195,7 +197,11 @@ function MetricsView({ d, at, onRefresh }: { d: Metrics; at: number; onRefresh: 
               <Empty compact icon={Globe} title={t("Nobody yet")} />
             )}
           </div>
-          {countries.length > 10 ? <div className="card-foot geo-note">{tf("And {n} more countries", { n: fmtNum(countries.length - 10) })}</div> : null}
+          {moreCountries ? (
+            <div className="card-foot geo-note">
+              {tn(moreCountries, "And {n} more country", "And {n} more countries")}
+            </div>
+          ) : null}
         </Card>
         <Card>
           <CardHead title={t("“Play now”: the latest waits")} sub={t("Each pairing counts both players")} icon={ListOrdered} />

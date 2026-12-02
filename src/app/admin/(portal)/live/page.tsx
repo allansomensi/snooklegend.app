@@ -68,26 +68,29 @@ export default function LivePage() {
   );
 }
 
-/** The figures of the moment, side by side; each one opens what it counts. */
+/** The figures of the moment, side by side; each one opens what it counts.
+ * What the tabs below count comes from the same answer (/live), so a figure
+ * and its tab never differ; the tables and the queue from /system. */
 function Summary({ d, s }: { d: Live; s: System }) {
   const { t, tf, tn, fmtNum } = useLocale();
   const perRules = usePerRules();
   const playing = d.rooms.filter((r) => !r.finished);
+  const online = gamesByRules(d.players);
   const running = d.tournaments.filter((tm) => tm.state === "running").length;
   const signing = d.tournaments.filter((tm) => tm.state === "registering").length;
   const atTables = d.players.filter((p) => p.status === "waiting").length;
   return (
     <Card className="live-strip">
-      <Stat href="/admin/live?tab=players" icon={Users} tone="success" label={t("Online now")} value={s.online}
-        sub={<RulesSplit n={s.online_by_rules} label={perRules(s.online_by_rules)} />} />
+      <Stat href="/admin/live?tab=players" icon={Users} tone="success" label={t("Online now")} value={d.players.length}
+        sub={<RulesSplit n={online} label={perRules(online)} />} />
       <Stat href="/admin/live" icon={Activity} tone="info" label={t("Games in progress")} value={playing.length}
         sub={<RulesSplit n={gamesByRules(playing)} label={perRules(gamesByRules(playing))} />} />
       <Stat href="/admin/live?tab=players&status=looking" icon={Table} label={t("Open tables")} value={s.tables}
         sub={atTables ? tn(atTables, "{n} player waiting", "{n} players waiting") : t("nobody waiting")} />
       <Stat href="/admin/live?tab=players&status=looking" icon={ListOrdered} tone={s.queue ? "warning" : ""} label={t("In the queue")} value={s.queue}
         sub={t("waiting in “Play now”")} />
-      <Stat href="/admin/live?tab=tournaments" icon={Trophy} tone={running ? "accent" : ""} label={t("Tournaments")} value={s.tournaments}
-        sub={s.tournaments ? tf("{running} running · {signing} signing up", { running: fmtNum(running), signing: fmtNum(signing) }) : t("none now")} />
+      <Stat href="/admin/live?tab=tournaments" icon={Trophy} tone={running ? "accent" : ""} label={t("Tournaments")} value={d.tournaments.length}
+        sub={d.tournaments.length ? tf("{running} running · {signing} signing up", { running: fmtNum(running), signing: fmtNum(signing) }) : t("none now")} />
     </Card>
   );
 }

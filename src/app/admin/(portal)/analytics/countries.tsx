@@ -94,7 +94,8 @@ function Countries({ rows, online }: { rows: CountryRow[]; online: number }) {
   for (const r of known) if (figure(r, metric) > 0) values[codeOf(r)] = figure(r, metric);
   const max = Math.max(0, ...Object.values(values));
   const pct = (n: number, of: number) => (of > 0 ? fmtPct((n * 100) / of, 1) : "—");
-  const top = [...known].sort((a, b) => b.players - a.players || figure(b, "active_30d") - figure(a, "active_30d"))[0];
+  // The country with the most accounts (not one with only guests online).
+  const top = known.filter((r) => r.players > 0).sort((a, b) => b.players - a.players || figure(b, "active_30d") - figure(a, "active_30d"))[0];
   const given = world.players - (none?.players || 0);
   const onlineIn = known.filter((r) => r.online > 0).length;
 
@@ -167,7 +168,7 @@ function Countries({ rows, online }: { rows: CountryRow[]; online: number }) {
               {max > 0 ? null : (
                 <div className="geo-map-empty">
                   <b>{metric === "online" ? t("Nobody online now") : t("Nobody yet")}</b>
-                  {metric === "online" && hasActivity ? <span>{t("Choose “Active in 30 days” to see where players have been.")}</span> : null}
+                  {metric === "online" && hasActivity ? <span>{t("Choose “Active in 30 days” to see the countries of recent players.")}</span> : null}
                 </div>
               )}
             </div>
@@ -296,7 +297,11 @@ function CountryPanel({ row, kind, rank, count, countries, world, metric, metric
             <b>{pct(active, row.players)}</b>
           </div>
           <Meter value={active} max={row.players} tone="success" label={t("Played in the last 30 days")} />
-          <div className="geo-ratio-sub">{tf("{n} of {total} accounts", { n: fmtNum(active), total: fmtNum(row.players) })}</div>
+          <div className="geo-ratio-sub">
+            {row.players === 1
+              ? tf("{n} of {total} account", { n: fmtNum(active), total: fmtNum(row.players) })
+              : tf("{n} of {total} accounts", { n: fmtNum(active), total: fmtNum(row.players) })}
+          </div>
         </div>
       ) : null}
 

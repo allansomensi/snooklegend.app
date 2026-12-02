@@ -416,11 +416,22 @@ export interface DonutPart {
   key: string;
   label: ReactNode;
   value: number;
+  /** Its colour of the palette (p1…p8): a thing keeps its colour on every
+   * chart, whatever its rank; else by rank. */
+  cls?: string;
 }
 
 /** Shares of a whole as a ring, the total in its middle, a legend beside it
  * with each part's number and share. */
-export function Donut({ parts, total, totalLabel, format }: { parts: DonutPart[]; total?: number; totalLabel?: string; format?: (v: number) => string }) {
+export function Donut({ parts, total, totalLabel, format, empty, className = "" }: {
+  parts: DonutPart[];
+  total?: number;
+  totalLabel?: string;
+  format?: (v: number) => string;
+  /** Said in the legend when every part is zero. */
+  empty?: ReactNode;
+  className?: string;
+}) {
   const { fmtNum, fmtPct } = useLocale();
   const f = format || fmtNum;
   const sum = total ?? parts.reduce((a, p) => a + p.value, 0);
@@ -428,8 +439,9 @@ export function Donut({ parts, total, totalLabel, format }: { parts: DonutPart[]
   const C = 2 * Math.PI * R;
   let acc = 0;
   const shown = parts.filter((p) => p.value > 0);
+  const colour = (p: DonutPart, k: number) => p.cls ?? "p" + ((k % 8) + 1);
   return (
-    <div className="donut">
+    <div className={("donut " + className).trim()}>
       <svg viewBox="0 0 128 128" role="img" aria-label={shown.map((p) => (typeof p.label === "string" ? p.label : p.key) + " " + f(p.value)).join(", ")}>
         <circle cx={64} cy={64} r={R} className="donut-track" strokeWidth={14} />
         {sum > 0
@@ -437,7 +449,7 @@ export function Donut({ parts, total, totalLabel, format }: { parts: DonutPart[]
               const len = (p.value / sum) * C;
               const gap = shown.length > 1 ? Math.min(2, len / 3) : 0;
               const el = (
-                <circle key={p.key} cx={64} cy={64} r={R} strokeWidth={14} className={"donut-seg p" + ((k % 8) + 1)}
+                <circle key={p.key} cx={64} cy={64} r={R} strokeWidth={14} className={"donut-seg " + colour(p, k)}
                   strokeDasharray={`${Math.max(0, len - gap)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 64 64)" />
               );
               acc += len;
@@ -448,9 +460,10 @@ export function Donut({ parts, total, totalLabel, format }: { parts: DonutPart[]
         {totalLabel ? <text x={64} y={80} textAnchor="middle" className="donut-label">{totalLabel}</text> : null}
       </svg>
       <div className="donut-legend">
-        {parts.map((p, k) => (
+        {!shown.length && empty ? <span className="faint">{empty}</span> : null}
+        {(shown.length || !empty ? parts : []).map((p, k) => (
           <div key={p.key} className="dl-row">
-            <i className={"p" + ((shown.indexOf(p) >= 0 ? shown.indexOf(p) : k) % 8 + 1)} />
+            <i className={colour(p, shown.indexOf(p) >= 0 ? shown.indexOf(p) : k)} />
             <span className="ellipsis">{p.label}</span>
             <b>{f(p.value)}</b>
             <span className="faint">{sum > 0 ? fmtPct((p.value * 100) / sum) : "—"}</span>

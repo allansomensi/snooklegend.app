@@ -49,7 +49,7 @@ export function GamesPanel({ d, onPlayers }: { d: Live; onPlayers: () => void })
       <CardHead title={t("Games in progress")} sub={sub} icon={Activity}>
         {flagged ? (
           <Badge kind="warning" icon={Network} title={t("Both players are connected from the same IP address: it could be one person with two accounts, or two people in the same home.")}>
-            {tn(flagged, "{n} game from one address", "{n} games from one address")}
+            {tn(flagged, "{n} game between players on one IP address", "{n} games between players on one IP address")}
           </Badge>
         ) : null}
       </CardHead>
@@ -89,7 +89,7 @@ export function GamesPanel({ d, onPlayers }: { d: Live; onPlayers: () => void })
                 <span className="row">
                   <Btn label={t("Watch")} kind="sm" icon={Eye} onClick={() => viewer.open("/live/" + r.id + "/view")} />
                   {admin && !r.finished ? (
-                    <Btn label={t("End a stuck game")} kind="sm ghost" icon={CircleStop} iconOnly className="live-end"
+                    <Btn label={t("End a stuck game")} kind="sm" icon={CircleStop} iconOnly className="live-end"
                       onClick={() => actions.endLive({ id: r.id, players: r.players }, !!r.tournament, () => void refresh())} />
                   ) : null}
                 </span>
@@ -103,15 +103,16 @@ export function GamesPanel({ d, onPlayers }: { d: Live; onPlayers: () => void })
 }
 
 /** One of the two players: their picture, name and rating under the
- * game's rules. */
+ * game's rules. The first ends with "vs", so that when the second goes to
+ * the next line both pictures stay one under the other. */
 function Side({ r, k, p }: { r: Room; k: 0 | 1; p?: OnlinePlayer }) {
   const { t, fmtNum } = useLocale();
   const name = r.players[k];
   return (
     <span className="live-side">
-      {k ? <span className="live-vs-sep">{t("vs")}</span> : null}
       <PersonLink name={name} code={p?.avatar} />
       {p && !p.guest ? <span className="num faint live-side-rating">{fmtNum(recordOf(p, r.rules).rating)}</span> : null}
+      {k ? null : <span className="live-vs-sep">{t("vs")}</span>}
     </span>
   );
 }

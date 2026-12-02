@@ -123,11 +123,13 @@ function CoinsTab() {
           const spent = d.days.reduce((a, x) => a + x.spent, 0);
           const [hName, hText] = HEALTH[d.health] || [d.health, ""];
           const every = Math.max(1, Math.ceil(d.days.length / 12));
-          // A share in a few characters: "< 0.1 %" rather than "0 %" for a sliver.
+          // A share in a few characters: "< 0.1 %" rather than "0 %" for a
+          // sliver, "> 99.9 %" rather than "100 %" for nearly all.
           const share = (v: number, of: number) => {
             if (!(of > 0)) return fmtNum(v);
             const x = (v * 100) / of;
-            return fmtNum(v) + " · " + (x > 0 && x < 0.1 ? "< " + fmtPct(0.1, 1) : fmtPct(x, x < 10 ? 1 : 0));
+            const p = x > 0 && x < 0.1 ? "< " + fmtPct(0.1, 1) : x > 99.9 && x < 100 ? "> " + fmtPct(99.9, 1) : fmtPct(x, x < 10 || x > 99 ? 1 : 0);
+            return fmtNum(v) + " · " + p;
           };
           const totals = (m: Record<string, number>, word: (k: string) => string, tone: string) =>
             Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ key: k, label: <span className="ellipsis">{word(k)}</span>, value: v, tone }));

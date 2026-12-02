@@ -37,16 +37,20 @@
   /* ---------------------------------------------------------- the games */
   table.data th.live-id, table.data td.live-id { width: 1%; white-space: nowrap; font-size: 12.5px; }
   .live-id-xs { display: none; }
-  .live-vs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+  .live-vs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
   .live-side { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
   .live-side-rating { font-size: 12px; }
   .live-vs-sep { font-size: 11px; font-weight: 650; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
-  .live-flag { display: flex; margin-top: 7px; }
-  .live-flag .badge { cursor: help; }
+  /* (Positioned, as .live-ip and .live-flag-inline: the hidden words in them
+     stay inside the table's scrolling box instead of widening the page.) */
+  .live-flag { position: relative; display: flex; margin-top: 7px; }
+  .live-flag .badge, .live-flag-inline .badge { cursor: help; }
+  .live-flag-inline { position: relative; display: inline-flex; }
   /* A game whose two players are online from one address: a mark down
      its left edge, beside the badge that says so. */
   table.data tr.live-row-warn td:first-child { box-shadow: inset 3px 0 0 var(--warning); }
   .btn.live-end:hover { color: var(--danger); background: var(--danger-soft); }
+  table.data.live-gtable td.actions-cell .row { flex-wrap: nowrap; gap: 6px; }
 
   /* ------------------------------------------------------- the players */
   .live-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
@@ -59,7 +63,7 @@
   /* An address (administrators): it opens the accounts made from it; one
      that other players online share is set apart. */
   .live-ip {
-    display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; margin-left: -8px; border-radius: 6px;
+    position: relative; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; margin-left: -8px; border-radius: 6px;
     color: var(--text); white-space: nowrap; text-decoration: none !important; transition: background .1s;
   }
   .live-ip .ip { color: inherit; }
@@ -76,6 +80,8 @@
     background: color-mix(in srgb, var(--surface-2) 40%, transparent);
   }
   .live-note .icon { width: 14px; height: 14px; margin-top: 2px; flex: none; }
+  .live-note.warn { color: var(--text-2); }
+  .live-note.warn .icon { color: var(--warning); }
 
   /* ---------------------------------------------------- the tournaments */
   .live-tm-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }

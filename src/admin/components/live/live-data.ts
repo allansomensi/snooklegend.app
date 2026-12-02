@@ -5,21 +5,33 @@ import type { Live, LivePlayer, Room, Tournament } from "@/admin/lib/types";
  * type leaves out (their picture's code, their level). */
 export type OnlinePlayer = LivePlayer & { avatar?: string; level?: number; focus?: boolean };
 
-/** What a player online is up to, for the filter of the list. */
-export type Activity = "playing" | "looking" | "idle";
+/** What a player online is up to, for the filter of the list: in an online
+ * game, looking for one, or in the lounge (away, or playing the computer,
+ * included). */
+export type Activity = "playing" | "looking" | "lounge";
 
 export function activityOf(p: LivePlayer): Activity {
   if (p.status === "playing") return "playing";
   // At a table waiting for an opponent, or in the "Play now" queue.
   if (p.status === "waiting" || p.searching) return "looking";
-  return "idle";
+  return "lounge";
+}
+
+/** Every player online (four or more) comes from one address: the server
+ * sees its proxy's address, not theirs (SNOOK_LEGEND_CLIENT_IP_HEADER is
+ * not set), so "the same address" says nothing about them. The dashboard
+ * warns about it in the same case. */
+export function oneAddress(d: Live): boolean {
+  const g = d.shared_addresses || [];
+  return d.players.length >= 4 && g.length === 1 && g[0].length >= d.players.length;
 }
 
 /** Who is online from the same address as whom (every staff member sees
  * the groups; only administrators see the addresses): each name, the
- * other names of its group. */
+ * other names of its group. Nobody when everyone comes from one address. */
 export function sharedWith(d: Live): Map<string, string[]> {
   const m = new Map<string, string[]>();
+  if (oneAddress(d)) return m;
   for (const g of d.shared_addresses || []) for (const n of g) m.set(n, g.filter((x) => x !== n));
   return m;
 }
