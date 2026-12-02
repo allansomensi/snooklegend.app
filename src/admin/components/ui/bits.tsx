@@ -241,7 +241,7 @@ export function Meter({ value, max = 100, tone = "", label }: { value: number; m
   );
 }
 
-export function Kpi({ label, value, sub, icon: Icon, tone = "", href, delta, spark, title }: {
+export function Kpi({ label, value, sub, icon: Icon, tone = "", href, delta, spark, sparkLabel, title }: {
   label: string;
   value: ReactNode;
   sub?: ReactNode;
@@ -252,6 +252,8 @@ export function Kpi({ label, value, sub, icon: Icon, tone = "", href, delta, spa
   delta?: ReactNode;
   /** The last days of the figure, drawn small under it. */
   spark?: number[];
+  /** What the spark line shows, for screen readers. */
+  sparkLabel?: string;
   title?: string;
 }) {
   const inner = (
@@ -271,7 +273,7 @@ export function Kpi({ label, value, sub, icon: Icon, tone = "", href, delta, spa
       {sub ? <div className="kpi-sub">{sub}</div> : null}
       {spark && spark.length > 1 ? (
         <div className="kpi-spark">
-          <Sparkline values={spark} tone={tone} />
+          <Sparkline values={spark} tone={tone} label={sparkLabel} />
         </div>
       ) : null}
     </>

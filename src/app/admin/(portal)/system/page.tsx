@@ -131,6 +131,12 @@ function SystemView({ s, staff, at, onRefresh }: { s: System; staff: UsersPage; 
     const w = new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + d)));
     return w.charAt(0).toLocaleUpperCase(lang) + w.slice(1);
   };
+  /** A length of time as the live settings show it: "45 s", "1 min 30 s", "2 min", "1 hour". */
+  const secs = (n: number) =>
+    n < 60 ? tf("{s} s", { s: fmtNum(n) })
+      : n % 60 ? tf("{m} min {s} s", { m: fmtNum(Math.floor(n / 60)), s: fmtNum(n % 60) })
+        : n % 3600 === 0 ? fmtMinutes(n / 60)
+          : fmtDuration(n);
   const bad = checks.filter((c) => c.tone === "bad").length;
   const warn = checks.filter((c) => c.tone === "warn").length;
   // The worst first, then the order above.
@@ -192,13 +198,13 @@ function SystemView({ s, staff, at, onRefresh }: { s: System; staff: UsersPage; 
           </CardHead>
           <div className="card-body">
             <Kv rows={[
-              [t("Shot clock"), tf("{s} s", { s: r.shot_clock_secs })],
-              [t("Time to come back after a drop"), tf("{s} s", { s: r.reconnect_grace_secs })],
+              [t("Shot clock"), secs(r.shot_clock_secs)],
+              [t("Time to come back after a drop"), secs(r.reconnect_grace_secs)],
               [t("Lounge chat kept"), tn(r.chat_history, "{n} line", "{n} lines")],
               [t("Connections per address"), fmtNum(r.max_connections_per_ip)],
-              [t("Tournament no-show"), tf("{s} s", { s: r.tournament_no_show_secs })],
+              [t("Tournament no-show"), secs(r.tournament_no_show_secs)],
               [t("Open tournaments at most"), fmtNum(r.max_open_tournaments)],
-              [t("“Looking for a game” notes last"), fmtDuration(r.seek_lifetime_secs)],
+              [t("“Looking for a game” notes last"), secs(r.seek_lifetime_secs)],
               [t("Local network server"), r.lan ? <Badge key="lan" kind="info">{t("Yes")}</Badge> : t("No")],
             ]} />
           </div>

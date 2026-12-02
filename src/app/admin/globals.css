@@ -148,6 +148,9 @@ svg.icon { display: inline-block; width: 16px; height: 16px; flex: none; vertica
 a { color: var(--info); text-decoration: none; }
 a.card, a.kpi { color: inherit; text-decoration: none !important; }
 a:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* A link drawn as a button or a list's row: never underlined. */
+a.btn, a.btn:hover, a.mi, a.mi:hover, a.chip:hover, a.tab:hover { text-decoration: none; }
+a.mi { color: inherit; }
 ::selection { background: var(--accent-soft); }
 :focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
 code, .mono { font-family: var(--font-mono); font-size: .9em; }

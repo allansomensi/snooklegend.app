@@ -38,7 +38,7 @@ const SINKS: Record<string, string> = {
 };
 const HEALTH: Record<string, [string, string]> = {
   healthy: [msg("Healthy"), msg("Coins made and spent are in balance (net under 3 % of the supply a week).")],
-  watch: [msg("Watch"), msg("More coins made than spent: 3 % to 7 % of the supply a week.")],
+  watch: [msg("Under watch"), msg("More coins made than spent: 3 % to 7 % of the supply a week.")],
   inflating: [msg("Inflating"), msg("Far more coins made than spent: over 7 % of the supply a week. Prices lose their worth.")],
   deflating: [msg("Deflating"), msg("More coins spent than made: the supply shrinks over 2 % a week.")],
   unknown: [msg("Not known"), msg("No coins in wallets yet.")],

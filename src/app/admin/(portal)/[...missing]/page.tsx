@@ -3,8 +3,8 @@
 import { ArrowLeft, Compass, LayoutDashboard, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
 import { useCommand } from "@/admin/components/shell/command";
+import { useModKey } from "@/admin/components/shell/shell";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useMe } from "@/admin/lib/hooks";
 import { navItemsFor } from "@/admin/lib/nav";
@@ -13,8 +13,6 @@ import "@/admin/styles/modes.css";
 /** The sections offered as a way on, in this order (those the role sees). */
 const WAYS = ["players", "reports", "live", "doubles", "settings", "system"];
 
-const subscribeNothing = () => () => {};
-
 /** An address the portal doesn't have (inside the portal's frame). */
 export default function Missing() {
   const { t } = useLocale();
@@ -22,7 +20,7 @@ export default function Missing() {
   const router = useRouter();
   const pathname = usePathname();
   const command = useCommand();
-  const mod = useSyncExternalStore(subscribeNothing, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"), () => "Ctrl");
+  const mod = useModKey();
   const items = navItemsFor(me.role);
   const ways = WAYS.map((id) => items.find((n) => n.id === id)).filter((n) => !!n);
   return (

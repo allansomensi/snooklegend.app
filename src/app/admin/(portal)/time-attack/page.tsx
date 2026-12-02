@@ -3,8 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, ChevronLeft, ChevronRight, Coins, History, Medal, Timer, Users } from "lucide-react";
 import Link from "next/link";
+import { ProfileFlag } from "@/admin/components/modes/doubles";
 import { useLocale } from "@/admin/components/providers/locale";
-import { AlertBox, Badge, Btn, Card, CardHead, DataTable, Empty, Flag, Kpi, PageHead, PersonLink, Updated, playerHref } from "@/admin/components/ui/bits";
+import { AlertBox, Badge, Btn, Card, CardHead, DataTable, Empty, Kpi, PageHead, PersonLink, Updated, playerHref } from "@/admin/components/ui/bits";
 import { Loaded } from "@/admin/components/ui/loaded";
 import { api } from "@/admin/lib/api";
 import { useQueryParams } from "@/admin/lib/hooks";
@@ -102,7 +103,7 @@ function Week({ w, stale, limit, onWeek, onAll }: { w: ClockWeek; stale: boolean
               {w.board.map((r) => (
                 <tr key={r.user_id || r.username} className={r.place <= 3 ? "adm-top" : ""}>
                   <td className="num"><span className={"place" + (r.place <= 3 ? " p" + r.place : "")}>{r.place}</span></td>
-                  <td><span className="who"><PersonLink name={r.username} /><Flag code={r.country} /></span></td>
+                  <td><span className="who"><PersonLink name={r.username} /><ProfileFlag code={r.country} /></span></td>
                   <td className="num"><span className="clock-time">{r.time}</span></td>
                   <td className="nowrap">{fmtDate(r.at)}</td>
                   <td className="num">{prize(r.place) ? <span className="adm-prize"><Coins className="icon" aria-hidden />{fmtNum(prize(r.place))}</span> : <span className="faint">—</span>}</td>
@@ -134,7 +135,7 @@ function Podium({ r, prize }: { r: ClockRow; prize: number }) {
     <div className={"card adm-podium-card p" + r.place}>
       <span className={"place p" + r.place}>{r.place}</span>
       <div className="adm-podium-main">
-        <span className="who"><PersonLink name={r.username} /><Flag code={r.country} /></span>
+        <span className="who"><PersonLink name={r.username} /><ProfileFlag code={r.country} /></span>
         <span className="adm-podium-at">{fmtDate(r.at)}</span>
       </div>
       <div className="adm-podium-side">

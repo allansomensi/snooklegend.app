@@ -236,7 +236,7 @@ function SettingsView({ settings }: { settings: Setting[] }) {
         </nav>
         <p className="adm-set-legend">
           <Info className="icon" aria-hidden />
-          <span>{t("Each setting says where its value comes from: built in, the server's environment, or set here.")}</span>
+          <span>{t("A value without a mark is built in; a mark says when it comes from the server's environment or was set here.")}</span>
         </p>
       </aside>
 
@@ -346,7 +346,7 @@ function SettingRow({ s }: { s: Setting }) {
       </div>
       <div className="adm-set-value">
         {value}
-        <Badge kind={srcTone} title={t(srcText)}>{t(srcLabel)}</Badge>
+        {s.source === "default" ? null : <Badge kind={srcTone} title={t(srcText)}>{t(srcLabel)}</Badge>}
       </div>
       {admin ? (
         <div className="adm-set-actions">
@@ -456,11 +456,11 @@ function SettingDialog({ s, close }: { s: Setting; close: () => void }) {
       <form id={formId} className="adm-set-form" noValidate onSubmit={save}>
         <dl className="adm-set-now">
           <div>
-            <dt>{t("Now")}</dt>
+            <dt>{t("Current value")}</dt>
             <dd>{show(s, s.value) || "—"} <Badge kind={srcTone}>{t(srcLabel)}</Badge></dd>
           </div>
           <div>
-            <dt>{t("Default")}</dt>
+            <dt>{t("Default value")}</dt>
             <dd>{show(s, s.default) || "—"}</dd>
           </div>
         </dl>

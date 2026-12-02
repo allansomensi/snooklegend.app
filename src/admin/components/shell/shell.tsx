@@ -50,7 +50,7 @@ export function signOut() {
 
 const subscribeNothing = () => () => {};
 /** "⌘K" on a Mac, "Ctrl K" elsewhere. */
-function useModKey() {
+export function useModKey() {
   return useSyncExternalStore(subscribeNothing, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"), () => "Ctrl");
 }
 
@@ -240,12 +240,24 @@ function Crumbs({ section, pathname }: { section: string; pathname: string }) {
   const me = useMe();
   let group = "";
   let item: NavItem | undefined;
+  const target = section === "matches" ? "players" : section;
   for (const n of navFor(me.role)) {
     if ("group" in n) group = n.group;
-    else if (n.id === section) {
+    else if (n.id === target) {
       item = n;
       break;
     }
+  }
+  // A game shot by shot is under the players (above); the account page is its own.
+  if (!item && section === "account") {
+    return (
+      <nav className="topcrumbs" aria-label={t("You are here")}>
+        <b className="row" style={{ gap: 6 }}>
+          <ShieldCheck className="icon" aria-hidden />
+          {t("Your account")}
+        </b>
+      </nav>
+    );
   }
   if (!item) return <nav className="topcrumbs" aria-label={t("You are here")} />;
   const parts = pathname.split("/").filter(Boolean);

@@ -45,7 +45,7 @@ export function WorldMap({ values, label, format, selected, onSelect, tip }: {
   /** More lines for a country's tip. */
   tip?: (code: string) => TipRow[];
 }) {
-  const { fmtNum, countryName, t } = useLocale();
+  const { fmtNum, fmtPct, countryName, t } = useLocale();
   const f = format || fmtNum;
   const [world, setWorld] = useState<WorldData | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function WorldMap({ values, label, format, selected, onSelect, tip }: {
         <ChartTip x={shown[1]} W={world.width} y={(shown[2] / world.height) * 100 + "%"}
           title={<span className="row" style={{ gap: 7 }}><Flag code={hover} />{countryName(hover)}</span>}
           rows={[
-            { name: label, value: f(values[hover] || 0) + (total > 0 && values[hover] ? " · " + Math.round(((values[hover] || 0) * 1000) / total) / 10 + "%" : "") },
+            { name: label, value: f(values[hover] || 0) + (total > 0 && values[hover] ? " · " + fmtPct(((values[hover] || 0) * 100) / total, 1) : "") },
             ...(tip ? tip(hover) : []),
           ]} />
       ) : null}

@@ -5,10 +5,10 @@ import { ArrowLeft, Crown, Download, Eye, Film, Info, ListOrdered, Undo2 } from 
 import Link from "next/link";
 import { use, type ReactNode } from "react";
 import { useModeActions } from "@/admin/components/modes/actions";
-import { Delta, DoublesStatus } from "@/admin/components/modes/doubles";
+import { Delta, DoublesStatus, ProfileFlag } from "@/admin/components/modes/doubles";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useViewer } from "@/admin/components/providers/viewer";
-import { AlertBox, Avatar, Badge, Btn, Card, CardHead, Flag, PageHead, RulesBadge, playerHref } from "@/admin/components/ui/bits";
+import { AlertBox, Avatar, Badge, Btn, Card, CardHead, PageHead, RulesBadge, playerHref } from "@/admin/components/ui/bits";
 import { Loaded } from "@/admin/components/ui/loaded";
 import { api, seg } from "@/admin/lib/api";
 import { saveFile } from "@/admin/lib/download";
@@ -129,7 +129,7 @@ function Game({ g }: { g: DoublesDetail }) {
 }
 
 function TeamCard({ g, k }: { g: DoublesDetail; k: 0 | 1 }) {
-  const { t, tf, countryName } = useLocale();
+  const { t, tf } = useLocale();
   const won = g.winner === k;
   return (
     <Card className={"seat-card team-card adm-team " + TEAM_CLS[k] + (won ? " won" : "") + (g.voided_at ? " voided" : "")}>
@@ -151,12 +151,7 @@ function TeamCard({ g, k }: { g: DoublesDetail; k: 0 | 1 }) {
                 <span className="adm-tp-who">
                   <span className="row adm-tp-line">
                     <Link className="adm-tp-link" href={playerHref(name)}>{name}</Link>
-                    {country ? (
-                      <span className="adm-flag" title={tf("Profile country: {country}", { country: countryName(country) })}>
-                        <Flag code={country} />
-                        <span className="sr-only">{tf("Profile country: {country}", { country: countryName(country) })}</span>
-                      </span>
-                    ) : null}
+                    <ProfileFlag code={country} />
                   </span>
                   <span className="tp-place">{p === 0 ? t("first player") : t("partner")}</span>
                 </span>

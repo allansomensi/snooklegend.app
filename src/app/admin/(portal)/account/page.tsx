@@ -113,7 +113,7 @@ export default function AccountPage() {
     <div className="adm-account">
       <div className="page-head">
         <div className="adm-acc-head">
-          <Avatar name={me.username} size="lg" />
+          <Avatar name={me.username} size="lg" code={me.avatar} />
           <div>
             <h1>{t("Your account")}</h1>
             <div className="sub">{me.username} · {roleLabel(me.role)}</div>
