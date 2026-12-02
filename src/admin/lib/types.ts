@@ -822,7 +822,9 @@ export interface Maintenance {
   created_at: number;
   cancelled_at: number | null;
   started_at: number | null;
-  status: "scheduled" | "due" | "started" | "cancelled";
+  /** "done": the stop began before the server now running started (0.14.3;
+   * older servers keep it "started"). */
+  status: "scheduled" | "due" | "started" | "done" | "cancelled";
 }
 
 export interface Maintenances {

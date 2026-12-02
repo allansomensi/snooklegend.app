@@ -8,6 +8,8 @@ import { ReasonBadge } from "@/admin/components/report-reason";
 import { Card, CardHead, Empty, HealthRow, TimeAgo } from "@/admin/components/ui/bits";
 import { useApi } from "@/admin/lib/hooks";
 import type { AuditEntry, CalendarRange as Range, Maintenances, Metrics, Overview, Report } from "@/admin/lib/types";
+import { nowSecs } from "@/admin/lib/format";
+import { maintenanceAhead } from "@/admin/lib/ops";
 
 /** A link in a card's head ("See all"). */
 function HeadLink({ href, children }: { href: string; children: string }) {
@@ -114,7 +116,7 @@ export function StaffActivity({ audit }: { audit: AuditEntry[] }) {
 export function ServerHealth({ o, m }: { o: Overview; m: Metrics }) {
   const { t, tf, tn, fmtDuration, ago } = useLocale();
   const maint = useApi<Maintenances>("/maintenance", { refetchInterval: 60000 });
-  const planned = maint.data?.maintenance.find((x) => x.status === "scheduled" || x.status === "due" || x.status === "started");
+  const planned = maintenanceAhead(maint.data?.maintenance, nowSecs());
   return (
     <Card>
       <CardHead title={t("The server")}>

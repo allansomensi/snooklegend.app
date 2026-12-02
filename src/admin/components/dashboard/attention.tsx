@@ -7,6 +7,8 @@ import { useLocale } from "@/admin/components/providers/locale";
 import { playerHref } from "@/admin/components/ui/bits";
 import { useApi, useIsAdmin } from "@/admin/lib/hooks";
 import type { CoinAnalytics, Live, Maintenances, Metrics, Overview, Report } from "@/admin/lib/types";
+import { nowSecs } from "@/admin/lib/format";
+import { maintenanceAhead } from "@/admin/lib/ops";
 
 type Tone = "danger" | "warning" | "info";
 const RANK: Record<Tone, number> = { danger: 0, warning: 1, info: 2 };
@@ -70,7 +72,7 @@ export function NeedsAttention({ o, m, reports }: { o: Overview; m: Metrics; rep
       text: t("Set SNOOK_LEGEND_CLIENT_IP_HEADER (see DEPLOY.md), or the limits per address will turn players away."),
     });
   }
-  const planned = maint.data?.maintenance.find((x) => x.status === "scheduled" || x.status === "due" || x.status === "started");
+  const planned = maintenanceAhead(maint.data?.maintenance, nowSecs());
   if (planned) {
     items.push({
       key: "maintenance", tone: planned.status === "scheduled" ? "info" : "warning", icon: Wrench,

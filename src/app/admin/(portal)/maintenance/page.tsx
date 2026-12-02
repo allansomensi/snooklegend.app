@@ -14,13 +14,10 @@ import { Modal } from "@/admin/components/ui/modal";
 import { api, seg } from "@/admin/lib/api";
 import { charCount } from "@/admin/lib/format";
 import { useApi, useIsAdmin } from "@/admin/lib/hooks";
-import { countdownParts } from "@/admin/lib/ops";
+import { countdownParts, maintenanceAhead } from "@/admin/lib/ops";
 import type { Maintenance, Maintenances } from "@/admin/lib/types";
 import "@/admin/styles/ops.css";
 
-/** A stop that started a while ago (its expected length and an hour more):
- * it is done (the server keeps it "started"). */
-const over = (m: Maintenance, now: number) => m.status === "started" && (m.started_at || m.at) + m.minutes * 60 + 3600 < now;
 
 export default function MaintenancePage() {
   const { t } = useLocale();
@@ -30,7 +27,7 @@ export default function MaintenancePage() {
   return (
     <Loaded queries={[q]}>
       {(d) => {
-        const planned = d.maintenance.find((m) => m.status === "scheduled" || m.status === "due" || (m.status === "started" && !over(m, d.now)));
+        const planned = maintenanceAhead(d.maintenance, d.now);
         const past = d.maintenance.filter((m) => m !== planned);
         const plan = () => dialogs.open((close) => <PlanDialog d={d} onClose={close} />);
         const planBtn = admin && !planned ? <Btn label={t("Plan a stop")} kind="primary" icon={Wrench} onClick={plan} /> : null;
