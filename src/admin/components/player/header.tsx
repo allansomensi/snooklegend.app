@@ -157,7 +157,7 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
                 <dt><RulesMark rules={r} />{rulesName(r)}</dt>
                 <dd title={tn(x.games, "{n} rated game", "{n} rated games")}>
                   <b className={x.games ? "" : "faint"}>{fmtNum(x.rating)}</b>
-                  {x.games && x.tier ? <span className="pl-tier">{t(x.tier)}</span> : <span className="pl-tier none">{t("not played yet")}</span>}
+                  {!x.games ? <span className="pl-tier none">{t("not played yet")}</span> : x.tier ? <span className="pl-tier">{t(x.tier)}</span> : null}
                 </dd>
               </div>
             );
