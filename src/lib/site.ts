@@ -9,12 +9,14 @@ export const SITE_NAME = "Snook Legend";
  * line here (and its icon in `components/icons.tsx`); an entry whose `url` is
  * still empty is left out everywhere.
  */
-export const SOCIAL_PROFILES: readonly { key: "bluesky" | "instagram" | "facebook" | "x" | "threads"; name: string; url: string }[] = [
+export const SOCIAL_PROFILES: readonly { key: "bluesky" | "instagram" | "facebook" | "x" | "threads" | "tiktok" | "youtube"; name: string; url: string }[] = [
   { key: "bluesky", name: "Bluesky", url: "https://bsky.app/profile/snooklegend.app" },
   { key: "instagram", name: "Instagram", url: "https://www.instagram.com/snooklegend.app/" },
   { key: "facebook", name: "Facebook", url: "https://www.facebook.com/snooklegend" },
   { key: "x", name: "X", url: "https://x.com/snooklegend_app" },
   { key: "threads", name: "Threads", url: "https://www.threads.com/@snooklegend.app" },
+  { key: "tiktok", name: "TikTok", url: "https://www.tiktok.com/@snooklegend" },
+  { key: "youtube", name: "YouTube", url: "https://www.youtube.com/@snooklegend" },
 ];
 
 /** The game's account on X, for the cards shared there (`twitter:site`, `twitter:creator`). */
