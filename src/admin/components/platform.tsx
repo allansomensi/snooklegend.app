@@ -4,7 +4,7 @@ import {
   CircleHelp, Code, Download, Laptop, Layers, Monitor, Package, Smartphone, Store, Terminal, type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import type { ChannelId, ClientInfo, PlatformId } from "@/admin/lib/types";
+import type { ChannelId, ClientInfo, ClientUse, PlatformId } from "@/admin/lib/types";
 import { useLocale } from "./providers/locale";
 import { Donut } from "./ui/charts";
 import { Badge } from "./ui/bits";
@@ -119,5 +119,39 @@ export function PlatformBadge({ client, short = false }: { client?: ClientInfo |
     <Badge kind={c.platform === "unknown" ? "" : "info"} icon={platformIcon(c.platform)} title={detail}>
       {short || c.channel === "unknown" ? words.platform(c.platform) : `${words.platform(c.platform)} · ${words.channel(c.channel)}`}
     </Badge>
+  );
+}
+
+/** A game's name: its platform and how it was installed ("Windows ·
+ * Microsoft Store"; the platform alone when the game didn't say how). */
+export function useClientName() {
+  const words = usePlatformWords();
+  return (c: ClientInfo) => (c.channel === "unknown" ? words.platform(c.platform) : `${words.platform(c.platform)} · ${words.channel(c.channel)}`);
+}
+
+/**
+ * Every game an account has signed in with (the latest first), a badge
+ * each: the one that signed in last in colour, the others plain. A badge's
+ * tip has its version and processor, when it first and last signed in and
+ * how many times.
+ */
+export function ClientBadges({ clients }: { clients: ClientUse[] }) {
+  const { t, tf, tn, fmtDate } = useLocale();
+  const name = useClientName();
+  return (
+    <span className="badges">
+      {clients.map((c, k) => {
+        const tip = [
+          [name(c), c.version, c.arch].filter(Boolean).join(" · ") + (k === 0 && clients.length > 1 ? " · " + t("used last") : ""),
+          tf("First seen {first} · last seen {last}", { first: fmtDate(c.first_seen), last: fmtDate(c.last_seen) }),
+          tn(c.sign_ins, "{n} sign-in", "{n} sign-ins"),
+        ].join("\n");
+        return (
+          <Badge key={c.platform + "/" + c.channel} kind={k === 0 ? "info" : ""} icon={platformIcon(c.platform)} title={tip}>
+            {name(c)}
+          </Badge>
+        );
+      })}
+    </span>
   );
 }

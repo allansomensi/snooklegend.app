@@ -143,6 +143,48 @@
     .geo-tabhead-side:has(> .updated:only-child) { width: auto; }
   }
 
+  /* --------------------------------------------------- who plays where */
+  /* Under the counts of its tab: a rule above it, and room under the bar
+     when the command palette (or a page change) scrolls to it. */
+  .geo-who { margin-top: 12px; padding-top: 26px; border-top: 1px solid var(--border); scroll-margin-top: calc(var(--topbar-h) + 12px); }
+  .geo-who-toolbar { margin-bottom: 0; scroll-margin-top: calc(var(--topbar-h) + 12px); }
+  .geo-who-toolbar .pl-search { flex: 1 1 200px; min-width: 180px; max-width: 280px; }
+  .geo-who-toolbar .chip .icon { width: 14px; height: 14px; }
+  /* The order, in the list's own head beside its count. */
+  .pl-results .select.geo-who-sort { width: auto; height: 30px; font-size: 13px; margin-left: 6px; }
+  /* The platforms played together, in a tile: icons, names, accounts. */
+  .geo-set-list { list-style: none; margin: 5px 0 0; padding: 0; display: grid; gap: 6px; }
+  .geo-set-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font-size: 13px; color: var(--text); }
+  .geo-set-list li b { flex: none; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .geo-set { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .geo-set-icons { display: inline-flex; gap: 3px; flex: none; color: var(--text-3); }
+  .geo-set-icons .icon { width: 14px; height: 14px; }
+  .geo-sets .geo-set-list + .kpi-sub { margin-top: 4px; }
+  /* The list: a name after its flag (a gap of a flag's width without one),
+     the games as badges that wrap, the dates and the sign-ins narrow. */
+  .geo-who-name { gap: 10px; }
+  .geo-who-flag { display: inline-flex; align-items: center; width: 20px; flex: none; }
+  .geo-who-flag .fl { vertical-align: 0; }
+  table.data.geo-who-table td { padding-top: 11px; padding-bottom: 11px; }
+  table.data.geo-who-table th:nth-child(1) { width: 22%; }
+  table.data.geo-who-table th:nth-child(3), table.data.geo-who-table th:nth-child(4) { width: 15%; }
+  table.data.geo-who-table th:nth-child(5) { width: 9%; }
+  table.data.geo-who-table .badges { gap: 6px; }
+  @media (max-width: 640px) {
+    .geo-who { padding-top: 22px; }
+    .geo-who-toolbar .pl-search { flex-basis: 100%; max-width: none; min-width: 0; }
+    .geo-who-toolbar > .select { flex: 1 1 100%; }
+    .geo-who-toolbar .chips { flex: 1 1 100%; }
+    .geo-who-toolbar .chip { flex: 1 1 auto; justify-content: center; }
+    /* The total across, the two counts side by side, the sets across. */
+    .geo-who .kpis > :first-child, .geo-who .kpis > .geo-sets { grid-column: 1 / -1; }
+    .pl-results .select.geo-who-sort { height: 40px; font-size: 16px; margin-left: 0; }
+    .pl-results:has(.geo-who-sort) > .row { width: 100%; }
+    .pl-results:has(.geo-who-sort) > .row .geo-who-sort { flex: 1 1 auto; }
+    /* A player's card: the two dates and the sign-ins on one line. */
+    table.data.cards.geo-who-table tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  }
+
   /* --------------------------------------------------------------- hours */
   .geo-heat-foot { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
   .geo-heat-legend { display: inline-flex; align-items: center; gap: 3px; }

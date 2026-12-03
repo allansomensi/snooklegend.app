@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Info, Network, Pencil, Shield, ShieldCheck, Target, UserRound, UserX, Users } from "lucide-react";
+import { Copy, Info, MonitorSmartphone, Network, Pencil, Shield, ShieldCheck, Target, UserRound, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { FOREVER, nowSecs } from "@/admin/lib/format";
@@ -8,10 +8,10 @@ import { parseDoublesRatings } from "@/admin/lib/modes";
 import { RULES, recordOf } from "@/admin/lib/rules";
 import type { DoublesRecord, RulesId, User, UserDetail } from "@/admin/lib/types";
 import { usePlayerActions } from "../player-dialogs";
-import { PlatformBadge } from "../platform";
+import { PlatformBadge, platformIcon, usePlatformWords } from "../platform";
 import { useLocale } from "../providers/locale";
 import {
-  AdminOnly, Badge, Btn, Card, CardHead, Country, Empty, HealthRow, Kpi, PersonLink, RulesBadge, RulesMark, playerHref, useRoleLabel, useRulesNames,
+  AdminOnly, Badge, Btn, Card, CardHead, Country, Empty, HealthRow, Kpi, PersonLink, RulesBadge, RulesMark, TimeAgo, playerHref, useRoleLabel, useRulesNames,
 } from "../ui/bits";
 import { useCopy } from "./copy";
 import { NETWORK_ID } from "./header";
@@ -83,7 +83,10 @@ export function PlayerOverview({ d }: { d: UserDetail }) {
         <Kpi label={t("Name changes")} value={tf("{n} of {max}", { n: u.name_changes, max: 3 })} sub={t("their own, in the game")} icon={Pencil} />
       </div>
       <div className="pl-overview-cols">
-        <AccountCard d={d} />
+        <div className="stack">
+          <AccountCard d={d} />
+          <PlatformsCard d={d} />
+        </div>
         <div className="stack">
           <StandingCard d={d} />
           <NetworkCard d={d} />
@@ -164,6 +167,63 @@ function AccountCard({ d }: { d: UserDetail }) {
             ) : none}
           </dd>
         </dl>
+      </div>
+    </Card>
+  );
+}
+
+/** Every platform and way of installing the account has signed in with
+ * (the latest first, and marked): the version and the processor it had
+ * the last time, when it first and last signed in, and how many times. */
+function PlatformsCard({ d }: { d: UserDetail }) {
+  const { t, tn, fmtDateOnly, fmtDate, fmtNum } = useLocale();
+  const words = usePlatformWords();
+  const clients = d.clients;
+  // An older server keeps only the last one (the account's "Plays on").
+  if (!clients) return null;
+  const platforms = new Set(clients.map((c) => c.platform)).size;
+  const unknown = <span className="faint">—</span>;
+  return (
+    <Card className="pl-plat-card">
+      <CardHead title={t("Platforms")} icon={MonitorSmartphone} sub={t("Where this account has signed in, the latest first")}>
+        {platforms > 1 ? (
+          <Badge kind="accent" icon={MonitorSmartphone}>{tn(platforms, "{n} platform", "{n} platforms")}</Badge>
+        ) : clients.length > 1 ? (
+          <Badge kind="info">{tn(clients.length, "installed {n} way", "installed {n} ways")}</Badge>
+        ) : null}
+      </CardHead>
+      {clients.length ? (
+        <ul className="pl-plats">
+          {clients.map((c, k) => {
+            const Icon = platformIcon(c.platform);
+            return (
+              <li key={c.platform + "/" + c.channel} className={k === 0 ? "latest" : ""}>
+                <span className="pl-plat-icon" aria-hidden><Icon className="icon" /></span>
+                <div className="pl-plat-main">
+                  <div className="pl-plat-name">
+                    <b>{words.platform(c.platform)}</b>
+                    {c.channel !== "unknown" ? <span title={words.channelHint(c.channel)}>{words.channel(c.channel)}</span> : null}
+                    {k === 0 ? <Badge kind="info">{t("Used last")}</Badge> : null}
+                  </div>
+                  <dl className="pl-plat-facts">
+                    <div><dt>{t("First seen")}</dt><dd title={fmtDate(c.first_seen)}>{fmtDateOnly(c.first_seen)}</dd></div>
+                    <div><dt>{t("Last seen")}</dt><dd>{k === 0 && d.user.online ? <Badge kind="success dot">{t("Online now")}</Badge> : <TimeAgo at={c.last_seen} />}</dd></div>
+                    <div><dt>{t("Sign-ins")}</dt><dd className="num">{fmtNum(c.sign_ins)}</dd></div>
+                    <div><dt>{t("Version")}</dt><dd>{c.version || unknown}</dd></div>
+                    <div><dt>{t("Processor")}</dt><dd>{c.arch || unknown}</dd></div>
+                  </dl>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <Empty compact icon={MonitorSmartphone} title={t("Not known yet")}
+          text={t("This account has only signed in with versions of the game that don't say what they run on.")} />
+      )}
+      <div className="pl-net-hint">
+        <Info className="icon" aria-hidden />
+        <span>{t("The server keeps every platform an account signs in with since its version 0.14.4: an account seen only before that has the one it used last.")}</span>
       </div>
     </Card>
   );

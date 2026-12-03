@@ -161,6 +161,9 @@ export interface UserDetail {
   presence?: { status: string; rules: RulesId } | null;
   /** What their game last ran on, and when (0.14.0; null before). */
   client?: (ClientInfo & { at: number }) | null;
+  /** Every platform and way of installing they have signed in with, the
+   * latest first (0.14.4; left out by an older server). */
+  clients?: ClientUse[];
   payment_email?: string | null;
   private_hidden?: boolean;
   /** The latest 50 notifications sent to them (0.12). */
@@ -939,6 +942,50 @@ export interface PlatformRow {
 export interface PlatformAnalytics {
   rows: PlatformRow[];
   online: number;
+}
+
+/** One game an account has signed in with (a platform and a way of
+ * installing it; 0.14.4): its version and processor the last time, its
+ * first and latest sign-in and how many there were. */
+export interface ClientUse extends ClientInfo {
+  first_seen: number;
+  last_seen: number;
+  sign_ins: number;
+}
+
+/** An account in the list of who plays where: every game it has signed in
+ * with (the latest first), and its first and latest sign-in and its
+ * sign-ins over all of them. */
+export interface PlatformPlayer {
+  username: string;
+  country: string;
+  online: boolean;
+  first_seen: number;
+  last_seen: number;
+  sign_ins: number;
+  clients: ClientUse[];
+}
+
+/** The accounts of one set of platforms played together. */
+export interface PlatformCombination {
+  platforms: PlatformId[];
+  accounts: number;
+}
+
+/** A page of who plays where, and the totals of every account whatever is
+ * searched for: those with a known game, on two platforms or more, with
+ * the game installed in two ways or more, and each set of platforms. */
+export interface PlatformPlayersPage {
+  players: PlatformPlayer[];
+  total: number;
+  page: number;
+  per_page: number;
+  totals: {
+    accounts: number;
+    multi_platform: number;
+    multi_channel: number;
+    combinations: PlatformCombination[];
+  };
 }
 
 /** Players of one country: the one their profile says (chosen by the

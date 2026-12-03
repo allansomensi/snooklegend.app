@@ -9,13 +9,15 @@ import { Loaded, updatedAt } from "@/admin/components/ui/loaded";
 import { useApi, useQueryParams } from "@/admin/lib/hooks";
 import type { ChannelId, PlatformAnalytics, PlatformId, PlatformRow } from "@/admin/lib/types";
 import { ShareCell, TabHead } from "./parts";
+import { WhoPlaysWhere } from "./who-plays";
 
 type Span = "online" | "days_7" | "days_30" | "ever";
 const SPANS: Span[] = ["online", "days_7", "days_30", "ever"];
 
 /** Players by what their game runs on (Windows, macOS, Linux, Android) and
  * how it was installed (Microsoft Store, .msi, an archive, Flathub, Google
- * Play…): online now, and the accounts whose game signed in over a span. */
+ * Play…): online now, and the accounts whose game signed in over a span;
+ * under them, who plays where (`WhoPlaysWhere`). */
 export function PlatformsTab() {
   const { t, tf, fmtNum, fmtPct } = useLocale();
   const words = usePlatformWords();
@@ -126,6 +128,7 @@ export function PlatformsTab() {
           );
         }}
       </Loaded>
+      <WhoPlaysWhere settled={q.data !== undefined || q.isError} />
     </div>
   );
 }
