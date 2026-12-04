@@ -386,8 +386,8 @@ export const CUES: Record<string, { name: Names; butt: string; accent: string; r
   "cue_league_skilled": {
     "name": {
       "en": "Skilled league cue",
-      "pt": "Skilled league cue",
-      "es": "Skilled league cue"
+      "pt": "Taco da liga Habilidoso",
+      "es": "Taco de la liga Hábil"
     },
     "butt": "#103a24",
     "accent": "#73db85",
@@ -397,8 +397,8 @@ export const CUES: Record<string, { name: Names; butt: string; accent: string; r
   "cue_league_master": {
     "name": {
       "en": "Master league cue",
-      "pt": "Master league cue",
-      "es": "Master league cue"
+      "pt": "Taco da liga Mestre",
+      "es": "Taco de la liga Maestro"
     },
     "butt": "#221040",
     "accent": "#c78fff",
@@ -937,8 +937,8 @@ export const FRAMES: Record<string, { name: Names; a: string; b: string; shine: 
   "frame_league_amateur": {
     "name": {
       "en": "Amateur league frame",
-      "pt": "Amateur league frame",
-      "es": "Amateur league frame"
+      "pt": "Moldura da liga Amador",
+      "es": "Marco de la liga Aficionado"
     },
     "a": "#ede3cc",
     "b": "#966c42",
@@ -947,8 +947,8 @@ export const FRAMES: Record<string, { name: Names; a: string; b: string; shine: 
   "frame_league_skilled": {
     "name": {
       "en": "Skilled league frame",
-      "pt": "Skilled league frame",
-      "es": "Skilled league frame"
+      "pt": "Moldura da liga Habilidoso",
+      "es": "Marco de la liga Hábil"
     },
     "a": "#73db85",
     "b": "#16683a",
@@ -957,8 +957,8 @@ export const FRAMES: Record<string, { name: Names; a: string; b: string; shine: 
   "frame_league_professional": {
     "name": {
       "en": "Professional league frame",
-      "pt": "Professional league frame",
-      "es": "Professional league frame"
+      "pt": "Moldura da liga Profissional",
+      "es": "Marco de la liga Profesional"
     },
     "a": "#6bb8ff",
     "b": "#124296",
@@ -967,8 +967,8 @@ export const FRAMES: Record<string, { name: Names; a: string; b: string; shine: 
   "frame_league_master": {
     "name": {
       "en": "Master league frame",
-      "pt": "Master league frame",
-      "es": "Master league frame"
+      "pt": "Moldura da liga Mestre",
+      "es": "Marco de la liga Maestro"
     },
     "a": "#c78fff",
     "b": "#4e2296",
@@ -977,8 +977,8 @@ export const FRAMES: Record<string, { name: Names; a: string; b: string; shine: 
   "frame_league_grandmaster": {
     "name": {
       "en": "Grandmaster league frame",
-      "pt": "Grandmaster league frame",
-      "es": "Grandmaster league frame"
+      "pt": "Moldura da liga Grão-Mestre",
+      "es": "Marco de la liga Gran maestro"
     },
     "a": "#ffa138",
     "b": "#96260e",
@@ -987,8 +987,8 @@ export const FRAMES: Record<string, { name: Names; a: string; b: string; shine: 
   "frame_league_legend": {
     "name": {
       "en": "Legend league frame",
-      "pt": "Legend league frame",
-      "es": "Legend league frame"
+      "pt": "Moldura da liga Lenda",
+      "es": "Marco de la liga Leyenda"
     },
     "a": "#ffe282",
     "b": "#b07010",
@@ -1361,130 +1361,130 @@ export const ACHIEVEMENTS: Record<string, { name: Names; description: Names; med
   "league_amateur_1": {
     "name": {
       "en": "Amateur I",
-      "pt": "Amateur I",
-      "es": "Amateur I"
+      "pt": "Amador I",
+      "es": "Aficionado I"
     },
     "description": {
       "en": "Reach the Amateur I league.",
-      "pt": "Reach the Amateur I league.",
-      "es": "Reach the Amateur I league."
+      "pt": "Chegue à liga Amador I.",
+      "es": "Alcanza la liga Aficionado I."
     },
     "medal": "bronze"
   },
   "league_amateur_2": {
     "name": {
       "en": "Amateur II",
-      "pt": "Amateur II",
-      "es": "Amateur II"
+      "pt": "Amador II",
+      "es": "Aficionado II"
     },
     "description": {
       "en": "Reach the Amateur II league.",
-      "pt": "Reach the Amateur II league.",
-      "es": "Reach the Amateur II league."
+      "pt": "Chegue à liga Amador II.",
+      "es": "Alcanza la liga Aficionado II."
     },
     "medal": "bronze"
   },
   "league_skilled_1": {
     "name": {
       "en": "Skilled I",
-      "pt": "Skilled I",
-      "es": "Skilled I"
+      "pt": "Habilidoso I",
+      "es": "Hábil I"
     },
     "description": {
       "en": "Reach the Skilled I league.",
-      "pt": "Reach the Skilled I league.",
-      "es": "Reach the Skilled I league."
+      "pt": "Chegue à liga Habilidoso I.",
+      "es": "Alcanza la liga Hábil I."
     },
     "medal": "silver"
   },
   "league_skilled_2": {
     "name": {
       "en": "Skilled II",
-      "pt": "Skilled II",
-      "es": "Skilled II"
+      "pt": "Habilidoso II",
+      "es": "Hábil II"
     },
     "description": {
       "en": "Reach the Skilled II league.",
-      "pt": "Reach the Skilled II league.",
-      "es": "Reach the Skilled II league."
+      "pt": "Chegue à liga Habilidoso II.",
+      "es": "Alcanza la liga Hábil II."
     },
     "medal": "silver"
   },
   "league_professional_1": {
     "name": {
       "en": "Professional I",
-      "pt": "Professional I",
-      "es": "Professional I"
+      "pt": "Profissional I",
+      "es": "Profesional I"
     },
     "description": {
       "en": "Reach the Professional I league.",
-      "pt": "Reach the Professional I league.",
-      "es": "Reach the Professional I league."
+      "pt": "Chegue à liga Profissional I.",
+      "es": "Alcanza la liga Profesional I."
     },
     "medal": "gold"
   },
   "league_professional_2": {
     "name": {
       "en": "Professional II",
-      "pt": "Professional II",
-      "es": "Professional II"
+      "pt": "Profissional II",
+      "es": "Profesional II"
     },
     "description": {
       "en": "Reach the Professional II league.",
-      "pt": "Reach the Professional II league.",
-      "es": "Reach the Professional II league."
+      "pt": "Chegue à liga Profissional II.",
+      "es": "Alcanza la liga Profesional II."
     },
     "medal": "gold"
   },
   "league_master_1": {
     "name": {
       "en": "Master I",
-      "pt": "Master I",
-      "es": "Master I"
+      "pt": "Mestre I",
+      "es": "Maestro I"
     },
     "description": {
       "en": "Reach the Master I league.",
-      "pt": "Reach the Master I league.",
-      "es": "Reach the Master I league."
+      "pt": "Chegue à liga Mestre I.",
+      "es": "Alcanza la liga Maestro I."
     },
     "medal": "diamond"
   },
   "league_master_2": {
     "name": {
       "en": "Master II",
-      "pt": "Master II",
-      "es": "Master II"
+      "pt": "Mestre II",
+      "es": "Maestro II"
     },
     "description": {
       "en": "Reach the Master II league.",
-      "pt": "Reach the Master II league.",
-      "es": "Reach the Master II league."
+      "pt": "Chegue à liga Mestre II.",
+      "es": "Alcanza la liga Maestro II."
     },
     "medal": "diamond"
   },
   "league_grandmaster_1": {
     "name": {
       "en": "Grandmaster I",
-      "pt": "Grandmaster I",
-      "es": "Grandmaster I"
+      "pt": "Grão-Mestre I",
+      "es": "Gran maestro I"
     },
     "description": {
       "en": "Reach the Grandmaster I league.",
-      "pt": "Reach the Grandmaster I league.",
-      "es": "Reach the Grandmaster I league."
+      "pt": "Chegue à liga Grão-Mestre I.",
+      "es": "Alcanza la liga Gran maestro I."
     },
     "medal": "diamond"
   },
   "league_grandmaster_2": {
     "name": {
       "en": "Grandmaster II",
-      "pt": "Grandmaster II",
-      "es": "Grandmaster II"
+      "pt": "Grão-Mestre II",
+      "es": "Gran maestro II"
     },
     "description": {
       "en": "Reach the Grandmaster II league.",
-      "pt": "Reach the Grandmaster II league.",
-      "es": "Reach the Grandmaster II league."
+      "pt": "Chegue à liga Grão-Mestre II.",
+      "es": "Alcanza la liga Gran maestro II."
     },
     "medal": "diamond"
   },
@@ -1496,8 +1496,8 @@ export const ACHIEVEMENTS: Record<string, { name: Names; description: Names; med
     },
     "description": {
       "en": "Reach the Legend league.",
-      "pt": "Reach the Legend league.",
-      "es": "Reach the Legend league."
+      "pt": "Chegue à liga Lenda.",
+      "es": "Alcanza la liga Leyenda."
     },
     "medal": "ruby"
   },
