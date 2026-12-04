@@ -7,6 +7,8 @@
 // S being 1 for a win and 0 for a loss. Like FIDE, K is larger for new
 // players (their rating settles quickly) and smaller at the top.
 
+import type { TierKey } from "./ranking";
+
 export const ELO = {
   initialRating: 1200,
   /** Players with fewer rated games than this use `kProvisional`. */
@@ -89,13 +91,18 @@ export function opponentsAround(rating: number, span = 600, step = 50): number[]
   return out;
 }
 
-/** Coins for reaching a league for the first time (`Tier::prize` in the game). */
-export const LEAGUE_PRIZES: Record<string, number> = {
+/** Coins for reaching a league for the first time, paid once (`Tier::prize` in the game). */
+export const LEAGUE_PRIZES: Record<TierKey, number> = {
   rookie: 0,
-  amateur: 50,
-  skilled: 100,
-  expert: 200,
-  master: 400,
-  grandmaster: 700,
-  legend: 1000,
+  amateur_1: 50,
+  amateur_2: 100,
+  skilled_1: 200,
+  skilled_2: 300,
+  professional_1: 400,
+  professional_2: 700,
+  master_1: 1000,
+  master_2: 1500,
+  grandmaster_1: 2000,
+  grandmaster_2: 3000,
+  legend: 5000,
 };

@@ -16,18 +16,20 @@
    "rules": "brazilian",
    "rating": 1652,
    "peak": 1702,
-   "tier": "expert",
+   "tier": "skilled_2",
    "games": 120,
    "wins": 70,
+   "provisional": false,
    "rank": 12
   },
   {
    "rules": "official",
    "rating": 1500,
    "peak": 1500,
-   "tier": "expert",
+   "tier": "amateur_2",
    "games": 0,
    "wins": 0,
+   "provisional": true,
    "rank": null
   }
  ],
@@ -39,6 +41,22 @@
    "unlocked_at": 1795000000,
    "medal": "ruby",
    "secret": true
+  },
+  {
+   "code": "league_skilled_2",
+   "name": "Skilled II",
+   "description": "Reach the Skilled II league.",
+   "unlocked_at": 1794999000,
+   "medal": "silver",
+   "secret": false
+  },
+  {
+   "code": "league_skilled_1",
+   "name": "Skilled I",
+   "description": "Reach the Skilled I league.",
+   "unlocked_at": 1794395200,
+   "medal": "silver",
+   "secret": false
   },
   {
    "code": "rating_1500",
@@ -78,6 +96,22 @@
    "description": "Win 5 rated games in a row.",
    "unlocked_at": 1791976000,
    "medal": "silver",
+   "secret": false
+  },
+  {
+   "code": "league_amateur_2",
+   "name": "Amateur II",
+   "description": "Reach the Amateur II league.",
+   "unlocked_at": 1792100000,
+   "medal": "bronze",
+   "secret": false
+  },
+  {
+   "code": "league_amateur_1",
+   "name": "Amateur I",
+   "description": "Reach the Amateur I league.",
+   "unlocked_at": 1791500000,
+   "medal": "bronze",
    "secret": false
   },
   {

@@ -74,6 +74,17 @@ describe("the portal's words", () => {
     expect([...missing].sort()).toEqual([]);
   });
 
+  it("name every league the server may send", () => {
+    // `Tier::name` in the game (crates/proto/src/lib.rs), shown with t(x.tier);
+    // and the tiers of a server before 0.14.4, which had seven.
+    const leagues = ["Rookie", ...["Amateur", "Skilled", "Professional", "Master", "Grandmaster"].flatMap((f) => [`${f} I`, `${f} II`]), "Legend"];
+    const before = ["Amateur", "Skilled", "Expert", "Master", "Grandmaster"];
+    expect(leagues).toHaveLength(12);
+    for (const dict of [ptBR, es] as Record<string, string>[]) {
+      expect([...leagues, ...before].filter((name) => !dict[name])).toEqual([]);
+    }
+  });
+
   it("keep the same placeholders in every language", () => {
     const wrong: string[] = [];
     const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");

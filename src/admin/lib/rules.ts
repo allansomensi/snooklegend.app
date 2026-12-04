@@ -1,5 +1,5 @@
 // The two rules every game is played under, Brazilian first (as the server
-// lists them). Each has its own rating, tiers and ranking.
+// lists them). Each has its own rating, leagues and ranking.
 import type { PerRules, Records, RulesId } from "./types";
 
 export const RULES: RulesId[] = ["brazilian", "official"];
@@ -7,7 +7,10 @@ export const RULES: RulesId[] = ["brazilian", "official"];
 export interface Standing {
   rating: number;
   peak_rating: number;
+  /** The league's English name, as the server sends it: shown with `t(tier)`. */
   tier: string;
+  /** The server says the league is still held back by the provisional games. */
+  provisional: boolean;
   games: number;
   wins: number;
 }
@@ -20,6 +23,7 @@ export function recordOf(p: { records?: Records; standings?: Records }, r: Rules
     rating: x.rating ?? 1200,
     peak_rating: x.peak_rating ?? x.rating ?? 1200,
     tier: x.tier || "",
+    provisional: x.provisional === true,
     games: x.games || 0,
     wins: x.wins || 0,
   };

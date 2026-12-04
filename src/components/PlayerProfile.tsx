@@ -7,19 +7,20 @@ import {
   cueName,
   frameOf,
   mainRating,
+  retiredAchievement,
   winRateOf,
   type Player,
   type PlayerRating,
   type RecentGame,
 } from "@/lib/player";
-import { ELO } from "@/lib/rating";
-import { ADMIN_RED, rankingPath, tierOf, TIERS } from "@/lib/ranking";
+import { ADMIN_RED, PROVISIONAL_CAP, PROVISIONAL_GAMES, rankingPath, tierByKey } from "@/lib/ranking";
 import { pagePath, pathsOf, playerPath, tournamentPath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 import { WEBSITE_ID } from "@/lib/structured-data";
 import { CopyLink } from "./CopyLink";
 import { Flag } from "./Flag";
 import { Avatar, CueArt, Medal } from "./GameArt";
+import { LeagueEmblem } from "./League";
 import { Breadcrumbs, DownloadCta, JsonLd, SiteFrame } from "./SiteFrame";
 
 type T = Dict["player"];
@@ -29,7 +30,7 @@ export async function PlayerProfile({ player: p, locale }: { player: Player; loc
   const d = getDict(locale);
   const t = d.player;
   const main = mainRating(p);
-  const nameColor = p.role === "admin" ? ADMIN_RED : tierColor(main);
+  const nameColor = p.role === "admin" ? ADMIN_RED : tierByKey(main.tier).color;
   const country = countryName(locale, p.country);
   const frame = frameOf(p.frame);
   const url = SITE_URL + playerPath(locale, p.username);
@@ -227,8 +228,12 @@ export async function PlayerProfile({ player: p, locale }: { player: Player; loc
                           {a.secret && <span className="sr-only"> ({t.secret})</span>}
                         </span>
                         <span className="mt-0.5 block text-[13.5px] leading-snug text-mist">{text.description}</span>
-                        {a.unlockedAt > 0 && (
-                          <span className="mt-1.5 block text-[12px] text-fog">{fmt(t.unlocked, { date: formatDate(locale, a.unlockedAt) })}</span>
+                        {(a.unlockedAt > 0 || retiredAchievement(a.code)) && (
+                          <span className="mt-1.5 block text-[12px] text-fog">
+                            {[a.unlockedAt > 0 ? fmt(t.unlocked, { date: formatDate(locale, a.unlockedAt) }) : null, retiredAchievement(a.code) ? t.retired : null]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
                         )}
                       </span>
                     </li>
@@ -309,10 +314,6 @@ export async function PlayerProfile({ player: p, locale }: { player: Player; loc
   );
 }
 
-function tierColor(r: PlayerRating): string {
-  return TIERS.find((x) => x.key === r.tier)?.color ?? tierOf(r.rating).color;
-}
-
 /** A rarity's colour, light enough to read on the dark page. */
 function rarityText(r: NonNullable<Player["cueRarity"]>): string {
   return { common: "#c4cad2", rare: "#7fb6ff", epic: "#c99aff", legendary: "#ffc552" }[r];
@@ -346,7 +347,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 function RatingCard({ r, d, locale, primary }: { r: PlayerRating; d: Dict; locale: Locale; primary: boolean }) {
   const t = d.player;
-  const color = tierColor(r);
+  const color = tierByKey(r.tier).color;
   const rate = winRateOf(r.wins, r.games);
   const rulesName = r.rules === "brazilian" ? d.common.brazilian : d.common.official;
   return (
@@ -371,13 +372,16 @@ function RatingCard({ r, d, locale, primary }: { r: PlayerRating; d: Dict; local
                   {r.rating}
                 </p>
               </div>
-              <span
-                className="mb-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold"
-                style={{ color, backgroundColor: `${color}1a`, boxShadow: `inset 0 0 0 1px ${color}40` }}
-              >
-                <span className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
-                {d.ranking.tiers[r.tier]}
-              </span>
+              {/* The league: the one of their best rating here, kept for good. */}
+              <div className="flex items-center gap-3">
+                <LeagueEmblem league={r.tier} size={56} />
+                <div>
+                  <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-fog">{d.ranking.league}</p>
+                  <p className="font-display text-xl font-bold leading-tight tracking-tight" style={{ color }}>
+                    {d.ranking.tiers[r.tier]}
+                  </p>
+                </div>
+              </div>
             </div>
             <dl className="mt-6 grid grid-cols-3 gap-3 text-center">
               <Stat label={t.peak} value={String(r.peak)} />
@@ -400,10 +404,10 @@ function RatingCard({ r, d, locale, primary }: { r: PlayerRating; d: Dict; local
                 <div className="h-full rounded-full bg-gradient-to-r from-felt-500 to-felt-300" style={{ width: `${rate}%` }} />
               </div>
             </div>
-            {r.games < ELO.provisionalGames && (
-              <p className="mt-4 text-[12.5px] text-fog">
+            {r.provisional && (
+              <p className="mt-4 text-[12.5px] leading-relaxed text-fog">
                 <a href={pagePath(locale, "rating")} className="underline decoration-white/20 underline-offset-2 hover:text-cream">
-                  {fmt(t.provisional, { n: ELO.provisionalGames })}
+                  {fmt(t.provisional, { n: PROVISIONAL_GAMES, league: d.ranking.tiers[PROVISIONAL_CAP] })}
                 </a>
               </p>
             )}

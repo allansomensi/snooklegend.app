@@ -19,6 +19,7 @@
    "tier": "rookie",
    "games": 9,
    "wins": 3,
+   "provisional": true,
    "rank": 87
   }
  ],

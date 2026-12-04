@@ -5,7 +5,10 @@
 //     NEXT_PUBLIC_API_URL=http://localhost:7878 npm run dev
 //
 // Players: ana (VIP) and bob; tournaments 42 (a finished knockout), 43 (an
-// arena) and 44 (a knockout being played). Anything else is a 404.
+// arena) and 44 (a knockout being played). Anything else is a 404. The
+// ranking is made up: a player in every league, most of them below their
+// best rating (the league stays), bob in his first ten games, and a line
+// without `peak`, as a server before 0.14.4 sends them all.
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
@@ -25,12 +28,27 @@ function answer(path) {
   }
   if (path === "/api/supporters") return read("supporters.json");
   if (path === "/api/leaderboard") {
-    const ana = read("player-ana.json");
-    return [
-      { rank: 1, username: "diego", rating: 1890, games: 300, wins: 200, country: "AR" },
-      { rank: 2, username: "ana", rating: ana.ratings[0].rating, games: 120, wins: 70, country: "BR", vip: true },
-      { rank: 3, username: "bob", rating: 1188, games: 9, wins: 3, country: "PT", admin: true },
+    const ana = read("player-ana.json").ratings[0];
+    const bob = read("player-bob.json").ratings[0];
+    // [name, rating, peak, games, wins, country, more]
+    const lines = [
+      ["diego", 3012, 3048, 1480, 1012, "AR"],
+      ["fumiko", 2764, 2790, 1105, 731, "JP"],
+      ["hans", 2488, 2531, 960, 602, "DE", { vip: true }],
+      ["carla", 2305, 2342, 820, 498, "ES"],
+      ["gustavo", 2096, 2140, 705, 411, "BR"],
+      ["emma", 1962, 1962, 540, 309, "US"],
+      ["ines", 1790, 1836, 410, 228, "PT"],
+      ["ana", ana.rating, ana.peak, ana.games, ana.wins, "BR", { vip: true }],
+      ["otto", 1540, null, 230, 121, "AT"],
+      ["lola", 1431, 1455, 96, 52, "MX"],
+      ["tito", 1388, 1402, 64, 33, "CL"],
+      ["nina", 1262, 1271, 31, 17, "UY"],
+      ["bob", bob.rating, bob.peak, bob.games, bob.wins, "PT", { admin: true }],
     ];
+    return lines.map(([username, rating, peak, games, wins, country, more], k) => ({
+      rank: k + 1, username, rating, games, wins, ...(peak ? { peak } : {}), country, ...more,
+    }));
   }
   return null;
 }

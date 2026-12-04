@@ -7,10 +7,13 @@
 - The profile pictures (crates/client/assets/avatars.png), one file each, to
   public/avatars/<code>.webp.
 - src/lib/game-data.ts: the pictures' codes (AVATARS, RETIRED_AVATARS in
-  crates/proto/src/lib.rs), the cues and the frames of the shop
-  (crates/proto/src/shop.rs) and the achievements
+  crates/proto/src/lib.rs), the cues and the frames of the shop and each
+  league's own item (crates/proto/src/shop.rs) and the achievements
   (crates/proto/src/achievements.rs), with their names in Portuguese and
-  Spanish from the game's own translations (crates/client/lang/).
+  Spanish from the game's own translations (crates/client/lang/). What the
+  game retired (the achievements and items of the tiers before the leagues)
+  is marked `retired`: whoever has one keeps it, and nobody else can get it.
+  The secret achievements are left out: their names are the server's to tell.
 
 Run it again when the game adds any of these. Needs Pillow (pip install pillow).
 """
@@ -49,23 +52,6 @@ lib = read('crates/proto/src/lib.rs')
 avatars = re.findall(r'"(pic_\w+)"', re.search(r'pub const AVATARS[^=]*=\s*\[(.*?)\];', lib, re.S).group(1))
 retired = dict(re.findall(r'\("(\w+)",\s*"(pic_\w+)"\)', re.search(r'pub const RETIRED_AVATARS[^=]*=\s*\[(.*?)\];', lib, re.S).group(1)))
 
-shop = read('crates/proto/src/shop.rs')
-rgb = r'\[(\d+),\s*(\d+),\s*(\d+)\]'
-hexc = lambda m: '#%02x%02x%02x' % tuple(int(x) for x in m)
-cues = {}
-for m in re.finditer(r'\b(cue|cue_carbon)\(\s*"(\w+)",\s*"([^"]+)",\s*[^\[]*?' + rgb + r',\s*' + rgb + r',\s*' + rgb, shop, re.S):
-    kind, code, name = m.group(1), m.group(2), m.group(3)
-    g = m.groups()[3:]
-    cues[code] = {'name': names(name), 'butt': hexc(g[0:3]), 'accent': hexc(g[3:6]), 'ring': hexc(g[6:9]),
-                  'carbon': kind == 'cue_carbon'}
-frames = {}
-for m in re.finditer(r'\bframe\(\s*"(\w+)",\s*"([^"]+)",\s*[^\[]*?' + rgb + r',\s*' + rgb + r',\s*(true|false)\)', shop, re.S):
-    g = m.groups()
-    frames[g[0]] = {'name': names(g[1]), 'a': hexc(g[2:5]), 'b': hexc(g[5:8]), 'shine': g[8] == 'true'}
-
-ach = read('crates/proto/src/achievements.rs')
-body = re.search(r'pub const ACHIEVEMENTS: &\[Achievement\] = &\[(.*?)\n\];', ach, re.S).group(1)
-achievements = {}
 def args(text):
     """The top-level arguments of a call (strings unquoted)."""
     out, depth, cur, q = [], 0, '', False
@@ -93,10 +79,53 @@ def args(text):
     if cur.strip():
         out.append(cur.strip())
     return [json.loads(a) if a.startswith('"') else a for a in out]
-for m in re.finditer(r'(?<![\w:])a\(', body):
-    code, title, desc, _stat, _goal, level = args(body[m.end():])
+
+MEDALS = ['bronze', 'silver', 'gold', 'diamond', 'ruby']
+ach = read('crates/proto/src/achievements.rs')
+body = re.search(r'pub const ACHIEVEMENTS: &\[Achievement\] = &\[(.*?)\n\];', ach, re.S).group(1)
+achievements = {}
+# a(code, title, description, stat, goal, level), and retired(code, title,
+# description, level): one that is no longer won.
+for m in re.finditer(r'(?<![\w:])(a|retired)\(', body):
+    call = args(body[m.end():])
+    code, title, desc, level = call[0], call[1], call[2], call[-1]
     level = 4 if level == 'RUBY' else int(level)
-    achievements[code] = {'name': names(title), 'description': names(desc), 'medal': ['bronze', 'silver', 'gold', 'diamond', 'ruby'][level]}
+    achievements[code] = {'name': names(title), 'description': names(desc), 'medal': MEDALS[level]}
+    if m.group(1) == 'retired':
+        achievements[code]['retired'] = True
+gone = {code for code, a in achievements.items() if a.get('retired')}
+
+# The leagues, as the public API writes them (`Tier::code`), and the
+# achievement that comes with reaching each (`league_<code>`).
+tier_code = re.search(r'pub fn code\(self\) -> &\'static str \{\s*match self \{\s*(Tier::.*?)\n        \}', lib, re.S).group(1)
+leagues = re.findall(r'Tier::\w+ => "(\w+)"', tier_code)
+
+shop = read('crates/proto/src/shop.rs')
+hexc = lambda rgb: '#%02x%02x%02x' % tuple(json.loads(rgb))
+cues, frames, league_items = {}, {}, {}
+# cue(code, name, price, butt, accent, ring, style), frame(code, name, price,
+# a, b, shine) and cloth(code, name, price, colour) in the shop's list.
+for m in re.finditer(r'\b(cue|cue_carbon|frame|cloth)\(\s*(?=")', shop):
+    kind, call = m.group(1), args(shop[m.end():])
+    code, name, price = call[:3]
+    if kind == 'frame':
+        item = frames[code] = {'name': names(name), 'a': hexc(call[3]), 'b': hexc(call[4]), 'shine': call[5] == 'true'}
+    elif kind != 'cloth':
+        item = cues[code] = {'name': names(name), 'butt': hexc(call[3]), 'accent': hexc(call[4]), 'ring': hexc(call[5]),
+                             'carbon': kind == 'cue_carbon'}
+    else:
+        item = {}
+    # What it takes to have it: an achievement since retired (no longer
+    # won), or a league's own (never sold).
+    won = re.fullmatch(r'Price::Achievement\("(\w+)"\)', price)
+    if won and won.group(1) in gone:
+        item['retired'] = True
+    if won and won.group(1).startswith('league_'):
+        league_items[won.group(1)[len('league_'):]] = {'code': code, 'kind': 'cue' if kind == 'cue_carbon' else kind}
+# Each league but the first has its achievement and its item.
+assert len(leagues) == 12 and leagues[0] == 'rookie', leagues
+assert all(f'league_{l}' in achievements and l in league_items for l in leagues[1:]), (leagues, league_items)
+league_items = {l: league_items[l] for l in leagues[1:]}
 
 # The profile pictures: one small file each (the atlas has them 8 a row, 128 pixels each).
 atlas = Image.open(f'{SRC}/crates/client/assets/avatars.png').convert('RGBA')
@@ -121,13 +150,16 @@ export const AVATARS: readonly string[] = {ts(avatars)};
 /** Faces the pictures once had, each shown as one of today's pictures. */
 export const RETIRED_AVATARS: Record<string, string> = {ts(retired)};
 
-/** The cues of the shop: their names and colours. */
-export const CUES: Record<string, {{ name: Names; butt: string; accent: string; ring: string; carbon: boolean }}> = {ts(cues)};
+/** The cues of the shop: their names and colours (`retired`: no longer won, kept by who has it). */
+export const CUES: Record<string, {{ name: Names; butt: string; accent: string; ring: string; carbon: boolean; retired?: true }}> = {ts(cues)};
 
-/** The frames of the shop (around a player's name card). */
-export const FRAMES: Record<string, {{ name: Names; a: string; b: string; shine: boolean }}> = {ts(frames)};
+/** The frames of the shop, around a player's name card (`retired`: no longer won, kept by who has it). */
+export const FRAMES: Record<string, {{ name: Names; a: string; b: string; shine: boolean; retired?: true }}> = {ts(frames)};
 
-/** The achievements: names, descriptions and medals. */
-export const ACHIEVEMENTS: Record<string, {{ name: Names; description: Names; medal: "bronze" | "silver" | "gold" | "diamond" | "ruby" }}> = {ts(achievements)};
+/** Each league's own item, by the league's code: never sold, it comes with reaching the league. */
+export const LEAGUE_ITEMS: Record<string, {{ code: string; kind: "frame" | "cloth" | "cue" }}> = {ts(league_items)};
+
+/** The achievements: names, descriptions and medals (`retired`: no longer won, kept by who has it). */
+export const ACHIEVEMENTS: Record<string, {{ name: Names; description: Names; medal: "bronze" | "silver" | "gold" | "diamond" | "ruby"; retired?: true }}> = {ts(achievements)};
 ''')
-print('ok', len(avatars), 'pictures,', len(cues), 'cues,', len(frames), 'frames,', len(achievements), 'achievements')
+print('ok', len(avatars), 'pictures,', len(cues), 'cues,', len(frames), 'frames,', len(league_items), 'league items,', len(achievements), 'achievements')

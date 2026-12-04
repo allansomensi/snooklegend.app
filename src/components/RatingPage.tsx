@@ -1,11 +1,13 @@
 import { Plus } from "lucide-react";
 import { fmt, getDict, LOCALE_INFO, type Locale } from "@/i18n";
 import { formatNumber } from "@/lib/format";
+import { LEAGUE_ITEMS } from "@/lib/game-data";
 import { ELO, LEAGUE_PRIZES } from "@/lib/rating";
-import { rankingPath, TIERS } from "@/lib/ranking";
+import { PROVISIONAL_CAP, PROVISIONAL_GAMES, rankingPath, TIERS } from "@/lib/ranking";
 import { pagePath, pathsOf } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 import { faqEntities, ORG_ID, WEBSITE_ID } from "@/lib/structured-data";
+import { LeagueEmblem } from "./League";
 import { RatingCalculator } from "./RatingCalculator";
 import { Breadcrumbs, DownloadCta, JsonLd, PageHeader, SiteFrame } from "./SiteFrame";
 
@@ -60,33 +62,64 @@ export async function RatingPage({ locale }: { locale: Locale }) {
               <h2 id="leagues" className="font-display text-2xl font-bold tracking-tight text-cream">
                 {t.leaguesTitle}
               </h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-mist">{t.leaguesSub}</p>
-              <ol className="mt-5 space-y-2">
-                {[...TIERS].reverse().map((tier, i, all) => {
-                  const next = all[i - 1];
-                  const range =
-                    tier.min === -Infinity
-                      ? fmt(t.leagueUpTo, { n: (next?.min ?? 0) - 1 })
-                      : next
-                        ? `${tier.min}–${next.min - 1}`
-                        : fmt(t.leagueFrom, { n: tier.min });
-                  return (
-                    <li key={tier.key} className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
-                      <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tier.color, boxShadow: `0 0 10px ${tier.color}` }} />
-                      <span className="flex-1 font-semibold" style={{ color: tier.color }}>
-                        {d.ranking.tiers[tier.key]}
-                        {tier.min <= ELO.initialRating && ELO.initialRating < (next?.min ?? Infinity) && (
-                          <span className="ml-2 text-[12px] font-normal text-fog">({t.start})</span>
-                        )}
-                      </span>
-                      <span className="tabular-nums text-[14px] text-mist">{range}</span>
-                      <span className="w-24 text-right text-[13px] tabular-nums text-gold-200">
-                        {LEAGUE_PRIZES[tier.key] ? fmt(t.leaguePrize, { n: formatNumber(locale, LEAGUE_PRIZES[tier.key]) }) : ""}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
+              <p className="mt-3 text-[15px] leading-relaxed text-mist">
+                {fmt(t.leaguesSub, { n: PROVISIONAL_GAMES, league: d.ranking.tiers[PROVISIONAL_CAP] })}
+              </p>
+              <div className="mt-5 overflow-hidden rounded-2xl bg-ink-900/80 ring-1 ring-white/[0.07]">
+                <table className="w-full border-collapse text-left">
+                  <caption className="sr-only">{t.leaguesCaption}</caption>
+                  <thead>
+                    <tr className="border-b border-white/[0.06] align-bottom text-[11px] font-semibold uppercase tracking-[0.12em] text-fog sm:whitespace-nowrap">
+                      <th scope="col" className="py-3 pl-3 pr-2 sm:pl-4">
+                        {d.ranking.league}
+                      </th>
+                      <th scope="col" className="px-2 py-3 text-right">
+                        {t.leagueStart}
+                      </th>
+                      <th scope="col" className="px-2 py-3 text-right">
+                        {t.leagueCoins}
+                      </th>
+                      <th scope="col" className="py-3 pl-2 pr-3 sm:pr-4">
+                        {t.leagueItem}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...TIERS].reverse().map((tier) => {
+                      const prize = LEAGUE_PRIZES[tier.key];
+                      const item = LEAGUE_ITEMS[tier.key];
+                      return (
+                        <tr key={tier.key} className="border-b border-white/[0.04] last:border-0">
+                          <th scope="row" className="py-1.5 pl-3 pr-2 font-normal sm:pl-4">
+                            <span className="flex items-center gap-2.5 whitespace-nowrap sm:gap-3">
+                              <LeagueEmblem league={tier.key} size={34} className="size-8 sm:size-[34px]" />
+                              <span className="text-[14px] font-semibold sm:text-[15px]" style={{ color: tier.color }}>
+                                {d.ranking.tiers[tier.key]}
+                              </span>
+                            </span>
+                          </th>
+                          <td className="px-2 py-1.5 text-right text-[14px] tabular-nums text-mist">
+                            {Number.isFinite(tier.min) ? tier.min : ELO.initialRating}
+                          </td>
+                          {prize > 0 && item ? (
+                            <>
+                              <td className="whitespace-nowrap px-2 py-1.5 text-right text-[14px] font-semibold tabular-nums text-gold-200">
+                                +{formatNumber(locale, prize)}
+                              </td>
+                              <td className="py-1.5 pl-2 pr-3 text-[14px] text-cream/80 sm:pr-4">{t.leagueItems[item.kind]}</td>
+                            </>
+                          ) : (
+                            // The first league: nothing to win, everyone is in it from the start.
+                            <td colSpan={2} className="py-1.5 pl-2 pr-3 text-right text-[13px] leading-tight text-fog sm:pr-4">
+                              {t.start}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </section>
           </div>
 

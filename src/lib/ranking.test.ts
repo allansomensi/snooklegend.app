@@ -1,17 +1,83 @@
 import { describe, expect, it } from "vitest";
-import { parseRanking, rankingPath, tierOf, winRate } from "./ranking";
+import { LEAGUE_ITEMS } from "./game-data";
+import { leagueOf, parseRanking, PROVISIONAL_CAP, PROVISIONAL_GAMES, rankingPath, TIER_KEYS, tierOf, TIERS, winRate } from "./ranking";
+import { LEAGUE_PRIZES } from "./rating";
 
 describe("ranking", () => {
-  it("puts ratings in the game's leagues", () => {
+  it("has the game's twelve leagues: where each starts, its coins and its item", () => {
+    // crates/proto/src/lib.rs: `Tier::min_rating`, `Tier::prize`; crates/proto/src/shop.rs: `league_item`.
+    const game: [string, number, number, string][] = [
+      ["rookie", -Infinity, 0, ""],
+      ["amateur_1", 1250, 50, "frame_league_amateur"],
+      ["amateur_2", 1400, 100, "cloth_league_amateur"],
+      ["skilled_1", 1500, 200, "frame_league_skilled"],
+      ["skilled_2", 1650, 300, "cue_league_skilled"],
+      ["professional_1", 1800, 400, "frame_league_professional"],
+      ["professional_2", 1950, 700, "cloth_league_professional"],
+      ["master_1", 2100, 1000, "frame_league_master"],
+      ["master_2", 2300, 1500, "cue_league_master"],
+      ["grandmaster_1", 2500, 2000, "frame_league_grandmaster"],
+      ["grandmaster_2", 2750, 3000, "cloth_league_grandmaster"],
+      ["legend", 3000, 5000, "frame_league_legend"],
+    ];
+    expect(TIERS.map((t) => [t.key, t.min, LEAGUE_PRIZES[t.key], LEAGUE_ITEMS[t.key]?.code ?? ""])).toEqual(game);
+    expect(TIERS.map((t) => t.key)).toEqual([...TIER_KEYS]);
+    // The two divisions of a family share its colour.
+    expect(new Set(TIERS.map((t) => t.color)).size).toBe(7);
+    expect(tierOf(1500).color).toBe(tierOf(1799).color);
+  });
+
+  it("puts a rating in the league it reaches", () => {
+    expect(tierOf(100).key).toBe("rookie");
     expect(tierOf(1200).key).toBe("rookie");
     expect(tierOf(1249).key).toBe("rookie");
-    expect(tierOf(1250).key).toBe("amateur");
-    expect(tierOf(1300).key).toBe("skilled");
-    expect(tierOf(1500).key).toBe("expert");
-    expect(tierOf(1700).key).toBe("master");
-    expect(tierOf(1900).key).toBe("grandmaster");
-    expect(tierOf(2100).key).toBe("legend");
-    expect(tierOf(2600).key).toBe("legend");
+    expect(tierOf(1250).key).toBe("amateur_1");
+    expect(tierOf(1399).key).toBe("amateur_1");
+    expect(tierOf(1400).key).toBe("amateur_2");
+    expect(tierOf(1500).key).toBe("skilled_1");
+    expect(tierOf(1650).key).toBe("skilled_2");
+    expect(tierOf(1800).key).toBe("professional_1");
+    expect(tierOf(1950).key).toBe("professional_2");
+    expect(tierOf(2100).key).toBe("master_1");
+    expect(tierOf(2300).key).toBe("master_2");
+    expect(tierOf(2500).key).toBe("grandmaster_1");
+    expect(tierOf(2750).key).toBe("grandmaster_2");
+    expect(tierOf(2999).key).toBe("grandmaster_2");
+    expect(tierOf(3000).key).toBe("legend");
+    expect(tierOf(3400).key).toBe("legend");
+  });
+
+  it("keeps a league for good: it is the one of the highest rating", () => {
+    // `Tier::reached` in the game.
+    expect(leagueOf({ rating: 1410, peak: 1830, games: 200 }).key).toBe("professional_1");
+    expect(leagueOf({ rating: 1190, peak: 1260, games: 40 }).key).toBe("amateur_1");
+    // A rating above the peak told (it can't be): the rating counts.
+    expect(leagueOf({ rating: 1700, peak: 1500, games: 40 }).key).toBe("skilled_2");
+  });
+
+  it("holds the league at Amateur II in the provisional games", () => {
+    expect([PROVISIONAL_GAMES, PROVISIONAL_CAP]).toEqual([10, "amateur_2"]);
+    expect(leagueOf({ rating: 1600, peak: 1700, games: 9 }).key).toBe("amateur_2");
+    expect(leagueOf({ rating: 3100, peak: 3100, games: 0 }).key).toBe("amateur_2");
+    // From the tenth game the peak counts whole, the provisional games' included.
+    expect(leagueOf({ rating: 1600, peak: 1700, games: 10 }).key).toBe("skilled_2");
+    // Below the cap, nothing is held back.
+    expect(leagueOf({ rating: 1300, peak: 1300, games: 3 }).key).toBe("amateur_1");
+    expect(leagueOf({ rating: 1180, peak: 1214, games: 9 }).key).toBe("rookie");
+    expect(leagueOf({ rating: 1420, peak: 1420, games: 9 }).key).toBe("amateur_2");
+  });
+
+  it("works out a line's league without a peak, as a server before 0.14.4 sends it", () => {
+    const [old, now] = parseRanking([
+      { rank: 1, username: "diego", rating: 2150, games: 300, wins: 200, country: "AR" },
+      { rank: 2, username: "ana", rating: 1652, peak: 1702, games: 120, wins: 70, country: "BR", vip: true },
+    ]);
+    // The rating stands in for the peak: 2150 was "legend" among the seven tiers, and is Master I now.
+    expect(old.peak).toBeUndefined();
+    expect(leagueOf(old).key).toBe("master_1");
+    expect(leagueOf({ ...old, peak: 0 }).key).toBe("master_1");
+    expect(leagueOf(now).key).toBe("skilled_2");
+    expect(leagueOf({ ...now, rating: 1640, peak: undefined }).key).toBe("skilled_1");
   });
 
   it("rounds the win rate down, and is 0 without games", () => {

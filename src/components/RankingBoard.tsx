@@ -6,15 +6,16 @@ import { fmt, LOCALE_INFO, type Dict, type Locale } from "@/i18n";
 import {
   ADMIN_RED,
   leaderboardUrl,
+  leagueOf,
   parseRanking,
   RULES,
-  tierOf,
   winRate,
   type RankingEntry,
   type Rules,
 } from "@/lib/ranking";
 import { playerPath } from "@/lib/routes";
 import { Flag } from "./Flag";
+import { LeagueBadge } from "./League";
 
 type T = Dict["ranking"];
 
@@ -269,7 +270,7 @@ function Loading({ t, slow }: { t: T; slow: boolean }) {
 
 /** A name in its league's colour (red for the staff), with a crown for VIP. */
 function Name({ e, t, locale, className = "" }: { e: RankingEntry; t: T; locale: Locale; className?: string }) {
-  const color = e.admin ? ADMIN_RED : tierOf(e.rating).color;
+  const color = e.admin ? ADMIN_RED : leagueOf(e).color;
   return (
     <span className={`inline-flex min-w-0 items-center gap-2 ${className}`}>
       <Flag code={e.country} height={14} />
@@ -291,17 +292,10 @@ function Name({ e, t, locale, className = "" }: { e: RankingEntry; t: T; locale:
   );
 }
 
-function League({ rating, t }: { rating: number; t: T }) {
-  const tier = tierOf(rating);
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold"
-      style={{ color: tier.color, backgroundColor: `${tier.color}1a`, boxShadow: `inset 0 0 0 1px ${tier.color}40` }}
-    >
-      <span className="size-1.5 rounded-full" style={{ backgroundColor: tier.color }} />
-      {t.tiers[tier.key]}
-    </span>
-  );
+/** The player's league: the one of their highest rating under these rules, whatever it is today. */
+function League({ e, t, large = false }: { e: RankingEntry; t: T; large?: boolean }) {
+  const { key } = leagueOf(e);
+  return <LeagueBadge league={key} name={t.tiers[key]} large={large} />;
 }
 
 const MEDALS = [
@@ -351,8 +345,8 @@ function Podium({ entries, t, locale }: { entries: RankingEntry[]; t: T; locale:
               >
                 {e.rating}
               </p>
-              <div className="mt-3 flex justify-center">
-                <League rating={e.rating} t={t} />
+              <div className="mt-4 flex justify-center">
+                <League e={e} t={t} large />
               </div>
               <p className="mt-4 text-[13px] text-mist">
                 {fmt(t.record, { wins: e.wins, games: e.games })} · {winRate(e)}%
@@ -404,12 +398,12 @@ function Table({ entries, t, locale }: { entries: RankingEntry[]; t: T; locale: 
                 </td>
                 <td className="max-w-0 px-3 py-3.5">
                   <Name e={e} t={t} locale={locale} className="max-w-full text-[15px]" />
-                  <span className="mt-1 block md:hidden">
-                    <League rating={e.rating} t={t} />
+                  <span className="mt-2 block md:hidden">
+                    <League e={e} t={t} />
                   </span>
                 </td>
                 <td className="hidden px-3 py-3.5 md:table-cell">
-                  <League rating={e.rating} t={t} />
+                  <League e={e} t={t} />
                 </td>
                 <td className="px-3 py-3.5 text-right font-display text-lg font-extrabold tabular-nums text-cream">
                   {e.rating}

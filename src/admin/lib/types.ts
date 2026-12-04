@@ -14,7 +14,12 @@ export interface Me {
 export interface Record_ {
   rating?: number;
   peak_rating?: number;
+  /** The league's English name ("Amateur II"): the one of the peak, kept
+   * for good (a server before 0.14.4: one of its seven tiers, by the rating). */
   tier?: string;
+  /** In their first ten rated games under these rules: the league goes no
+   * higher than Amateur II (absent from a server before 0.14.4). */
+  provisional?: boolean;
   games?: number;
   wins?: number;
 }

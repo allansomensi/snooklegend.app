@@ -2,10 +2,10 @@
 // (`GET /api/players/{name}`: case-insensitive; 404 for an unknown, banned or
 // deleted account, and for a former name).
 
-import type { Locale } from "@/i18n";
+import { fmt, getDict, type Locale } from "@/i18n";
 import { bool, getJson, isObj, list, num, numOrNull, str, type Obj } from "./api";
 import { ACHIEVEMENTS, AVATARS, CUES, FRAMES, RETIRED_AVATARS } from "./game-data";
-import { RULES, tierOf, TIERS, type Rules, type TierKey } from "./ranking";
+import { leagueOf, PROVISIONAL_GAMES, RULES, TIER_KEYS, type Rules, type TierKey } from "./ranking";
 
 export const MEDALS = ["bronze", "silver", "gold", "diamond", "ruby"] as const;
 export type Medal = (typeof MEDALS)[number];
@@ -33,10 +33,14 @@ export const MEDAL_COLOR: Record<Medal, { from: string; to: string; ink: string 
 export type PlayerRating = {
   rules: Rules;
   rating: number;
+  /** The highest rating they ever had under these rules. */
   peak: number;
+  /** Their league: the one of `peak`, kept for good (no higher than Amateur II while `provisional`). */
   tier: TierKey;
   games: number;
   wins: number;
+  /** In their first rated games under these rules: the rating moves faster and the league is held back. */
+  provisional: boolean;
   /** Place in the world ranking (null: not in it). */
   rank: number | null;
 };
@@ -98,14 +102,21 @@ const oneOf = <T extends string>(v: unknown, of: readonly T[]): T | null =>
 function parseRating(r: Obj): PlayerRating | null {
   if (!isRules(r.rules)) return null;
   const rating = num(r.rating, 1200);
+  const peak = Math.max(num(r.peak, rating), rating);
+  const games = num(r.games);
+  // A server that knows the twelve leagues says `provisional` too, and its
+  // league is taken. One before 0.14.4 names one of its seven tiers, by the
+  // rating ("rookie" and "legend" among them, which meant something else):
+  // the league is worked out here, as the game does.
+  const told = typeof r.provisional === "boolean" ? oneOf(r.tier, TIER_KEYS) : null;
   return {
     rules: r.rules,
     rating,
-    peak: Math.max(num(r.peak, rating), rating),
-    // The server's league, or the one the rating is in.
-    tier: oneOf(r.tier, TIERS.map((t) => t.key)) ?? tierOf(rating).key,
-    games: num(r.games),
+    peak,
+    tier: told ?? leagueOf({ rating, peak, games }).key,
+    games,
     wins: num(r.wins),
+    provisional: games < PROVISIONAL_GAMES,
     rank: numOrNull(r.rank),
   };
 }
@@ -117,7 +128,7 @@ export function parsePlayer(data: unknown): Player | null {
   // Both sets of rules, always in the same order (a missing one: no games yet).
   const byRules = RULES.map(
     (rules) =>
-      ratings.find((r) => r.rules === rules) ?? { rules, rating: 1200, peak: 1200, tier: "rookie" as TierKey, games: 0, wins: 0, rank: null },
+      ratings.find((r) => r.rules === rules) ?? { rules, rating: 1200, peak: 1200, tier: "rookie" as TierKey, games: 0, wins: 0, provisional: true, rank: null },
   );
   const career = isObj(data.career)
     ? {
@@ -211,13 +222,28 @@ export function frameOf(code: string) {
   return FRAMES[code] && code !== "frame_none" ? FRAMES[code] : null;
 }
 
-/** An achievement's name and description in `locale` (the server's English for one the site doesn't know). */
+/**
+ * An achievement's name and description in `locale` (the server's English
+ * for one the site doesn't know). A league's own (`league_amateur_1`) is
+ * named after the league, in the site's words for it.
+ */
 export function achievementText(a: Pick<PlayerAchievement, "code" | "name" | "description">, locale: Locale) {
+  const league = a.code.startsWith("league_") ? oneOf(a.code.slice("league_".length), TIER_KEYS) : null;
+  if (league) {
+    const d = getDict(locale);
+    const name = d.ranking.tiers[league];
+    return { name, description: fmt(d.player.leagueReached, { league: name }) };
+  }
   const known = ACHIEVEMENTS[a.code];
   return {
     name: known?.name[locale] ?? a.name,
     description: known?.description[locale] ?? a.description,
   };
+}
+
+/** An achievement the game no longer awards (the tiers' before the leagues): whoever has it keeps it. */
+export function retiredAchievement(code: string): boolean {
+  return ACHIEVEMENTS[code]?.retired === true;
 }
 
 function tidyCode(code: string, prefix: string): string {

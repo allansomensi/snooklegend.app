@@ -18,7 +18,8 @@ import { NETWORK_ID } from "./header";
 import { IpValue } from "./ip";
 import "@/admin/styles/modes.css";
 
-/** A player's standing under one of the rules: the rating and its tier,
+/** A player's standing under one of the rules: the rating, their league
+ * (the one of the peak; marked while the provisional games hold it back),
  * the peak, and the record; their doubles rating under the same rules
  * below it. `now` marks the rules they play right now. */
 function RulesStanding({ u, r, now, doubles }: { u: User; r: RulesId; now: boolean; doubles: DoublesRecord }) {
@@ -34,6 +35,9 @@ function RulesStanding({ u, r, now, doubles }: { u: User; r: RulesId; now: boole
       <div className="rc-main">
         <span className="rc-rating">{fmtNum(x.rating)}</span>
         {x.tier ? <span className="rc-tier">{t(x.tier)}</span> : null}
+        {x.tier && x.provisional && x.games ? (
+          <Badge kind="outline" title={t("In the first 10 rated games under these rules the league goes no higher than Amateur II.")}>{t("provisional")}</Badge>
+        ) : null}
         <span className="rc-peak faint">{tn(x.peak_rating, "peak {n}", "peak {n}")}</span>
       </div>
       {x.games ? (

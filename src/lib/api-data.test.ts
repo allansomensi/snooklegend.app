@@ -6,7 +6,8 @@ import t42 from "./fixtures/tournament-42.json";
 import t43 from "./fixtures/tournament-43.json";
 import t44 from "./fixtures/tournament-44.json";
 import tournaments from "./fixtures/tournaments.json";
-import { achievementText, avatarSrc, cueName, frameOf, mainRating, parsePlayer, plausibleName, winRateOf } from "./player";
+import { CUES, FRAMES } from "./game-data";
+import { achievementText, avatarSrc, cueName, frameOf, mainRating, parsePlayer, plausibleName, retiredAchievement, winRateOf } from "./player";
 import { playerPath, tournamentPath, pagePath, languagesOf } from "./routes";
 import { parseSupporters } from "./supporters";
 import { fullBracket, parseTournament, parseTournaments, reached, roundCount, roundKind } from "./tournaments";
@@ -32,9 +33,10 @@ describe("players", () => {
     expect(p.username).toBe("ana");
     expect(p.vip && p.supporter).toBe(true);
     expect(p.ratings.map((r) => r.rules)).toEqual(["brazilian", "official"]);
-    // "gold" and "silver" aren't leagues of the game: the rating's league stands in.
-    expect(p.ratings[0]).toMatchObject({ rating: 1650, peak: 1702, tier: "expert", rank: 12 });
-    expect(p.ratings[1]).toMatchObject({ tier: "expert", rank: null, games: 0 });
+    // "gold" and "silver" aren't leagues of the game: the league is worked out
+    // from the best rating (and without rated games it stops at Amateur II).
+    expect(p.ratings[0]).toMatchObject({ rating: 1650, peak: 1702, tier: "skilled_2", provisional: false, rank: 12 });
+    expect(p.ratings[1]).toMatchObject({ tier: "amateur_2", provisional: true, rank: null, games: 0 });
     expect(p.achievements[0]).toMatchObject({ code: "golden_break", medal: "ruby", unlockedAt: 1700000000 });
     expect(p.trophies[0]).toEqual({ kind: "tournament", name: "Saturday Cup", players: 16, at: 1700000000, tournamentId: 42 });
     expect(p.recent[0]).toMatchObject({ opponent: "bob", opponentCountry: "PT", won: true, delta: 12, rated: true });
@@ -42,8 +44,35 @@ describe("players", () => {
     expect(p.cueRarity).toBe("legendary");
   });
 
+  it("takes the league of a server that knows the twelve", () => {
+    const rating = (r: object) => parsePlayer({ username: "ana", ratings: [{ rules: "brazilian", ...r }] })!.ratings[0];
+    // 0.14.4: one of the twelve codes, by the best rating, and `provisional`.
+    expect(rating({ rating: 1652, peak: 1702, tier: "skilled_2", games: 120, wins: 70, provisional: false })).toMatchObject({ tier: "skilled_2", provisional: false });
+    expect(rating({ rating: 2990, peak: 3004, tier: "legend", games: 900, wins: 600, provisional: false }).tier).toBe("legend");
+    expect(rating({ rating: 1188, peak: 1214, tier: "rookie", games: 9, wins: 3, provisional: true })).toMatchObject({ tier: "rookie", provisional: true });
+    // A league it doesn't know (a later server's): the one of the best rating.
+    expect(rating({ rating: 3300, peak: 3300, tier: "immortal", games: 900, wins: 800, provisional: false }).tier).toBe("legend");
+  });
+
+  it("works out the league for a server before 0.14.4", () => {
+    const rating = (r: object) => parsePlayer({ username: "ana", ratings: [{ rules: "brazilian", ...r }] })!.ratings[0];
+    // It names one of its seven tiers, by the rating of the day, and says no `provisional`.
+    // Its "legend" started at 2100, where Master I starts now.
+    expect(rating({ rating: 2150, peak: 2180, tier: "legend", games: 300, wins: 200 })).toMatchObject({ tier: "master_1", provisional: false });
+    // Its "rookie" was below 1250 today: the best rating says Amateur II, kept for good.
+    expect(rating({ rating: 1210, peak: 1420, tier: "rookie", games: 40, wins: 18 }).tier).toBe("amateur_2");
+    // Names that are gone ("expert"), and one that stayed with another meaning ("master": from 1700).
+    expect(rating({ rating: 1652, peak: 1702, tier: "expert", games: 120, wins: 70 }).tier).toBe("skilled_2");
+    expect(rating({ rating: 1840, peak: 1840, tier: "master", games: 80, wins: 50 }).tier).toBe("professional_1");
+    // The first ten rated games: held at Amateur II, as in the game.
+    expect(rating({ rating: 1530, peak: 1530, tier: "expert", games: 9, wins: 9 })).toMatchObject({ tier: "amateur_2", provisional: true });
+    // No peak either: the rating stands in for it.
+    expect(rating({ rating: 1990, tier: "grandmaster", games: 60, wins: 40 })).toMatchObject({ tier: "professional_2", peak: 1990 });
+  });
+
   it("reads the fixtures, the rarest medals first", () => {
     const p = parsePlayer(ana)!;
+    expect(p.ratings.map((r) => [r.tier, r.provisional])).toEqual([["skilled_2", false], ["amateur_2", true]]);
     expect(p.achievements[0].medal).toBe("ruby");
     expect(p.achievements.at(-1)!.medal).toBe(null);
     expect(mainRating(p).rules).toBe("brazilian");
@@ -52,6 +81,7 @@ describe("players", () => {
     expect(b.ratings.map((r) => [r.rules, r.games])).toEqual([["brazilian", 0], ["official", 9]]);
     expect(b.role).toBe("moderator");
     expect(mainRating(b).rules).toBe("official");
+    expect(mainRating(b)).toMatchObject({ tier: "rookie", provisional: true });
   });
 
   it("refuses what isn't a player, and survives missing fields", () => {
@@ -75,6 +105,20 @@ describe("players", () => {
     expect(frameOf("frame_none")).toBe(null);
     expect(achievementText({ code: "golden_break", name: "x", description: "y" }, "es").name).toBe("Saque de oro");
     expect(achievementText({ code: "new_one", name: "New", description: "Desc" }, "pt")).toEqual({ name: "New", description: "Desc" });
+    // A league's achievement is named after the league, in the site's words.
+    const league = { code: "league_grandmaster_2", name: "Grandmaster II", description: "Reach the Grandmaster II league." };
+    expect(achievementText(league, "en")).toEqual({ name: league.name, description: league.description });
+    expect(achievementText(league, "pt")).toEqual({ name: "Grão-Mestre II", description: "Chegue à liga Grão-Mestre II." });
+    expect(achievementText(league, "es")).toEqual({ name: "Gran maestro II", description: "Llega a la liga Gran maestro II." });
+    expect(achievementText({ code: "league_of_its_own", name: "New", description: "Desc" }, "pt").name).toBe("New");
+    // What the tiers before the leagues brought is still named, and marked as no longer won.
+    expect(achievementText({ code: "rating_1500", name: "Expert", description: "…" }, "pt").name).toBe("Experiente");
+    expect(["rating_1300", "rating_1500", "rating_1700", "rating_1900", "rating_2100"].every(retiredAchievement)).toBe(true);
+    expect(["league_skilled_1", "wins_100", "new_one"].some(retiredAchievement)).toBe(false);
+    expect([CUES.cue_legend.retired, FRAMES.frame_legend.retired]).toEqual([true, true]);
+    expect([CUES.cue_league_master.retired, FRAMES.frame_league_legend.retired]).toEqual([undefined, undefined]);
+    expect(cueName("cue_league_skilled", "en")).toBe("Skilled league cue");
+    expect(frameOf("frame_league_legend")?.shine).toBe(true);
     expect(winRateOf(70, 120)).toBe(58);
     expect(winRateOf(0, 0)).toBe(0);
   });

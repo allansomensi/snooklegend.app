@@ -3,7 +3,8 @@
 import { useId, useMemo, useState } from "react";
 import { fmt, type Dict } from "@/i18n";
 import { ELO, kFactor, opponentsAround, stakes } from "@/lib/rating";
-import { tierOf } from "@/lib/ranking";
+import { leagueOf, tierOf } from "@/lib/ranking";
+import { LeagueEmblem } from "./League";
 
 type T = Dict["calc"];
 
@@ -25,6 +26,8 @@ export function RatingCalculator({ t, tiers, lang }: { t: T; tiers: Dict["rankin
   const games = clamp(num(gamesText, 0), 0, 100000);
   const opponent = clamp(num(oppText, rating), ELO.floor, 3000);
   const me = { rating, games };
+  // The league this rating brings (in the first rated games, no higher than Amateur II).
+  const league = leagueOf(me);
   const k = kFactor(me);
   const why = games < ELO.provisionalGames ? fmt(t.kWhy.provisional, { n: ELO.provisionalGames }) : rating >= ELO.eliteThreshold ? fmt(t.kWhy.elite, { n: ELO.eliteThreshold }) : t.kWhy.standard;
   const pick = stakes(me, opponent);
@@ -45,20 +48,21 @@ export function RatingCalculator({ t, tiers, lang }: { t: T; tiers: Dict["rankin
             <label htmlFor={ids.rating} className="text-[13px] font-semibold text-mist">
               {t.yourRating}
             </label>
-            <input id={ids.rating} type="number" inputMode="numeric" min={ELO.floor} max={3000} step={1} value={ratingText} onChange={(e) => setRatingText(e.target.value)} className={`${input} mt-1.5`} style={{ color: tierOf(rating).color }} />
+            <input id={ids.rating} type="number" inputMode="numeric" min={ELO.floor} max={3000} step={1} value={ratingText} onChange={(e) => setRatingText(e.target.value)} className={`${input} mt-1.5`} style={{ color: league.color }} />
             <input
               id={ids.slider}
               type="range"
               min={ELO.floor}
-              max={2600}
+              max={3000}
               step={10}
               value={rating}
               onChange={(e) => setRatingText(e.target.value)}
               aria-label={t.yourRating}
               className="mt-3 w-full accent-[var(--color-gold-400)]"
             />
-            <p className="mt-1 text-[13px]" style={{ color: tierOf(rating).color }}>
-              {tiers[tierOf(rating).key]}
+            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium" style={{ color: league.color }}>
+              <LeagueEmblem league={league.key} size={26} />
+              {tiers[league.key]}
             </p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">

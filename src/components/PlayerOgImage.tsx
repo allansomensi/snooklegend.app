@@ -8,7 +8,7 @@ import { ImageResponse } from "next/og";
 import { fmt, getDict, type Locale } from "@/i18n";
 import { countryName } from "@/lib/format";
 import { avatarSrc, mainRating } from "@/lib/player";
-import { ADMIN_RED, TIERS } from "@/lib/ranking";
+import { ADMIN_RED, leagueEmblem, tierByKey } from "@/lib/ranking";
 import { SITE_URL } from "@/lib/site";
 import { loadPlayer, nameParam } from "./PlayerRoute";
 
@@ -18,13 +18,12 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const CARD_CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" };
 
 /**
- * The profile picture as a PNG data URL (the picture drawer can't read WebP;
- * sharp, which Next.js brings for its images, converts it), or null: the
- * card shows the name's initial then. The pictures ship with the function:
- * see `outputFileTracingIncludes`.
+ * A picture of public/ (`src`: its address on the site) as a PNG data URL
+ * (the picture drawer can't read WebP; sharp, which Next.js brings for its
+ * images, converts it), or null. The pictures ship with the function: see
+ * `outputFileTracingIncludes`.
  */
-async function avatarData(code: string): Promise<string | null> {
-  const src = avatarSrc(code);
+async function pictureData(src: string | null): Promise<string | null> {
   if (!src) return null;
   try {
     const file = await readFile(path.join(process.cwd(), "public", src));
@@ -45,9 +44,14 @@ export async function playerCard(locale: Locale, raw: string): Promise<Response>
   const d = getDict(locale);
   const t = d.player;
   const main = mainRating(p);
-  const tier = TIERS.find((x) => x.key === main.tier) ?? TIERS[0];
+  const tier = tierByKey(main.tier);
   const country = countryName(locale, p.country);
-  const avatar = await avatarData(p.avatar);
+  // The profile picture (without one, the card shows the name's initial) and,
+  // for who has rated games, their league's emblem by its name.
+  const [avatar, emblem] = await Promise.all([
+    pictureData(avatarSrc(p.avatar)),
+    main.games > 0 ? pictureData(leagueEmblem(main.tier)) : null,
+  ]);
   const name = p.username;
   const facts = [fmt(t.level, { n: p.level }), ...(main.games > 0 ? [fmt(t.record, { wins: main.wins, losses: main.games - main.wins })] : [])];
 
@@ -100,8 +104,12 @@ export async function playerCard(locale: Locale, raw: string): Promise<Response>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           {main.games > 0 ? (
-            <div style={{ display: "flex", alignItems: "baseline", gap: 22 }}>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 22 }}>
               <div style={{ fontSize: 88, fontWeight: 800, color: "#f5e1aa", lineHeight: 1 }}>{String(main.rating)}</div>
+              {emblem && (
+                // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a picture, not a page
+                <img src={emblem} width={92} height={92} style={{ marginBottom: -6, marginRight: -8 }} />
+              )}
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <div style={{ fontSize: 34, fontWeight: 700, color: tier.color }}>{d.ranking.tiers[main.tier]}</div>
                 <div style={{ fontSize: 26, color: "#cfe9d9" }}>{main.rules === "brazilian" ? d.common.brazilian : d.common.official}</div>
