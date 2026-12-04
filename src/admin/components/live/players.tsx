@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { PlatformBadge, usePlatformWords } from "@/admin/components/platform";
 import { useLocale } from "@/admin/components/providers/locale";
 import {
-  Avatar, Badge, Btn, Card, Country, DataTable, Empty, RoleBadge, RulesBadge, Segmented, clickable, playerHref,
+  Avatar, Badge, Btn, Card, Country, DataTable, Empty, Level, RoleBadge, RulesBadge, Segmented, clickable, playerHref,
 } from "@/admin/components/ui/bits";
 import { useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
 import { recordOf } from "@/admin/lib/rules";
@@ -111,6 +111,7 @@ export function PlayersPanel({ d }: { d: Live }) {
           t("Doing"),
           t("Rules"),
           { label: t("Rating"), cls: "num" },
+          { label: t("Level"), cls: "num" },
           t("Profile country"),
           t("Plays on"),
           ...(admin ? [t("IP address")] : []),
@@ -142,6 +143,7 @@ export function PlayersPanel({ d }: { d: Live }) {
                     <span className={rec.games ? "" : "faint"} title={tn(rec.games, "{n} rated game", "{n} rated games")}>{fmtNum(rec.rating)}</span>
                   )}
                 </td>
+                <td className="num"><Level u={p} /></td>
                 <td><Country code={p.country} /></td>
                 <td><Platform client={d.clients?.[p.username]} /></td>
                 {admin ? <td><Address ip={ip} others={others} /></td> : null}

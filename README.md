@@ -100,7 +100,12 @@ Rust, on Render) from the browser.
   with the token; errors carry the server's own words, translated. The server
   answers browsers only from this site's origin (`SNOOK_LEGEND_ADMIN_ORIGIN` on
   the server: CORS, no credentials). Data: TanStack Query (Live and the chat
-  refresh every 10 s, the dashboard every minute).
+  refresh every 10 s, the dashboard every minute). Nothing refreshes while
+  the tab is hidden or nobody has touched the portal for 10 minutes
+  (`src/admin/lib/idle.ts`); what is on screen is read again as soon as
+  someone is back. The server, for its part, answers the portal a few
+  requests at a time and reads the metrics and analytics at most every
+  30 s, so the portal never holds up the players' games.
 - **Security:** `src/proxy.ts` gives every `/admin` page a strict Content
   Security Policy with a fresh nonce (only the portal's own scripts run; the
   only server it talks to is the API); `next.config.ts` adds the other headers

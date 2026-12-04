@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Ban, ChevronLeft, Copy, Ellipsis, Gift, Key, Link2, LogOut, Mail, MicOff, Pencil, Scale, Shield, ShieldOff, Star, StickyNote, Trash2, TriangleAlert, Undo2,
+  Ban, ChevronLeft, ChevronsUp, Copy, Ellipsis, Gift, Key, Link2, LogOut, Mail, MicOff, Pencil, Scale, Shield, ShieldOff, Star, StickyNote, Trash2, TriangleAlert, Undo2,
   UserX, Coins,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,7 +15,9 @@ import { useRefresh } from "../providers";
 import { useDialogs } from "../providers/dialogs";
 import { useLocale } from "../providers/locale";
 import { useToasts } from "../providers/toasts";
-import { AlertBox, Avatar, Btn, Card, Flag, DropMenu, RulesMark, TimeAgo, UserBadges, playerHref, useRulesNames, type MenuItem } from "../ui/bits";
+import {
+  AlertBox, Avatar, Badge, Btn, Card, Flag, DropMenu, Meter, RulesMark, TimeAgo, UserBadges, levelTip, playerHref, useRulesNames, type MenuItem,
+} from "../ui/bits";
 import { useCopy } from "./copy";
 
 /** Where the overview's addresses card is (the header's badge jumps there). */
@@ -25,6 +27,7 @@ export const NETWORK_ID = "pl-network";
 export function PlayerHeader({ d }: { d: UserDetail }) {
   const { t, tf, tn, fmtNum, fmtDate, fmtDateOnly, countryName } = useLocale();
   const { rulesName } = useRulesNames();
+  const levelText = d.user.level ? levelTip(d.user, { t, tf, fmtNum }) : "";
   const me = useMe();
   const admin = useIsAdmin();
   const actions = usePlayerActions();
@@ -104,6 +107,7 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
           <div className="pl-who">
             <h1>{u.username}</h1>
             <div className="pl-badges">
+              {u.level ? <Badge kind="accent" icon={ChevronsUp} title={levelText}>{tf("Level {n}", { n: fmtNum(u.level) })}</Badge> : null}
               <UserBadges u={u} />
               {linked ? (
                 <Link className="badge warning pl-linked" href={playerHref(u.username) + "#" + NETWORK_ID}
@@ -143,6 +147,21 @@ export function PlayerHeader({ d }: { d: UserDetail }) {
           )}
         </div>
         <dl className="pl-facts">
+          {u.level ? (
+            <div className="pl-fact-level">
+              <dt>{t("Experience")}</dt>
+              <dd title={levelText + "\n" + tf("{n} XP in all", { n: fmtNum(u.xp || 0) })}>
+                {u.level_span ? (
+                  <>
+                    <Meter value={u.level_xp || 0} max={u.level_span} label={levelText} />
+                    <span className="num">{tf("{into} / {span} XP", { into: fmtNum(u.level_xp || 0), span: fmtNum(u.level_span) })}</span>
+                  </>
+                ) : (
+                  <span className="pl-tier">{t("the top level")}</span>
+                )}
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt>{t("Profile country")}</dt>
             <dd title={u.country || undefined}>

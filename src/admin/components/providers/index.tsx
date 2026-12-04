@@ -1,8 +1,9 @@
 "use client";
 
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ApiError } from "@/admin/lib/api";
+import { pauseWhenIdle } from "@/admin/lib/idle";
 import { Spinner } from "../ui/bits";
 import { DialogProvider } from "./dialogs";
 import { LocaleProvider } from "./locale";
@@ -33,6 +34,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
       }),
   );
   const inBrowser = useInBrowser();
+  // Nobody at the portal for a while: no refreshing until someone is back.
+  useEffect(() => pauseWhenIdle(client), [client]);
   return (
     <QueryClientProvider client={client}>
       <LocaleProvider>

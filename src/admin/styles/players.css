@@ -74,6 +74,8 @@
   .pl-facts dd .pl-tier.none { color: var(--text-3); font-weight: 500; }
   .pl-facts dd.tone-success { color: var(--success); font-weight: 560; }
   .pl-facts dd.tone-warning { color: var(--warning); font-weight: 560; }
+  .pl-facts .pl-fact-level dd { align-items: center; gap: 9px; }
+  .pl-facts .pl-fact-level .meter { width: 110px; flex: none; }
   .pl-alerts { margin-top: 12px; }
 
   /* --------------------------------------------------------- overview */

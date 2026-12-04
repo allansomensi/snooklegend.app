@@ -6,7 +6,7 @@ import { useCopy } from "@/admin/components/player/copy";
 import { isIp, rich } from "@/admin/components/player/ip";
 import { useLocale } from "@/admin/components/providers/locale";
 import {
-  Avatar, Badge, Btn, Card, Country, DataTable, Empty, PageHead, RulesMark, Segmented, TimeAgo, UserBadges, clickable, playerHref,
+  Avatar, Badge, Btn, Card, Country, DataTable, Empty, Level, PageHead, RulesMark, Segmented, TimeAgo, UserBadges, clickable, playerHref,
   useRulesNames, type Header,
 } from "@/admin/components/ui/bits";
 import { Loaded } from "@/admin/components/ui/loaded";
@@ -114,7 +114,7 @@ function PlayerList({ d, q, ip, filtered, pageNo, stale, onPage, onClear }: {
         </span>
       </div>
       {d.users.length ? (
-        <DataTable headers={[t("Player"), t("Profile country"), ...RULES.map(rulesHead), { label: t("Rated games"), cls: "num" }, t("Last seen"), t("Joined")]}>
+        <DataTable headers={[t("Player"), { label: t("Level"), cls: "num" }, t("Profile country"), ...RULES.map(rulesHead), { label: t("Rated games"), cls: "num" }, t("Last seen"), t("Joined")]}>
           {d.users.map((u) => (
             <tr key={u.id} className={"click" + (u.deleted_at ? " pl-gone" : "")} {...clickable(() => router.push(playerHref(u.username)))}>
               <td>
@@ -123,6 +123,7 @@ function PlayerList({ d, q, ip, filtered, pageNo, stale, onPage, onClear }: {
                   <span className="person-name"><b className="name">{u.username}</b><UserBadges u={u} online={false} /></span>
                 </span>
               </td>
+              <td className="num"><Level u={u} /></td>
               <td><Country code={u.country} /></td>
               {RULES.map((r) => <RatingCell key={r} u={u} r={r} />)}
               <GamesCell u={u} />

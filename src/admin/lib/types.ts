@@ -41,6 +41,15 @@ export interface UserRow {
   records?: Records;
   /** A code of the game's pictures ("" or absent: none). */
   avatar?: string | null;
+  /** The account level as the game shows it, and the way to the next
+   * (absent from a server before 0.14.5). */
+  level?: number;
+  /** All the XP made. */
+  xp?: number;
+  /** The XP made into this level. */
+  level_xp?: number;
+  /** What the next level takes (0: the top level). */
+  level_span?: number;
 }
 
 export interface UsersPage {
@@ -274,6 +283,7 @@ export interface LivePlayer {
   country?: string | null;
   standings?: Records;
   avatar?: string;
+  /** The account level (absent or 0: not known, e.g. a guest). */
   level?: number;
   /** Playing in focus mode (no chat, no invitations). */
   focus?: boolean;

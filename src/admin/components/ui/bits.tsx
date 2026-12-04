@@ -437,6 +437,29 @@ export function Avatar({ name, size = "", code }: { name: string; size?: "" | "x
   );
 }
 
+/** The account level as the game shows it, with the way to the next as a
+ * tip ("—": not known, e.g. a guest or a server before 0.14.5). */
+export function Level({ u }: { u: { level?: number; level_xp?: number; level_span?: number } }) {
+  const { t, tf, fmtNum } = useLocale();
+  if (!u.level) return <span className="faint">—</span>;
+  return (
+    <span className="lvl" title={levelTip(u, { t, tf, fmtNum })}>
+      {fmtNum(u.level)}
+    </span>
+  );
+}
+
+/** "Level 23 · 1,230 / 2,890 XP to the next" (or the top level). */
+export function levelTip(
+  u: { level?: number; level_xp?: number; level_span?: number },
+  { t, tf, fmtNum }: Pick<ReturnType<typeof useLocale>, "t" | "tf" | "fmtNum">,
+): string {
+  const head = tf("Level {n}", { n: fmtNum(u.level || 0) });
+  if (u.level_span == null) return head;
+  if (!u.level_span) return head + " · " + t("the top level");
+  return head + " · " + tf("{into} / {span} XP to the next", { into: fmtNum(u.level_xp || 0), span: fmtNum(u.level_span) });
+}
+
 /** A country's flag, from the game's own atlas (public/flags.png): the flag
  * emoji aren't drawn everywhere (Windows shows the two letters). */
 export function Flag({ code, className = "" }: { code?: string | null; className?: string }) {
