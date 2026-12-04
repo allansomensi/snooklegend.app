@@ -88,6 +88,7 @@ const DEEP: { id: string; href: string; label: string; words: string }[] = [
   { id: "analytics", href: "/admin/analytics?tab=platforms", label: msg("Platforms"), words: "windows android mac linux" },
   { id: "analytics", href: "/admin/analytics?tab=platforms#who-plays-where", label: msg("Who plays where"), words: "platforms players list windows android phone installed" },
   { id: "analytics", href: "/admin/analytics?tab=platforms&multi_platform=1#who-plays-where", label: msg("Players on more than one platform"), words: "both two several multi windows android phone" },
+  { id: "analytics", href: "/admin/analytics?tab=active", label: msg("The most active players"), words: "active top most games played days hours online engaged" },
   { id: "analytics", href: "/admin/analytics?tab=hours", label: msg("Peak hours"), words: "when" },
   { id: "analytics", href: "/admin/analytics?tab=sellers", label: msg("Best and worst sellers"), words: "shop items" },
   { id: "analytics", href: "/admin/analytics?tab=vip", label: msg("VIP members"), words: "subscribers" },

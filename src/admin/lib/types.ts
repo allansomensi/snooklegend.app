@@ -993,6 +993,42 @@ export interface PlatformPlayersPage {
   };
 }
 
+/** An account in the list of the most active players of a period: what
+ * it did in it (the game server's 0.14.4). */
+export interface ActivePlayer {
+  username: string;
+  country: string;
+  role: Role;
+  online: boolean;
+  /** Games of one player against another that ended in the period (casual,
+   * rated, a tournament's, by correspondence); those rated; those won. */
+  games: number;
+  rated_games: number;
+  wins: number;
+  /** Days of the period on which the account signed in. */
+  days_active: number;
+  /** Hours of the clock in which the account was online (not time played).
+   * Left out when the period is longer than the server keeps them for. */
+  hours_online?: number;
+  /** When the last of those games ended (null: none). */
+  last_game_at: number | null;
+  /** When the account was last seen, whatever the period. */
+  last_seen: number;
+  /** The platforms of the games that signed in during the period. */
+  platforms: PlatformId[];
+}
+
+/** The most active players of the last `days` days (whole days in UTC,
+ * from `since`): the ones with the most games of the `total` accounts that
+ * played or signed in. Hours online are kept for `hours_days` days. */
+export interface ActivePlayers {
+  days: number;
+  since: number;
+  hours_days: number;
+  total: number;
+  players: ActivePlayer[];
+}
+
 /** Players of one country: the one their profile says (chosen by the
  * player; never worked out from where they connect). */
 export interface CountryRow {

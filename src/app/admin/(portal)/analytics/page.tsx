@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowDownRight, ArrowUpRight, ChartColumn, ChevronDown, ChevronUp, Clock, Coins, Crown, Globe, Layers, LineChart as LineIcon, Lock, MonitorSmartphone,
+  ArrowDownRight, ArrowUpRight, ChartColumn, ChevronDown, ChevronUp, Clock, Coins, Crown, Flame, Globe, Layers, LineChart as LineIcon, Lock, MonitorSmartphone,
   Package, ShoppingBag, Star, TrendingDown, TrendingUp, UserPlus, Wallet,
 } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +17,7 @@ import { msg } from "@/admin/i18n";
 import { useApi, useIsAdmin, useQueryParams } from "@/admin/lib/hooks";
 import { healthTone, seriesKeys, seriesValue, sinkParts, topWithRest } from "@/admin/lib/ops";
 import type { CoinAnalytics, SalesPeriod, Sellers, VipAnalytics, VipSource } from "@/admin/lib/types";
+import { ActiveTab } from "./active";
 import { CountriesTab } from "./countries";
 import { HoursTab } from "./hours";
 import { TabHead } from "./parts";
@@ -53,7 +54,7 @@ export default function AnalyticsPage() {
   const tab = get("tab", "coins");
   return (
     <div className="geo-page">
-      <PageHead title={t("Analytics")} sub={t("The coin economy, what sells, where players are, what they play on, when they play, VIP members")}>
+      <PageHead title={t("Analytics")} sub={t("The coin economy, what sells, where players are, what they play on, who plays the most, when they play, VIP members")}>
         <Link className="btn" href="/admin/metrics"><ChartColumn className="icon" aria-hidden />{t("Metrics")}</Link>
       </PageHead>
       <Tabs
@@ -64,6 +65,7 @@ export default function AnalyticsPage() {
           { id: "sellers", label: t("Best and worst sellers"), icon: ShoppingBag },
           { id: "countries", label: t("Players by country"), icon: Globe },
           { id: "platforms", label: t("Platforms"), icon: MonitorSmartphone },
+          { id: "active", label: t("Most active"), icon: Flame },
           { id: "hours", label: t("Peak hours"), icon: Clock },
           ...(admin ? [{ id: "vip", label: t("VIP members"), icon: Star }] : []),
         ]}
@@ -74,6 +76,8 @@ export default function AnalyticsPage() {
         <CountriesTab />
       ) : tab === "platforms" ? (
         <PlatformsTab />
+      ) : tab === "active" ? (
+        <ActiveTab />
       ) : tab === "hours" ? (
         <HoursTab />
       ) : tab === "vip" ? (

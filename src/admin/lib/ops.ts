@@ -1,7 +1,7 @@
 // The operations pages' plain functions: settings checked as the server
 // checks them, time zones, the calendar's month and clashes, date ranges
 // for the exports, and the coin economy's series.
-import type { CalendarItem, CoinDay, CoinHealth, Maintenance, Setting, SettingValue } from "./types";
+import type { ActivePlayer, CalendarItem, CoinDay, CoinHealth, Maintenance, Setting, SettingValue } from "./types";
 
 // --------------------------------------------------------------- settings
 
@@ -259,3 +259,43 @@ export const maintenanceOver = (m: Maintenance, now: number) =>
 /** The stop to announce: planned, due, or under way (not over). */
 export const maintenanceAhead = (list: Maintenance[] | undefined, now: number) =>
   list?.find((m) => m.status === "scheduled" || m.status === "due" || (m.status === "started" && !maintenanceOver(m, now)));
+
+// ------------------------------------------------------ the most active
+
+/** What the list of the most active players is ordered by. */
+export const ACTIVE_SORTS = ["games", "rated", "win", "days", "hours", "last_game", "name"] as const;
+export type ActiveSort = (typeof ACTIVE_SORTS)[number];
+
+/** The share of their games a player won, in percent (null without a game). */
+export const winShare = (p: Pick<ActivePlayer, "games" | "wins">): number | null => (p.games > 0 ? (p.wins * 100) / p.games : null);
+
+/** What a player is ordered by under `key`: a number or a name; null when
+ * they have none (no game to have won or to date, no hours kept). */
+function activeValue(p: ActivePlayer, key: ActiveSort): number | string | null {
+  switch (key) {
+    case "games": return p.games;
+    case "rated": return p.rated_games;
+    case "win": return winShare(p);
+    case "days": return p.days_active;
+    case "hours": return p.hours_online ?? null;
+    case "last_game": return p.last_game_at;
+    case "name": return p.username.toLowerCase();
+  }
+}
+
+/**
+ * The most active players in another order: by `key`, the most first (the
+ * names from A), or the other way round with `reversed`. Those with
+ * nothing to order by come last either way, and players level with each
+ * other stay as the server sent them (the most games first).
+ */
+export function sortActive(players: ActivePlayer[], key: ActiveSort, reversed: boolean): ActivePlayer[] {
+  // Numbers from the most, names from A, unless reversed.
+  const up = (key === "name") !== reversed;
+  return [...players].sort((a, b) => {
+    const [x, y] = [activeValue(a, key), activeValue(b, key)];
+    if (x === null || y === null) return Number(x === null) - Number(y === null);
+    const d = typeof x === "string" || typeof y === "string" ? String(x).localeCompare(String(y)) : x - y;
+    return up ? d : -d;
+  });
+}

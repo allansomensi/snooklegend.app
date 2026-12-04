@@ -122,6 +122,18 @@ export function PlatformBadge({ client, short = false }: { client?: ClientInfo |
   );
 }
 
+/** Platforms as badges, one each, in the order given (nothing for none). */
+export function PlatformBadges({ platforms }: { platforms: PlatformId[] }) {
+  const words = usePlatformWords();
+  return (
+    <span className="badges">
+      {platforms.map((p) => (
+        <Badge key={p} kind={p === "unknown" ? "" : "info"} icon={platformIcon(p)}>{words.platform(p)}</Badge>
+      ))}
+    </span>
+  );
+}
+
 /** A game's name: its platform and how it was installed ("Windows ·
  * Microsoft Store"; the platform alone when the game didn't say how). */
 export function useClientName() {

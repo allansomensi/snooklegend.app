@@ -288,8 +288,9 @@ export function Kpi({ label, value, sub, icon: Icon, tone = "", href, delta, spa
 }
 
 /** A column's heading: its text, or a node with the text a phone shows
- * beside each value (`text`) and its classes ("num"). */
-export type Header = string | { label: ReactNode; text?: string; cls?: string };
+ * beside each value (`text`), its classes ("num") and, in a table that can
+ * be ordered by its columns, how this one orders it now (`sort`). */
+export type Header = string | { label: ReactNode; text?: string; cls?: string; sort?: "ascending" | "descending" | "none" };
 
 /**
  * A table. On a phone (globals.css, `table.data.cards`) each row becomes a
@@ -315,7 +316,7 @@ export function DataTable({ headers, children, className, cards = true, lead = 1
       <table className={["data", cards ? "cards" : "", className].filter(Boolean).join(" ")} data-lead={cards ? lead : undefined} style={cards ? labels : undefined}>
         <thead>
           <tr>
-            {headers.map((h, k) => (typeof h === "string" ? <th key={k}>{h}</th> : <th key={k} className={h.cls || ""}>{h.label}</th>))}
+            {headers.map((h, k) => (typeof h === "string" ? <th key={k}>{h}</th> : <th key={k} className={h.cls || ""} aria-sort={h.sort}>{h.label}</th>))}
           </tr>
         </thead>
         <tbody>{children}</tbody>

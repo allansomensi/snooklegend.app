@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   checkSetting, clashes, prizeSplit, countdownParts, exportRange, heatLevel, itemsOnDay, monthGrid, offsetLabel, sameValue, seriesKeys, seriesValue,
-  sinkParts, toDateInput, topWithRest, weekOrder, zoneOffset,
+  sinkParts, sortActive, toDateInput, topWithRest, weekOrder, winShare, zoneOffset,
 } from "./ops";
-import type { CalendarItem, CoinDay } from "./types";
+import type { ActivePlayer, CalendarItem, CoinDay } from "./types";
 
 describe("a setting typed in", () => {
   it("is a whole number within its range", () => {
@@ -182,5 +182,51 @@ describe("a tournament's prizes", () => {
   it("follow the champion's share", () => {
     expect(prizeSplit(1000, 5000, 70)).toEqual([4200, 1800]);
     expect(prizeSplit(900, 0, 100)).toEqual([900, 0]);
+  });
+});
+
+describe("the most active players", () => {
+  const player = (username: string, games: number, wins: number, more: Partial<ActivePlayer> = {}): ActivePlayer => ({
+    username, country: "BR", role: "player", online: false, games, rated_games: 0, wins, days_active: 1,
+    last_game_at: games ? 1000 + games : null, last_seen: 2000, platforms: [], ...more,
+  });
+  // As the server sends them: the most games first.
+  const list = [
+    player("Zeca", 40, 10, { rated_games: 30, days_active: 7, hours_online: 12 }),
+    player("ana", 20, 15, { rated_games: 5, days_active: 3, hours_online: 30 }),
+    player("bia", 20, 5, { rated_games: 5, days_active: 6 }),
+    player("caio", 0, 0, { days_active: 5, hours_online: 2 }),
+  ];
+  const names = (key: Parameters<typeof sortActive>[1], reversed = false) => sortActive(list, key, reversed).map((p) => p.username);
+
+  it("have the share of their games they won", () => {
+    expect(winShare({ games: 20, wins: 15 })).toBe(75);
+    expect(winShare({ games: 3, wins: 0 })).toBe(0);
+    expect(winShare({ games: 0, wins: 0 })).toBeNull();
+  });
+
+  it("are ordered by a number, the most first, the level ones as the server sent them", () => {
+    expect(names("games")).toEqual(["Zeca", "ana", "bia", "caio"]);
+    expect(names("rated")).toEqual(["Zeca", "ana", "bia", "caio"]);
+    expect(names("days")).toEqual(["Zeca", "bia", "caio", "ana"]);
+    expect(names("games", true)).toEqual(["caio", "ana", "bia", "Zeca"]);
+  });
+
+  it("keep those with nothing to order by last, either way", () => {
+    expect(names("win")).toEqual(["ana", "Zeca", "bia", "caio"]);
+    expect(names("win", true)).toEqual(["Zeca", "bia", "ana", "caio"]);
+    expect(names("hours")).toEqual(["ana", "Zeca", "caio", "bia"]);
+    expect(names("hours", true)).toEqual(["caio", "Zeca", "ana", "bia"]);
+    expect(names("last_game")).toEqual(["Zeca", "ana", "bia", "caio"]);
+  });
+
+  it("are ordered by name from A, whatever the case", () => {
+    expect(names("name")).toEqual(["ana", "bia", "caio", "Zeca"]);
+    expect(names("name", true)).toEqual(["Zeca", "caio", "bia", "ana"]);
+  });
+
+  it("leave the server's list as it was", () => {
+    sortActive(list, "name", false);
+    expect(list.map((p) => p.username)).toEqual(["Zeca", "ana", "bia", "caio"]);
   });
 });

@@ -9,6 +9,14 @@
 // ranking is made up: a player in every league, most of them below their
 // best rating (the league stays), bob in his first ten games, and a line
 // without `peak`, as a server before 0.14.4 sends them all.
+//
+// And two of the staff API's answers, to whoever asks (no sign-in here), to
+// work on the portal's list of the most active players (Analytics → Most
+// active): GET /admin/api/me and GET /admin/api/analytics/active. The
+// players are made up. To open the portal with them, give the tab any
+// session in the browser's console and load /admin/analytics?tab=active:
+//
+//     sessionStorage.setItem("snook-legend-admin", "mock")
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
@@ -53,13 +61,77 @@ function answer(path) {
   return null;
 }
 
+/** How long the game server keeps who was online in which hour, in days. */
+const HOURS_DAYS = 7;
+
+/**
+ * The staff's list of the most active players of the last `days` days, as
+ * the game server (0.14.4) answers it: made-up accounts, the most games
+ * first, `limit` of them; their hours online only over a period the server
+ * keeps them for.
+ */
+function mostActive(days, limit) {
+  const now = Math.floor(Date.now() / 1000);
+  const names = [
+    "fumiko", "diego", "hans", "carla", "gustavo", "emma", "ines", "ana", "otto", "lola", "tito", "nina", "bob", "wei", "sofia", "mateus",
+    "priya", "lucas", "olga", "kenji", "rafa", "zoe", "ivan", "dora", "paulo", "mia", "noor", "leo", "yara", "theo", "lia", "omar",
+    "bruna", "hugo", "aiko", "caio", "elif", "joao", "kira", "nuno", "rosa", "sven", "tais", "ugo", "vera", "will", "xica", "yuri",
+    "alba", "beto", "cleo", "davi", "enzo", "flor", "gael", "hana", "igor", "jade", "kaue", "lara", "milo", "nara", "oto", "pia",
+  ];
+  const countries = ["JP", "AR", "DE", "ES", "BR", "US", "PT", "BR", "AT", "MX", "CL", "UY", "PT", "CN", "BR", "BR", "IN", "BR", ""];
+  const sets = [["windows"], ["android"], ["windows", "android"], ["linux"], ["windows"], ["macos"], ["android"], ["windows", "linux", "android"], []];
+  const players = names.map((username, k) => {
+    // The busiest play some thirteen games a day; the last only sign in.
+    const games = Math.max(0, Math.round((days * 13) / (1 + k * 0.45)) - (k > 48 ? 3 : 0));
+    const days_active = Math.min(days, Math.max(1, Math.ceil(games / 14), Math.round(days * (0.25 + ((k * 7) % 10) / 13))));
+    return {
+      username,
+      country: countries[k % countries.length],
+      role: username === "bob" ? "admin" : username === "ines" ? "moderator" : "player",
+      online: k % 9 === 1,
+      games,
+      rated_games: Math.round(games * (0.35 + ((k * 3) % 7) / 12)),
+      wins: Math.round(games * (0.3 + ((k * 5) % 9) / 20)),
+      days_active,
+      ...(days <= HOURS_DAYS ? { hours_online: Math.min(days_active * 9, Math.round(games * 0.4) + days_active + (k % 4)) } : {}),
+      last_game_at: games ? now - 600 - k * 5400 - (k % 5) * 977 : null,
+      last_seen: now - 300 - k * 4000,
+      platforms: sets[k % sets.length],
+    };
+  });
+  players.sort((a, b) => b.games - a.games || b.days_active - a.days_active);
+  const first = Math.floor(now / 86400) - (days - 1);
+  return { days, since: first * 86400, hours_days: HOURS_DAYS, total: 148 + days * 3, players: players.slice(0, limit) };
+}
+
+/** The staff API's answers this stand-in has (see the top of the file). */
+function staffAnswer(path, query) {
+  if (path === "/admin/api/me") return { username: "staff", role: "admin", avatar: "" };
+  if (path === "/admin/api/analytics/active") {
+    const whole = (v, fallback, most) => Math.min(most, Math.max(1, Math.floor(Number(v)) || fallback));
+    return mostActive(whole(query.get("days"), 7, 90), whole(query.get("limit"), 50, 200));
+  }
+  return null;
+}
+
 createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
-  const body = answer(url.pathname);
+  const staff = url.pathname.startsWith("/admin/api/");
+  const cors = {
+    "access-control-allow-origin": "*",
+    // The portal sends its session in a header, so the browser asks first.
+    ...(staff ? { "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "GET, POST, DELETE" } : {}),
+  };
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, cors);
+    res.end();
+    return;
+  }
+  const body = staff ? staffAnswer(url.pathname, url.searchParams) : answer(url.pathname);
   res.writeHead(body ? 200 : 404, {
     "content-type": "application/json",
-    "access-control-allow-origin": "*",
-    "cache-control": "public, max-age=60",
+    ...cors,
+    "cache-control": staff ? "no-store" : "public, max-age=60",
   });
   res.end(JSON.stringify(body ?? { error: "not found" }));
 }).listen(port, () => console.log(`mock API on http://localhost:${port}`));
