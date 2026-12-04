@@ -17,6 +17,11 @@ export const OG_SIZE = { width: 1200, height: 630 };
 /** Kept an hour by browsers and the CDN, and served stale for a day while made again. */
 export const CARD_CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" };
 
+/** No picture at this address: a 404 the CDN keeps a minute. */
+export function noCard(): Response {
+  return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=0, s-maxage=60" } });
+}
+
 /**
  * A picture of public/ (`src`: its address on the site) as a PNG data URL
  * (the picture drawer can't read WebP; sharp, which Next.js brings for its
@@ -39,7 +44,7 @@ async function pictureData(src: string | null): Promise<string | null> {
 export async function playerCard(locale: Locale, raw: string): Promise<Response> {
   const p = await loadPlayer(nameParam(raw)).catch(() => undefined);
   // No such player: no picture. The server didn't answer: the game's own, a minute.
-  if (p === null) return new Response(null, { status: 404 });
+  if (p === null) return noCard();
   if (p === undefined) return Response.redirect(new URL("/og.jpg", SITE_URL), 307);
   const d = getDict(locale);
   const t = d.player;
@@ -53,7 +58,7 @@ export async function playerCard(locale: Locale, raw: string): Promise<Response>
     main.games > 0 ? pictureData(leagueEmblem(main.tier)) : null,
   ]);
   const name = p.username;
-  const facts = [fmt(t.level, { n: p.level }), ...(main.games > 0 ? [fmt(t.record, { wins: main.wins, losses: main.games - main.wins })] : [])];
+  const facts = [fmt(t.level, { n: p.level }), ...(main.games > 0 ? [fmt(t.record, { wins: main.wins, losses: Math.max(0, main.games - main.wins) })] : [])];
 
   return new ImageResponse(
     (

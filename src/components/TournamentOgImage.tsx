@@ -6,14 +6,14 @@ import { ImageResponse } from "next/og";
 import { fmt, getDict, type Locale } from "@/i18n";
 import { formatNumber } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
-import { CARD_CACHE, OG_SIZE } from "./PlayerOgImage";
+import { CARD_CACHE, noCard, OG_SIZE } from "./PlayerOgImage";
 import { loadTournament } from "./TournamentRoute";
 
 /** The card of the tournament numbered in the address (a 404 for no such tournament). */
 export async function tournamentCard(locale: Locale, raw: string): Promise<Response> {
   const x = await loadTournament(raw).catch(() => undefined);
   // No such tournament: no picture. The server didn't answer: the game's own, a minute.
-  if (x === null) return new Response(null, { status: 404 });
+  if (x === null) return noCard();
   if (x === undefined) return Response.redirect(new URL("/og.jpg", SITE_URL), 307);
   const d = getDict(locale);
   const t = d.tournaments;

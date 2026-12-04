@@ -1,3 +1,4 @@
+import { BUILDING } from "./api";
 import { ASSETS, REPO } from "./site";
 
 export type AssetInfo = { size: number; sha256?: string };
@@ -34,9 +35,14 @@ type GhRelease = { tag_name: string; name: string; published_at: string; html_ur
 
 let cached: Promise<ReleaseInfo> | null = null;
 
-/** The latest release, read from GitHub once per build. */
+/**
+ * The latest release, read from GitHub once per build (and once per server
+ * that makes pages afterwards). A failure is kept only while building: a
+ * running site asks again for the next page it makes.
+ */
 export function getLatestRelease(): Promise<ReleaseInfo> {
   cached ??= fetchLatest().catch((err) => {
+    if (!BUILDING) cached = null;
     console.warn(`[release] using the fallback release: ${err instanceof Error ? err.message : err}`);
     return FALLBACK_RELEASE;
   });

@@ -1,7 +1,7 @@
 // A stand-in for the game server's public API, serving the test fixtures
 // (src/lib/fixtures), to work on the site's pages without the server:
 //
-//     node scripts/mock-api.mjs            # on http://localhost:7878
+//     node scripts/mock-api.mjs            # on http://localhost:7878 (this machine only)
 //     NEXT_PUBLIC_API_URL=http://localhost:7878 npm run dev
 //
 // Players: ana (VIP) and bob; tournaments 42 (a finished knockout), 43 (an
@@ -19,6 +19,12 @@
 //     sessionStorage.setItem("snook-legend-admin", "mock")
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+
+// For developing only: it answers the staff API to anyone, so never where the site is served.
+if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+  console.error("mock API: not started (a production environment)");
+  process.exit(1);
+}
 
 const dir = new URL("../src/lib/fixtures/", import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
@@ -114,7 +120,8 @@ function staffAnswer(path, query) {
   return null;
 }
 
-createServer((req, res) => {
+/** A request's answer (throws on an address that can't be read). */
+function respond(req, res) {
   const url = new URL(req.url, "http://localhost");
   const staff = url.pathname.startsWith("/admin/api/");
   const cors = {
@@ -134,4 +141,14 @@ createServer((req, res) => {
     "cache-control": staff ? "no-store" : "public, max-age=60",
   });
   res.end(JSON.stringify(body ?? { error: "not found" }));
-}).listen(port, () => console.log(`mock API on http://localhost:${port}`));
+}
+
+createServer((req, res) => {
+  try {
+    respond(req, res);
+  } catch {
+    // A malformed address (`/api/players/%zz`, `//`).
+    res.writeHead(400, { "content-type": "application/json", "access-control-allow-origin": "*" });
+    res.end(JSON.stringify({ error: "bad request" }));
+  }
+}).listen(port, "127.0.0.1", () => console.log(`mock API on http://localhost:${port}`));

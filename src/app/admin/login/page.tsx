@@ -10,6 +10,7 @@ import { Spinner } from "@/admin/components/ui/bits";
 import { LANGS, type Lang } from "@/admin/i18n";
 import { api, ApiError } from "@/admin/lib/api";
 import { useSession } from "@/admin/lib/hooks";
+import { safeNext } from "@/admin/lib/nav";
 import { installedApp, session } from "@/admin/lib/session";
 import "@/admin/styles/security.css";
 
@@ -19,11 +20,6 @@ export default function LoginPage() {
       <Login />
     </Suspense>
   );
-}
-
-/** Where to go after signing in: a page of the portal only. */
-function safeNext(next: string | null) {
-  return next && next.startsWith("/admin/") && !next.startsWith("/admin/login") ? next : "/admin/dashboard";
 }
 
 const noSubscription = () => () => {};
@@ -76,12 +72,11 @@ function Login() {
   const user = useRef<HTMLInputElement>(null);
   const pass = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
-  const next = safeNext(params.get("next"));
 
   // Already signed in (another tab of this session): straight in.
   useEffect(() => {
-    if (token) router.replace(next);
-  }, [token, next, router]);
+    if (token) router.replace(safeNext(params.get("next"), location.origin));
+  }, [token, params, router]);
   useEffect(() => {
     user.current?.focus();
   }, []);

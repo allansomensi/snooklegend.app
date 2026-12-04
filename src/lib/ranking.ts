@@ -5,6 +5,7 @@
 
 import { apiBase } from "@/admin/lib/config";
 import { LOCALE_INFO, type Locale } from "@/i18n";
+import { num, numOrNull } from "./api";
 import { ELO } from "./rating";
 
 export const RULES = ["brazilian", "official"] as const;
@@ -126,15 +127,24 @@ export function winRate(e: Pick<RankingEntry, "wins" | "games">): number {
   return e.games > 0 ? Math.floor((e.wins * 100) / e.games) : 0;
 }
 
-/** Reads the server's answer, keeping only well-formed lines. */
+/**
+ * Reads the server's answer, keeping only well-formed lines. Their games,
+ * wins and peak are numbers or left out (0, 0, none): anything else would
+ * make a league or a win rate of NaN.
+ */
 export function parseRanking(data: unknown): RankingEntry[] {
   if (!Array.isArray(data)) return [];
-  return data.filter(
-    (e): e is RankingEntry =>
-      typeof e === "object" &&
-      e !== null &&
-      typeof (e as RankingEntry).username === "string" &&
-      typeof (e as RankingEntry).rating === "number" &&
-      typeof (e as RankingEntry).rank === "number",
-  );
+  return data
+    .filter(
+      (e): e is RankingEntry =>
+        typeof e === "object" &&
+        e !== null &&
+        typeof (e as RankingEntry).username === "string" &&
+        typeof (e as RankingEntry).rating === "number" &&
+        typeof (e as RankingEntry).rank === "number",
+    )
+    .map(({ peak, ...e }) => {
+      const best = numOrNull(peak);
+      return { ...e, games: num(e.games), wins: num(e.wins), ...(best === null ? {} : { peak: best }) };
+    });
 }

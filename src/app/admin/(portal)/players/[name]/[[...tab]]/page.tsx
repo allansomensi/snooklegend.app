@@ -43,7 +43,12 @@ type TabId = (typeof TABS)[number]["id"];
 
 export default function PlayerPage({ params }: { params: Promise<{ name: string; tab?: string[] }> }) {
   const { name: raw, tab: rest } = use(params);
-  const name = decodeURIComponent(raw);
+  let name = raw;
+  try {
+    name = decodeURIComponent(raw);
+  } catch {
+    // Not well encoded (`%`): the name as it came.
+  }
   const asked = rest?.[0] || "overview";
   const tab: TabId = TABS.some((x) => x.id === asked) ? (asked as TabId) : "overview";
   const detail = useApi<UserDetail>("/users/" + seg(name));

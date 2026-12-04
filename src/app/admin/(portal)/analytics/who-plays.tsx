@@ -44,7 +44,7 @@ export function WhoPlaysWhere({ settled = true }: { settled?: boolean }) {
   useEffect(() => {
     if (!settled || shown.current) return;
     shown.current = true;
-    if (decodeURIComponent(location.hash.slice(1)) === WHO_ID) section.current?.scrollIntoView({ block: "start" });
+    if (location.hash === "#" + WHO_ID) section.current?.scrollIntoView({ block: "start" });
   }, [settled]);
   const q = get("q");
   const platform = (KNOWN as string[]).includes(get("platform")) ? (get("platform") as PlatformId) : "";
@@ -52,7 +52,8 @@ export function WhoPlaysWhere({ settled = true }: { settled?: boolean }) {
   const multiPlatform = get("multi_platform") === "1";
   const multiChannel = get("multi_channel") === "1";
   const sort = SORTS.some(([v]) => v === get("sort")) ? get("sort") : "last_seen";
-  const pageNo = Math.max(0, Number(get("page")) || 0);
+  const asked = Math.floor(Number(get("page")));
+  const pageNo = Number.isFinite(asked) && asked > 0 ? asked : 0;
   const params = new URLSearchParams({ q, sort, page: String(pageNo) });
   if (platform) params.set("platform", platform);
   if (channel) params.set("channel", channel);

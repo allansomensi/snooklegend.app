@@ -27,7 +27,16 @@ const nextConfig: NextConfig = {
     // they're kept a week, and used a month longer while checked again.
     const pictures = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }];
     return [
-      { source: "/:path*", headers: [...common, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
+      {
+        source: "/:path*",
+        headers: [...common, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Frame-Options", value: "DENY" }],
+      },
+      {
+        // The website's pages, never in a frame. The staff portal's whole
+        // policy, this included, is set for each page in src/proxy.ts.
+        source: "/((?!admin(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }],
+      },
       { source: "/:dir(shots|art|avatars|opponents|brand|leagues)/:file*", headers: pictures },
       { source: "/:file(og\\.jpg|flags\\.png)", headers: pictures },
       {

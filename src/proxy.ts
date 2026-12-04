@@ -39,14 +39,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    {
-      // The staff portal only: the website is prerendered and needs none.
-      source: "/admin/:path*",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  // The staff portal only (prefetches too: a request can't opt out of the
+  // policy with a header): the website is prerendered and needs none.
+  matcher: ["/admin/:path*"],
 };

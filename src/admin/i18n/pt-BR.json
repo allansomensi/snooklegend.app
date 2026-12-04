@@ -301,6 +301,7 @@
  "Called off": "Cancelado",
  "Called {pocket}": "Cantou a {pocket}",
  "Can't be given nor put up for auction": "Não pode ser presenteado nem leiloado",
+ "This portal isn't set up: the game server's address is missing. Tell an administrator.": "Este portal não está configurado: falta o endereço do servidor do jogo. Avise um administrador.",
  "Can't reach the server. Check the connection and try again.": "Não foi possível falar com o servidor. Verifique a conexão e tente de novo.",
  "Cancel": "Cancelar",
  "Card (Stripe)": "Cartão (Stripe)",

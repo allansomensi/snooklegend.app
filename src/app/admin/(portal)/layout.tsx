@@ -6,7 +6,7 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { Shell } from "@/admin/components/shell/shell";
 import { Btn, ErrorPage, PageLoading, Spinner } from "@/admin/components/ui/bits";
-import { api, ApiError, resumeWithDevice } from "@/admin/lib/api";
+import { api, ApiError, resumeWithDevice, signOutHere } from "@/admin/lib/api";
 import { useSession } from "@/admin/lib/hooks";
 import { session } from "@/admin/lib/session";
 import type { Me } from "@/admin/lib/types";
@@ -73,7 +73,7 @@ function Gate({ children }: { children: ReactNode }) {
     return (
       <div className="login">
         <ErrorPage error={failure} onRetry={() => { setFailure(null); setAttempt((n) => n + 1); }} />
-        <Btn label={t("Sign out")} kind="ghost" onClick={() => session.end(null)} />
+        <Btn label={t("Sign out")} kind="ghost" onClick={() => void signOutHere()} />
       </div>
     );
   }

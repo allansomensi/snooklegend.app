@@ -91,6 +91,16 @@ describe("ranking", () => {
     expect(parseRanking({ error: true })).toEqual([]);
   });
 
+  it("reads a line's games, wins and peak as numbers, whatever was sent", () => {
+    const [e] = parseRanking([{ rank: 1, username: "ana", rating: 1700, peak: "1900", games: null, wins: {}, country: "BR" }]);
+    expect(e).toEqual({ rank: 1, username: "ana", rating: 1700, games: 0, wins: 0, country: "BR" });
+    expect(leagueOf(e).key).toBe("amateur_2");
+    expect(winRate(e)).toBe(0);
+    const [f] = parseRanking([{ rank: 2, username: "bob", rating: 1700, peak: 1e999, games: 40, wins: 20 }]);
+    expect(f.peak).toBeUndefined();
+    expect(leagueOf(f).key).toBe("skilled_2");
+  });
+
   it("has a page in each language", () => {
     expect(rankingPath("en")).toBe("/ranking/");
     expect(rankingPath("pt")).toBe("/pt/ranking/");

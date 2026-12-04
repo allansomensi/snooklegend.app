@@ -64,3 +64,22 @@ export const navItemsFor = (role: Role | undefined) => navFor(role).filter((n): 
 
 /** The section a path belongs to ("/admin/players/ana" → "players"). */
 export const sectionOf = (pathname: string) => pathname.split("/").filter(Boolean)[1] || "dashboard";
+
+/**
+ * Where to go after signing in (the sign-in page's `next`): a page of the
+ * portal on this site (`origin`), as the address reads once normalised;
+ * anything else is the dashboard.
+ */
+export function safeNext(next: string | null, origin: string): string {
+  const home = "/admin/dashboard";
+  if (!next) return home;
+  let url: URL;
+  try {
+    url = new URL(next, origin);
+  } catch {
+    return home;
+  }
+  const path = url.pathname;
+  const inside = url.origin === origin && path.startsWith("/admin/") && !path.startsWith("/admin/login");
+  return inside && !path.includes("//") && !path.split("/").includes("..") ? path + url.search + url.hash : home;
+}

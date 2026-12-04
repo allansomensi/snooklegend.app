@@ -41,14 +41,15 @@ const ORDERS: Record<ActiveSort, string> = {
 export function ActiveTab() {
   const { t, tf } = useLocale();
   const { get, set } = useQueryParams();
-  const days = PERIODS.includes(Number(get("days"))) ? Number(get("days")) : 7;
+  // Its own name in the address: the Coins tab's `days` is another period.
+  const days = PERIODS.includes(Number(get("period"))) ? Number(get("period")) : 7;
   const q = useApi<ActivePlayers>(`/analytics/active?days=${days}&limit=${ASKED}`, { placeholderData: (prev) => prev, refetchInterval: 60000 });
   // A game server before 0.14.4 has no such list.
   const older = q.data === undefined && q.error instanceof ApiError && q.error.status === 404;
   return (
     <div className="stack">
       <TabHead title={t("The most active players")} sub={t("The accounts that played against another player or signed in during the period, the most games first")}>
-        <Segmented<string> name={t("Period")} value={String(days)} onChange={(v) => set({ days: v === "7" ? null : v })}
+        <Segmented<string> name={t("Period")} value={String(days)} onChange={(v) => set({ period: v === "7" ? null : v })}
           options={PERIODS.map((n) => [String(n), tf("{n} days", { n })])} />
         {q.data ? <Updated at={q.dataUpdatedAt} onRefresh={() => void q.refetch()} /> : null}
       </TabHead>
@@ -143,7 +144,7 @@ function ActiveList({ d, stale }: { d: ActivePlayers; stale: boolean }) {
         <span>
           {t("Games are those of one player against another that ended in the period: casual, rated, in tournaments and by correspondence. Doubles and games against the computer or the clock are not counted. Days active are the days the account signed in to the game; the period is whole days in UTC, today included.")}
           {" "}
-          {hours
+          {hours || d.days <= d.hours_days
             ? t("Hours online are the hours of the clock in which the account was online, not the time played: five minutes in an hour count as that hour.")
             : tf("Hours online are kept for {n} days: they show over a period no longer than that.", { n: fmtNum(d.hours_days) })}
         </span>

@@ -29,6 +29,18 @@ export interface ApiOptions {
 /** The sign-in's own requests: a 401 there is a wrong password or code. */
 const SIGN_IN = new Set(["/login", "/login/code", "/login/device"]);
 
+/** The staff API's address for `path`. A portal built without the game
+ * server's address says so, and sends nothing. */
+function staffApi(path: string): string {
+  let base: string;
+  try {
+    base = apiBase();
+  } catch {
+    throw new ApiError(words.t("This portal isn't set up: the game server's address is missing. Tell an administrator."), 0);
+  }
+  return base + "/admin/api" + path;
+}
+
 let resuming: Promise<boolean> | null = null;
 
 /** Trades the device kept signed in for a new session (one request at a
@@ -40,7 +52,7 @@ export function resumeWithDevice(): Promise<boolean> {
   if (!device) return Promise.resolve(false);
   resuming = (async () => {
     try {
-      const res = await fetch(apiBase() + "/admin/api/login/device", {
+      const res = await fetch(staffApi("/login/device"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ device: device.token }),
@@ -90,9 +102,10 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
 async function request<T>(path: string, options: ApiOptions, mayResume: boolean): Promise<T> {
   const { t, tf } = words;
   const token = session.token();
+  const url = staffApi(path);
   let res: Response;
   try {
-    res = await fetch(apiBase() + "/admin/api" + path, {
+    res = await fetch(url, {
       method: options.method || "GET",
       headers: {
         "Content-Type": "application/json",
@@ -136,9 +149,10 @@ async function request<T>(path: string, options: ApiOptions, mayResume: boolean)
 export async function apiFile(path: string, signal?: AbortSignal, mayResume = true): Promise<Blob> {
   const { t, tf } = words;
   const token = session.token();
+  const url = staffApi(path);
   let res: Response;
   try {
-    res = await fetch(apiBase() + "/admin/api" + path, {
+    res = await fetch(url, {
       headers: token ? { Authorization: "Bearer " + token } : {},
       cache: "no-store",
       credentials: "omit",
