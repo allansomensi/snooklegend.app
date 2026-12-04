@@ -49,11 +49,11 @@ export type Tier = {
   color: string;
 };
 
-const AMATEUR = "#f5a86b";
+const AMATEUR = "#dbb091";
 const SKILLED = "#6be694";
 const PROFESSIONAL = "#70b8ff";
 const MASTER = "#cc99ff";
-const GRANDMASTER = "#ff7566";
+const GRANDMASTER = "#ff9c33";
 
 /** The leagues, lowest first. */
 export const TIERS: readonly Tier[] = [
