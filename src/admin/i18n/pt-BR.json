@@ -1906,6 +1906,7 @@
  "Too many attempts. Wait a few minutes.": "Tentativas demais. Espere alguns minutos.",
  "Too many events are running or coming. Call some off first.": "Há eventos demais em andamento ou agendados. Cancele alguns antes.",
  "Too many wrong codes. Wait a few minutes and try again.": "Códigos errados demais. Espere alguns minutos e tente de novo.",
+ "Too many wrong codes today. Try again tomorrow.": "Códigos errados demais hoje. Tente de novo amanhã.",
  "Top countries": "Principais países",
  "Top country": "País líder",
  "Top {n}": "Top {n}",

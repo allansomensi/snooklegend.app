@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { siteCsp } from "./src/lib/csp";
 
 // One app on Vercel: the website (/, /pt/, /es/…, prerendered at build time
 // and served from the CDN) and the staff portal (/admin, rendered per
@@ -32,10 +33,10 @@ const nextConfig: NextConfig = {
         headers: [...common, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Frame-Options", value: "DENY" }],
       },
       {
-        // The website's pages, never in a frame. The staff portal's whole
-        // policy, this included, is set for each page in src/proxy.ts.
+        // The website's pages: their Content Security Policy (src/lib/csp.ts).
+        // The staff portal's is set for each page in src/proxy.ts, never both.
         source: "/((?!admin(?:/|$)).*)",
-        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }],
+        headers: [{ key: "Content-Security-Policy", value: siteCsp() }],
       },
       { source: "/:dir(shots|art|avatars|opponents|brand|leagues)/:file*", headers: pictures },
       { source: "/:file(og\\.jpg|flags\\.png)", headers: pictures },

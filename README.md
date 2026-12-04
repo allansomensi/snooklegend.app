@@ -104,8 +104,13 @@ Rust, on Render) from the browser.
 - **Security:** `src/proxy.ts` gives every `/admin` page a strict Content
   Security Policy with a fresh nonce (only the portal's own scripts run; the
   only server it talks to is the API); `next.config.ts` adds the other headers
-  (no frames, no referrer, never in a search engine). The website's pages are
-  untouched: prerendered, served from the CDN.
+  (no frames, no referrer, never in a search engine). The website's pages,
+  prerendered and served from the CDN, have a policy of their own
+  (`src/lib/csp.ts`, set in `next.config.ts`, never on `/admin`), a second
+  barrier around the device token kept in the same origin's `localStorage`: no
+  nonce, so inline scripts run, but scripts, styles, pictures and fonts come
+  only from the site, and the browser talks only to the site, the API and
+  GitHub's API.
 - **Languages:** Português (Brasil), English and Español. English is the key:
   every text goes through `t("…")`, `tf("…", {…})`, `tn(n, "…", "…")` or
   `msg("…")`; `src/admin/i18n/pt-BR.json` and `es.json` hold the translations,
