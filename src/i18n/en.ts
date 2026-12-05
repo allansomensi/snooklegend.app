@@ -33,9 +33,10 @@ const en = {
     language: "Language",
     skip: "Skip to content",
     github: "Source code on GitHub",
+    android: "Android",
   },
   hero: {
-    badge: "Now in 27 languages",
+    badge: "New: twelve leagues to climb",
     eyebrow: "Free 8 ball pool game for PC",
     titleA: "Pool the way",
     titleB: "it's really played.",
@@ -46,9 +47,9 @@ const en = {
     allPlatforms: "All platforms",
     meta: "Version {version} · {size}",
     perks: ["Free", "Open source", "No account to play offline"],
-    mobileTitle: "Coming soon to Android",
+    mobileTitle: "On your phone?",
     mobileText:
-      "Snook Legend is coming to Google Play soon. For now it runs on Windows, macOS and Linux: send this page to yourself and install it when you're at your desk.",
+      "Snook Legend runs on Windows, macOS and Linux, and on Android in a test that is open now. Send this page to yourself and install it when you're at your desk.",
     share: "Send me the link",
     copied: "Link copied",
     scroll: "See more",
@@ -57,8 +58,8 @@ const en = {
   os: { windows: "Windows", mac: "macOS", linux: "Linux" },
   stats: [
     { value: "15", label: "computer opponents" },
-    { value: "24", label: "drills with stars" },
-    { value: "68", label: "achievements" },
+    { value: "12", label: "leagues to climb" },
+    { value: "74", label: "achievements" },
     { value: "27", label: "languages" },
     { value: "~20 MB", label: "a single small download" },
   ],
@@ -99,7 +100,7 @@ const en = {
       },
       online: {
         title: "A lounge full of players",
-        text: "Chat, Play now pairs you with someone at your level, invitations, open tables (public or with a password), friends and watching their games live.",
+        text: "Chat, Play now pairs you with someone at your level, invitations, open tables (public or with a password), friends, private messages and watching their games live.",
       },
       tournaments: {
         title: "Tournaments and daily games",
@@ -182,6 +183,18 @@ const en = {
       ["Viktor", "The Champion"],
     ] as [string, string][],
   },
+  leagues: {
+    kicker: "Leagues",
+    title: "Twelve leagues. Yours for good.",
+    sub: "Win rated games online and climb from Rookie to Legend. Your league comes from the highest rating you ever reached, so it never goes down and nothing is reset.",
+    points: [
+      "A ceremony, coins and an exclusive item for each new league",
+      "Your emblem and the colour of your name all over the game",
+      "A league for each set of rules, and the road of the leagues on your profile",
+    ],
+    from: "from {n}",
+    more: "How the rating and the leagues work",
+  },
   gallery: {
     kicker: "Screenshots",
     title: "See it in motion.",
@@ -192,15 +205,19 @@ const en = {
     open: "Open picture: {caption}",
     items: [
       "Line up the shot in a classic pool hall",
-      "Themed halls, like the beach bar at sunset",
+      "Themed halls, like the beach bar",
       "The top view, with the aiming guide",
       "Raise the cue for jumps and massé",
-      "Fifteen opponents, each with a style",
       "The lounge: chat, invitations and Play now",
+      "The world ranking, with everyone's league",
+      "Your profile and the road of the leagues",
+      "Tournaments of 4, 8 or 16 players",
+      "Fifteen opponents, each with a style",
       "24 drills with up to three stars each",
-      "Both sets of rules, always at hand",
       "The main menu",
       "64 profile pictures to choose from",
+      "Both sets of rules, always at hand",
+      "A new league: its emblem, coins and item",
     ],
   },
   download: {
@@ -357,6 +374,10 @@ const en = {
       {
         q: "Is it open source? Can I help?",
         a: "Yes, under the MIT license. The source is on GitHub. Bug reports, ideas and translations are welcome: a translation of the game is a single text file.",
+      },
+      {
+        q: "Is there a version for phones?",
+        a: "Snook Legend is in testing on Android: join the test at snooklegend.app/android, install it from Google Play and play with the same account and ranking as on your computer. There's no iPhone version yet.",
       },
     ],
   },
@@ -752,9 +773,12 @@ const en = {
       { q: "Found a problem?", a: "Write to support@snooklegend.app with what happened and your phone's model: it goes straight to the developer." },
     ],
     thanks: "Thank you for helping a small independent game reach more players.",
-    mobileTitle: "Snook Legend is in testing on Android",
-    mobileText: "Be one of the first to play on your phone: join the test in a minute.",
     mobileButton: "Be a tester",
+    pillNew: "New",
+    pill: "Snook Legend on Android: the test is open",
+    homeText: "Snook Legend is on its way to Google Play, and you can play it on your phone today: join the test, install it from Google Play and keep it for 14 days. The same game, account and ranking as on your computer.",
+    homePoints: ["Free, in a minute", "Your account and ranking come along", "Help the game reach Google Play"],
+    shotAlt: "Snook Legend on an Android phone, with the touch controls",
   },
   account: {
     reset: {

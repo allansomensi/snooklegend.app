@@ -2,6 +2,7 @@ import { getDict, LOCALE_INFO, type Locale } from "@/i18n";
 import { getLatestRelease } from "@/lib/release";
 import { homeGraph } from "@/lib/structured-data";
 import { DownloadSection } from "./DownloadSection";
+import { AndroidTest } from "./AndroidTest";
 import { Faq } from "./Faq";
 import { Features } from "./Features";
 import { FinalCta } from "./FinalCta";
@@ -10,6 +11,7 @@ import { Gallery } from "./Gallery";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
 import { JsonLd } from "./JsonLd";
+import { Leagues } from "./Leagues";
 import { Opponents } from "./Opponents";
 import { PlaySection } from "./PlaySection";
 import { PlatformProvider } from "./PlatformProvider";
@@ -30,11 +32,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
       <JsonLd data={homeGraph(locale, release)} />
       <Header t={{ nav: t.nav, hero: t.hero, os: t.os }} locale={locale} />
       <main id="main">
-        <Hero t={t} locale={htmlLang} shotsDir={shotsDir} />
+        <Hero t={t} locale={htmlLang} site={locale} shotsDir={shotsDir} />
         <Stats t={t} />
+        <AndroidTest t={t.android} locale={locale} shotsDir={shotsDir} />
         <Features t={t} shotsDir={shotsDir} locale={locale} />
         <PlaySection t={t} />
         <Rules t={t} shotsDir={shotsDir} locale={locale} />
+        <Leagues t={t} shotsDir={shotsDir} locale={locale} />
         <Opponents t={t} />
         <section id="gallery" aria-labelledby="gallery-title" className="defer-render relative py-24 [--defer-size:1800px] sm:py-32">
           <div className="container-page">

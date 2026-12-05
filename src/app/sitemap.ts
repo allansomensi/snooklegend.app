@@ -6,6 +6,7 @@ import { parseRanking, rankingPath, RULES } from "@/lib/ranking";
 import { getLatestRelease } from "@/lib/release";
 import { languagesOf, pagePath, playerPath, tournamentPath, type PageKey } from "@/lib/routes";
 import { RULES_UPDATED } from "@/lib/rules-guide";
+import { SHOTS } from "@/lib/shots";
 import { LEGAL_DOCS, legalPath, SITE_URL } from "@/lib/site";
 import { fetchTournaments } from "@/lib/tournaments";
 
@@ -34,7 +35,6 @@ function everyLanguage(
 }
 
 /** The screenshots on a language's home page (in that language). */
-const SHOTS = ["01-aim", "04-hall", "02-top", "03-elevation", "05-opponents", "06-lounge", "10-drills", "08-rules", "09-menu", "07-pictures"];
 const homeImages = (l: Locale) => [`${SITE_URL}/og.jpg`, ...SHOTS.map((s) => `${SITE_URL}/shots/${l}/${s}-1920.webp`)];
 
 /** The top players under both sets of rules (none if the server doesn't answer soon). */

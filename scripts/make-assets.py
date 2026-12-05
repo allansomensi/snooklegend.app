@@ -2,10 +2,10 @@
 
     python3 scripts/make-assets.py ../snook-legend
 
-Reads the store art, the localised screenshots and the emblem, and writes
-WebP/PNG files to public/ (hero art, screenshots per language, the opponents'
-portraits cut from the opponents screen, icons and the Open Graph picture).
-Needs Pillow (pip install pillow).
+Reads the store art and the emblem, and writes WebP/PNG files to public/
+(hero art, the opponents' portraits cut from the store's opponents screen,
+icons and the Open Graph picture). The screenshots per language are taken
+from the game by scripts/make-shots.py. Needs Pillow (pip install pillow).
 """
 import os, sys
 from PIL import Image, ImageDraw
@@ -26,16 +26,6 @@ for w in (2560, 1600, 960):
 # Poster (portrait) for small screens
 poster = Image.open(f'{SRC}/store-art/poster-1440x2160.png')
 webp(poster, f'{OUT}/art/poster-900.webp', 900, 80)
-
-# Screenshots per locale
-shots = ['01-aim','04-hall','02-top','03-elevation','05-opponents','06-lounge','10-drills','08-rules','09-menu','07-pictures']
-for loc, d in (('en','en'),('pt','pt-BR'),('es','es')):
-    mk(f'{OUT}/shots/{loc}')
-    for s in shots:
-        im = Image.open(f'{SRC}/store-art/screenshots/{d}/{s}.png')
-        webp(im, f'{OUT}/shots/{loc}/{s}-1920.webp', 1920, 84)
-        webp(im, f'{OUT}/shots/{loc}/{s}-960.webp', 960, 80)
-        webp(im, f'{OUT}/shots/{loc}/{s}-1280.webp', 1280, 80)
 
 # Opponent portraits cropped from the opponents screen (1920x1080)
 mk(f'{OUT}/opponents')

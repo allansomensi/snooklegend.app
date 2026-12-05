@@ -49,6 +49,8 @@ export function Header({ t, locale, paths }: Props) {
     { href: `${home}#features`, label: t.nav.features, wide: true },
     { href: `${home}#gallery`, label: t.nav.gallery, wide: true },
     { href: `${home}#faq`, label: t.nav.faq },
+    // The test on Android, while it runs (components/AndroidTest.tsx).
+    { href: pagePath(locale, "android"), label: t.nav.android, accent: true },
   ];
 
   return (
@@ -88,8 +90,11 @@ export function Header({ t, locale, paths }: Props) {
             <a
               key={l.href}
               href={l.href}
-              className={`${"wide" in l && l.wide ? "hidden xl:block" : ""} whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-medium text-cream/70 transition hover:bg-white/[0.06] hover:text-cream xl:px-3.5`}
+              className={`${"wide" in l && l.wide ? "hidden xl:block" : ""} ${
+                "accent" in l ? "ml-1 flex items-center gap-1.5 text-felt-300 ring-1 ring-felt-400/35 hover:bg-felt-500/15 hover:text-felt-300" : "text-cream/70 hover:bg-white/[0.06] hover:text-cream"
+              } whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-medium transition xl:px-3.5`}
             >
+              {"accent" in l && <span className="size-1.5 rounded-full bg-felt-400 shadow-[0_0_8px_rgb(63_192_118/0.9)]" aria-hidden="true" />}
               {l.label}
             </a>
           ))}

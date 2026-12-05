@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import type { Dict, Locale } from "@/i18n";
 import { rankingPath } from "@/lib/ranking";
 import { pagePath } from "@/lib/routes";
+import { shotCaption } from "@/lib/shots";
 import { Ball } from "./Ball";
 import { SectionHeading } from "./Section";
 import { Shot } from "./Shot";
@@ -35,7 +36,7 @@ export function Features({ t, shotsDir, locale }: Props) {
             <div className="grid h-full gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center">
               <TileText icon={<Zap />} title={f.physics.title} text={f.physics.text} />
               <div className="relative overflow-hidden rounded-2xl ring-1 ring-white/10">
-                <Shot dir={shotsDir} name="03-elevation" alt={t.gallery.items[3]} sizes="(max-width: 768px) 100vw, 480px" className="h-auto" />
+                <Shot dir={shotsDir} name="03-elevation" alt={shotCaption(t.gallery.items, "03-elevation")} sizes="(max-width: 768px) 100vw, 480px" className="h-auto" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink-900/50 to-transparent" />
               </div>
             </div>
@@ -148,7 +149,7 @@ export function Features({ t, shotsDir, locale }: Props) {
               <Shot
                 dir={shotsDir}
                 name="04-hall"
-                alt={t.gallery.items[1]}
+                alt={shotCaption(t.gallery.items, "04-hall")}
                 sizes="(max-width: 768px) 100vw, 760px"
                 className="absolute inset-0 h-full object-cover object-[50%_40%]"
               />

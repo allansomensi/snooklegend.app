@@ -36,9 +36,10 @@ const pt: Dict = {
     language: "Idioma",
     skip: "Pular para o conteúdo",
     github: "Código-fonte no GitHub",
+    android: "Android",
   },
   hero: {
-    badge: "Agora em 27 idiomas",
+    badge: "Novidade: doze ligas para subir",
     eyebrow: "Jogo de sinuca online grátis para PC",
     titleA: "Sinuca como ela",
     titleB: "é jogada de verdade.",
@@ -49,9 +50,9 @@ const pt: Dict = {
     allPlatforms: "Todas as plataformas",
     meta: "Versão {version} · {size}",
     perks: ["Grátis", "Código aberto", "Sem conta para jogar offline"],
-    mobileTitle: "Em breve no Android",
+    mobileTitle: "Está no celular?",
     mobileText:
-      "Snook Legend chega ao Google Play em breve. Por enquanto, ele roda no Windows, no macOS e no Linux: mande esta página para você mesmo e instale quando estiver no computador.",
+      "O Snook Legend roda no Windows, no macOS e no Linux, e no Android num teste que já está aberto. Mande esta página para você mesmo e instale quando estiver no computador.",
     share: "Me mandar o link",
     copied: "Link copiado",
     scroll: "Ver mais",
@@ -60,8 +61,8 @@ const pt: Dict = {
   os: { windows: "Windows", mac: "macOS", linux: "Linux" },
   stats: [
     { value: "15", label: "adversários de computador" },
-    { value: "24", label: "treinos com estrelas" },
-    { value: "68", label: "conquistas" },
+    { value: "12", label: "ligas para subir" },
+    { value: "74", label: "conquistas" },
     { value: "27", label: "idiomas" },
     { value: "~20 MB", label: "um download pequeno" },
   ],
@@ -102,7 +103,7 @@ const pt: Dict = {
       },
       online: {
         title: "Um salão cheio de jogadores",
-        text: "Chat, “Jogar agora” encontra alguém do seu nível, convites, mesas abertas (públicas ou com senha), amigos e as partidas deles ao vivo.",
+        text: "Chat, “Jogar agora” encontra alguém do seu nível, convites, mesas abertas (públicas ou com senha), amigos, mensagens privadas e as partidas deles ao vivo.",
       },
       tournaments: {
         title: "Torneios e partidas diárias",
@@ -185,6 +186,18 @@ const pt: Dict = {
       ["Viktor", "O Campeão"],
     ],
   },
+  leagues: {
+    kicker: "Ligas",
+    title: "Doze ligas. Suas para sempre.",
+    sub: "Vença partidas online valendo ranking e suba de Novato a Lenda. Sua liga vem do maior rating que você já teve: ela nunca cai e nada é zerado.",
+    points: [
+      "Cerimônia, moedas e um item exclusivo a cada nova liga",
+      "Seu emblema e a cor do seu nome em todo o jogo",
+      "Uma liga para cada regra, e o caminho das ligas no seu perfil",
+    ],
+    from: "a partir de {n}",
+    more: "Como funcionam o rating e as ligas",
+  },
   gallery: {
     kicker: "Imagens",
     title: "Veja em ação.",
@@ -195,15 +208,19 @@ const pt: Dict = {
     open: "Abrir imagem: {caption}",
     items: [
       "Prepare a tacada num salão clássico",
-      "Salões temáticos, como o bar de praia ao pôr do sol",
+      "Salões temáticos, como o bar de praia",
       "A vista de cima, com a linha de mira",
       "Levante o taco para pulos e massé",
-      "Quinze adversários, cada um com seu estilo",
       "O salão: chat, convites e Jogar agora",
+      "O ranking mundial, com a liga de cada um",
+      "Seu perfil e o caminho das ligas",
+      "Torneios de 4, 8 ou 16 jogadores",
+      "Quinze adversários, cada um com seu estilo",
       "24 treinos com até três estrelas cada",
-      "As duas regras, sempre à mão",
       "O menu principal",
       "64 fotos de perfil para escolher",
+      "As duas regras, sempre à mão",
+      "Uma nova liga: emblema, moedas e item",
     ],
   },
   download: {
@@ -360,6 +377,10 @@ const pt: Dict = {
       {
         q: "O código é aberto? Posso ajudar?",
         a: "Sim, sob a licença MIT. O código está no GitHub. Relatos de bugs, ideias e traduções são bem-vindos: a tradução do jogo é um único arquivo de texto.",
+      },
+      {
+        q: "Tem versão para celular?",
+        a: "O Snook Legend está em teste no Android: entre no teste em snooklegend.app/pt/android, instale pelo Google Play e jogue com a mesma conta e o mesmo ranking do computador. Ainda não há versão para iPhone.",
       },
     ],
   },
@@ -755,9 +776,12 @@ const pt: Dict = {
       { q: "Achou algum problema?", a: "Escreva para support@snooklegend.app contando o que aconteceu e o modelo do seu celular: vai direto para o desenvolvedor." },
     ],
     thanks: "Obrigado por ajudar um jogo pequeno e independente a chegar a mais gente.",
-    mobileTitle: "O Snook Legend está em teste no Android",
-    mobileText: "Seja um dos primeiros a jogar no celular: entre no teste em um minuto.",
     mobileButton: "Quero testar",
+    pillNew: "Novo",
+    pill: "Snook Legend no Android: o teste está aberto",
+    homeText: "O Snook Legend está a caminho do Google Play, e você já pode jogar no celular: entre no teste, instale pelo Google Play e fique com ele por 14 dias. O mesmo jogo, a mesma conta e o mesmo ranking do computador.",
+    homePoints: ["Grátis, em um minuto", "Sua conta e seu ranking vão junto", "Ajude o jogo a chegar ao Google Play"],
+    shotAlt: "O Snook Legend num celular Android, com os controles de toque",
   },
   account: {
     reset: {

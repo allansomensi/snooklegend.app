@@ -35,9 +35,10 @@ const es: Dict = {
     language: "Idioma",
     skip: "Ir al contenido",
     github: "Código fuente en GitHub",
+    android: "Android",
   },
   hero: {
-    badge: "Ahora en 27 idiomas",
+    badge: "Novedad: doce ligas para subir",
     eyebrow: "Juego de billar online gratis para PC",
     titleA: "Pool como se juega",
     titleB: "de verdad.",
@@ -48,9 +49,9 @@ const es: Dict = {
     allPlatforms: "Todas las plataformas",
     meta: "Versión {version} · {size}",
     perks: ["Gratis", "Código abierto", "Sin cuenta para jugar sin conexión"],
-    mobileTitle: "Pronto en Android",
+    mobileTitle: "¿Estás en el móvil?",
     mobileText:
-      "Snook Legend llega pronto a Google Play. Por ahora funciona en Windows, macOS y Linux: envíate esta página y lo instalas cuando estés frente a tu computadora.",
+      "Snook Legend funciona en Windows, macOS y Linux, y en Android en una prueba que ya está abierta. Envíate esta página y lo instalas cuando estés frente a tu computadora.",
     share: "Enviarme el enlace",
     copied: "Enlace copiado",
     scroll: "Ver más",
@@ -59,8 +60,8 @@ const es: Dict = {
   os: { windows: "Windows", mac: "macOS", linux: "Linux" },
   stats: [
     { value: "15", label: "rivales de la computadora" },
-    { value: "24", label: "ejercicios con estrellas" },
-    { value: "68", label: "logros" },
+    { value: "12", label: "ligas para subir" },
+    { value: "74", label: "logros" },
     { value: "27", label: "idiomas" },
     { value: "~20 MB", label: "una descarga pequeña" },
   ],
@@ -101,7 +102,7 @@ const es: Dict = {
       },
       online: {
         title: "Una sala llena de jugadores",
-        text: "Chat, “Jugar ahora” te encuentra un rival de tu nivel, invitaciones, mesas abiertas (públicas o con contraseña), amigos y sus partidas en vivo.",
+        text: "Chat, “Jugar ahora” te encuentra un rival de tu nivel, invitaciones, mesas abiertas (públicas o con contraseña), amigos, mensajes privados y sus partidas en vivo.",
       },
       tournaments: {
         title: "Torneos y partidas diarias",
@@ -184,6 +185,18 @@ const es: Dict = {
       ["Viktor", "El Campeón"],
     ],
   },
+  leagues: {
+    kicker: "Ligas",
+    title: "Doce ligas. Tuyas para siempre.",
+    sub: "Gana partidas en línea con ranking y sube de Novato a Leyenda. Tu liga sale del rating más alto que tuviste: nunca baja y nada se reinicia.",
+    points: [
+      "Una ceremonia, monedas y un objeto exclusivo en cada nueva liga",
+      "Tu emblema y el color de tu nombre en todo el juego",
+      "Una liga para cada regla, y el camino de las ligas en tu perfil",
+    ],
+    from: "desde {n}",
+    more: "Cómo funcionan el rating y las ligas",
+  },
   gallery: {
     kicker: "Imágenes",
     title: "Míralo en acción.",
@@ -194,15 +207,19 @@ const es: Dict = {
     open: "Abrir imagen: {caption}",
     items: [
       "Prepara el tiro en una sala clásica",
-      "Salas temáticas, como el bar de playa al atardecer",
+      "Salas temáticas, como el bar de playa",
       "La vista desde arriba, con la guía de puntería",
       "Levanta el taco para saltos y massé",
-      "Quince rivales, cada uno con su estilo",
       "La sala: chat, invitaciones y Jugar ahora",
+      "El ranking mundial, con la liga de cada uno",
+      "Tu perfil y el camino de las ligas",
+      "Torneos de 4, 8 o 16 jugadores",
+      "Quince rivales, cada uno con su estilo",
       "24 ejercicios con hasta tres estrellas cada uno",
-      "Las dos reglas, siempre a mano",
       "El menú principal",
       "64 fotos de perfil para elegir",
+      "Las dos reglas, siempre a mano",
+      "Una nueva liga: emblema, monedas y objeto",
     ],
   },
   download: {
@@ -359,6 +376,10 @@ const es: Dict = {
       {
         q: "¿Es de código abierto? ¿Puedo ayudar?",
         a: "Sí, con la licencia MIT. El código está en GitHub. Los reportes de errores, las ideas y las traducciones son bienvenidos: la traducción del juego es un único archivo de texto.",
+      },
+      {
+        q: "¿Hay versión para el móvil?",
+        a: "Snook Legend está en prueba en Android: únete a la prueba en snooklegend.app/es/android, instálalo desde Google Play y juega con la misma cuenta y el mismo ranking que en la computadora. Todavía no hay versión para iPhone.",
       },
     ],
   },
@@ -754,9 +775,12 @@ const es: Dict = {
       { q: "¿Encontraste un problema?", a: "Escribe a support@snooklegend.app contando qué pasó y el modelo de tu móvil: llega directo al desarrollador." },
     ],
     thanks: "Gracias por ayudar a un juego pequeño e independiente a llegar a más gente.",
-    mobileTitle: "Snook Legend está en prueba en Android",
-    mobileText: "Sé de los primeros en jugar en el móvil: únete a la prueba en un minuto.",
     mobileButton: "Quiero probar",
+    pillNew: "Nuevo",
+    pill: "Snook Legend en Android: la prueba está abierta",
+    homeText: "Snook Legend está en camino a Google Play, y ya puedes jugarlo en el móvil: únete a la prueba, instálalo desde Google Play y consérvalo 14 días. El mismo juego, la misma cuenta y el mismo ranking que en la computadora.",
+    homePoints: ["Gratis, en un minuto", "Tu cuenta y tu ranking te acompañan", "Ayuda al juego a llegar a Google Play"],
+    shotAlt: "Snook Legend en un móvil Android, con los controles táctiles",
   },
   account: {
     reset: {

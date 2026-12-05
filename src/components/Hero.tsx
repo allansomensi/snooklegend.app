@@ -1,14 +1,16 @@
 import { Check } from "lucide-react";
-import { isLocale, type Dict } from "@/i18n";
-import { pagePath } from "@/lib/routes";
+import type { Dict, Locale } from "@/i18n";
+import { shotCaption } from "@/lib/shots";
+import { AndroidPill } from "./AndroidTest";
 import { Ball } from "./Ball";
 import { ReleaseBadge } from "./ReleaseBadge";
 import { AllPlatformsLink, DownloadButton, MobileNotice } from "./DownloadButton";
 import { Shot } from "./Shot";
 
-type Props = { t: Dict; locale: string; shotsDir: string };
+/** `locale`: the page's language for numbers and dates (`pt-BR`); `site`: its pages' (`pt`). */
+type Props = { t: Dict; locale: string; site: Locale; shotsDir: string };
 
-export function Hero({ t, locale, shotsDir }: Props) {
+export function Hero({ t, locale, site, shotsDir }: Props) {
   return (
     <section className="relative isolate overflow-hidden pt-[calc(var(--header-h)+2.5rem)] sm:pt-[calc(var(--header-h)+4rem)]">
       {/* The pool hall, dimmed, behind everything */}
@@ -62,7 +64,9 @@ export function Hero({ t, locale, shotsDir }: Props) {
           <AllPlatformsLink label={t.hero.allPlatforms} />
         </div>
 
-        <MobileNotice t={{ hero: t.hero, android: t.android }} testPath={pagePath(isLocale(locale) ? locale : "en", "android")} />
+        <AndroidPill t={t.android} locale={site} />
+
+        <MobileNotice t={{ hero: t.hero }} />
 
         <ul
           style={{ ["--reveal-delay" as string]: "320ms" }}
@@ -87,7 +91,7 @@ export function Hero({ t, locale, shotsDir }: Props) {
               <span className="size-2.5 rounded-full bg-[#28c840]/90 sm:size-3" />
               <span className="mx-auto pr-12 text-[11px] font-medium text-cream/70 sm:text-xs">{t.hero.windowTitle}</span>
             </div>
-            <Shot dir={shotsDir} name="01-aim" alt={t.gallery.items[0]} priority sizes="(max-width: 1200px) 100vw, 1150px" />
+            <Shot dir={shotsDir} name="01-aim" alt={shotCaption(t.gallery.items, "01-aim")} priority sizes="(max-width: 1200px) 100vw, 1150px" />
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink-950 to-transparent" />

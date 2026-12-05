@@ -3,17 +3,13 @@
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dict } from "@/i18n";
+import { GALLERY as SHOWN, shotCaption, type ShotName } from "@/lib/shots";
 import { Shot } from "./Shot";
-
-// The screenshots, in the order of the captions in the dictionaries.
-const ALL = ["01-aim", "04-hall", "02-top", "03-elevation", "05-opponents", "06-lounge", "10-drills", "08-rules", "09-menu", "07-pictures"];
-// The rules screen is shown in its own section.
-const SHOWN = ALL.filter((s) => s !== "08-rules");
 
 export function Gallery({ t, shotsDir }: { t: Dict["gallery"]; shotsDir: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
-  const caption = (name: string) => t.items[ALL.indexOf(name)];
+  const caption = (name: ShotName) => shotCaption(t.items, name);
 
   const open = (i: number) => {
     setIndex(i);
@@ -61,7 +57,7 @@ export function Gallery({ t, shotsDir }: { t: Dict["gallery"]; shotsDir: string 
             data-reveal
             style={{ ["--reveal-delay" as string]: `${(i % 3) * 70}ms` }}
             className={`group relative overflow-hidden rounded-2xl bg-ink-900 text-left ring-1 ring-white/[0.08] transition-[box-shadow] duration-500 hover:ring-gold-400/40 ${
-              i === 0 ? "sm:col-span-2 lg:row-span-2" : ""
+              i === 0 ? "sm:col-span-2 lg:row-span-2" : i === SHOWN.length - 1 && SHOWN.length % 2 === 0 ? "sm:max-lg:col-span-2" : ""
             }`}
             aria-label={t.open.replace("{caption}", caption(name))}
           >

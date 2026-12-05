@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Check, Download, Share2 } from "lucide-react";
+import { ArrowDown, Check, Download, Share2 } from "lucide-react";
 import { useState } from "react";
 import { fmt, type Dict } from "@/i18n";
 import { formatSize } from "@/lib/release";
@@ -80,25 +80,14 @@ function Meta({ text, light }: { text: string; light?: boolean }) {
 }
 
 /**
- * On a phone: the game is for computers until it is on Google Play, so offer to send the link; on
- * an Android phone, the test on Android first (`testPath`), where it can be played already.
+ * On a phone other than an Android one: the game is for computers (and
+ * Android, in its test), so offer to send the link. An Android phone has
+ * the hero's line about the test instead (`AndroidPill`).
  */
-export function MobileNotice({ t, testPath }: { t: Pick<Dict, "hero" | "android">; testPath: string }) {
+export function MobileNotice({ t }: { t: Pick<Dict, "hero"> }) {
   const { os, ready } = usePlatform();
   const [copied, setCopied] = useState(false);
-  if (!ready || os !== "mobile") return null;
-  if (/android/i.test(navigator.userAgent)) {
-    return (
-      <div className="mx-auto mt-6 max-w-md rounded-2xl bg-ink-900/80 p-4 text-left ring-1 ring-white/10">
-        <p className="font-semibold text-cream">{t.android.mobileTitle}</p>
-        <p className="mt-1 text-sm leading-relaxed text-mist">{t.android.mobileText}</p>
-        <a href={testPath} className="btn btn-gold mt-3 h-10 px-5 text-sm">
-          {t.android.mobileButton}
-          <ArrowRight className="size-4" />
-        </a>
-      </div>
-    );
-  }
+  if (!ready || os !== "mobile" || /android/i.test(navigator.userAgent)) return null;
 
   async function share() {
     const url = window.location.href.split("#")[0];

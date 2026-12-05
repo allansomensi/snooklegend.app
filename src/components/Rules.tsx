@@ -1,6 +1,7 @@
 import { BookOpen, Check, Globe } from "lucide-react";
 import type { Dict, Locale } from "@/i18n";
 import { pagePath } from "@/lib/routes";
+import { shotCaption } from "@/lib/shots";
 import { SectionHeading } from "./Section";
 import { Shot } from "./Shot";
 
@@ -49,7 +50,7 @@ export function Rules({ t, shotsDir, locale }: { t: Dict; shotsDir: string; loca
             </div>
           </div>
           <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
-            <Shot dir={shotsDir} name="08-rules" alt={t.gallery.items[7]} sizes="(max-width: 1024px) 100vw, 640px" />
+            <Shot dir={shotsDir} name="08-rules" alt={shotCaption(t.gallery.items, "08-rules")} sizes="(max-width: 1024px) 100vw, 640px" />
           </div>
         </div>
       </div>

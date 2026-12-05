@@ -7,15 +7,13 @@
 
 import { getDict, LOCALE_INFO, LOCALES, type Locale } from "@/i18n";
 import type { ReleaseInfo } from "./release";
+import { SHOTS, shotCaption } from "./shots";
 import { ASSETS, GITHUB_URL, ITCH_URL, latestAsset, MS_STORE_URL, SITE_NAME, SITE_URL, socialProfiles } from "./site";
 
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const GAME_ID = `${SITE_URL}/#game`;
 const LOGO_ID = `${SITE_URL}/#logo`;
-
-/** The screenshots, in the order of the captions in the dictionaries (`gallery.items`). */
-const SHOTS = ["01-aim", "04-hall", "02-top", "03-elevation", "05-opponents", "06-lounge", "10-drills", "08-rules", "09-menu", "07-pictures"];
 
 /** The Microsoft Store's page for the game (if `MS_STORE_URL` is a product page, not a search). */
 const storePage = () => (/^https:\/\/apps\.microsoft\.com\/detail\//.test(MS_STORE_URL) ? MS_STORE_URL : null);
@@ -59,12 +57,12 @@ export function videoGame(locale: Locale, release: ReleaseInfo) {
     url: home,
     description: t.meta.description,
     image: `${SITE_URL}/og.jpg`,
-    screenshot: SHOTS.map((name, i) => ({
+    screenshot: SHOTS.map((name) => ({
       "@type": "ImageObject",
       url: `${SITE_URL}/shots/${locale}/${name}-1920.webp`,
       width: 1920,
       height: 1080,
-      caption: t.gallery.items[i],
+      caption: shotCaption(t.gallery.items, name),
     })),
     applicationCategory: "GameApplication",
     applicationSubCategory: "Billiards",
