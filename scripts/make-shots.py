@@ -29,10 +29,11 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "shots"
 LOCALES = {"en": "en", "pt": "pt-BR", "es": "es"}
 
 # A game against the computer: the computer plays the first shots for the
-# player (the break and a few more), then the cue is theirs; time runs at 60
-# frames a second however slow the drawing.
-PLAY = {"SNOOK_LEGEND_DT": "0.016667", "SNOOK_LEGEND_AUTOPLAY_SHOTS": "3"}
-FRAMES = 1800
+# player (the break and a few more), then the cue is theirs. The game's clock
+# moves at most a tenth of a second a frame, and drawn in software the game is
+# far slower than ten frames a second: 360 frames are 36 seconds of the game.
+PLAY = {"SNOOK_LEGEND_AUTOPLAY_SHOTS": "3"}
+FRAMES = 360
 
 # The site's own scenes, added to the game's (tools/screens.py: arguments,
 # environment, online, frames).
