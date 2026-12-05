@@ -211,7 +211,7 @@ const en = {
       "The lounge: chat, invitations and Play now",
       "The world ranking, with everyone's league",
       "Your profile and the road of the leagues",
-      "Tournaments of 4, 8 or 16 players",
+      "Online games, with the chat beside the table",
       "Fifteen opponents, each with a style",
       "24 drills with up to three stars each",
       "The main menu",

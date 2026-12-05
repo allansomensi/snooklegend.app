@@ -10,7 +10,7 @@ export const SHOTS = [
   "06-lounge",
   "13-ranking",
   "12-journey",
-  "14-tournaments",
+  "14-online",
   "05-opponents",
   "10-drills",
   "09-menu",

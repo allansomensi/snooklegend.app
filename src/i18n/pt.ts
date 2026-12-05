@@ -214,7 +214,7 @@ const pt: Dict = {
       "O salão: chat, convites e Jogar agora",
       "O ranking mundial, com a liga de cada um",
       "Seu perfil e o caminho das ligas",
-      "Torneios de 4, 8 ou 16 jogadores",
+      "Partidas online, com o chat ao lado da mesa",
       "Quinze adversários, cada um com seu estilo",
       "24 treinos com até três estrelas cada",
       "O menu principal",

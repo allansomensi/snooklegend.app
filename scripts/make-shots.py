@@ -39,7 +39,8 @@ FRAMES = 360
 # The site's own scenes, added to the game's (tools/screens.py: arguments,
 # environment, online, frames).
 SCENES = {
-    "site-aim": (["--vs", "nina"], {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "_ini": "quality=ultra"}, False, FRAMES),
+    # Behind the cue ball, the player's own eyes (the "first-person" camera).
+    "site-aim": (["--vs", "nina"], {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "_ini": "quality=ultra\ncamera_pov=true"}, False, FRAMES),
     "site-top": (["--vs", "nina"], {**PLAY, "_ini": "quality=ultra"}, False, FRAMES),
     "site-elevation": (
         ["--vs", "nina"],
@@ -47,9 +48,10 @@ SCENES = {
         False,
         FRAMES,
     ),
+    # The beach bar at sunset, from a corner of the room.
     "site-hall": (
         ["--vs", "nina"],
-        {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "_ini": "quality=ultra\nhall=hall_beach"},
+        {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "SNOOK_LEGEND_CAM": "2.5,1.55,-2.1,-0.4,0.8,0.25", "_ini": "quality=ultra\nhall=hall_beach"},
         False,
         FRAMES,
     ),
@@ -77,7 +79,7 @@ PICTURES = {
     "11-league-up": "league-up",
     "12-journey": "profile-journey",
     "13-ranking": "ranking",
-    "14-tournaments": "lounge-tournaments",
+    "14-online": "match-chat",
     "phone": "site-phone",
 }
 WINDOW = {"phone": "2400x1080"}
