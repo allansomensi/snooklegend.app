@@ -213,7 +213,7 @@ const es: Dict = {
       "La sala: chat, invitaciones y Jugar ahora",
       "El ranking mundial, con la liga de cada uno",
       "Tu perfil y el camino de las ligas",
-      "Partidas en línea, con el chat junto a la mesa",
+      "Partidas en línea con ranking, con el chat a mano",
       "Quince rivales, cada uno con su estilo",
       "24 ejercicios con hasta tres estrellas cada uno",
       "El menú principal",
