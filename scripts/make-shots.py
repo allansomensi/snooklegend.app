@@ -28,33 +28,34 @@ from PIL import Image
 OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "shots"
 LOCALES = {"en": "en", "pt": "pt-BR", "es": "es"}
 
-# A game against the computer: the computer plays the first shots for the
-# player (the break and a few more), then the cue is theirs. The game's clock
-# moves at most a tenth of a second a frame, and drawn in software the game is
-# far slower than ten frames a second: 360 frames are 36 seconds of the game.
+# A game against Nina (her portrait and name at the top): the computer plays
+# the first shots for the player (the break and a few more), then the cue is
+# theirs. The game's clock moves at most a tenth of a second a frame, and
+# drawn in software the game is far slower than ten frames a second: 360
+# frames are 36 seconds of the game.
 PLAY = {"SNOOK_LEGEND_AUTOPLAY_SHOTS": "3"}
 FRAMES = 360
 
 # The site's own scenes, added to the game's (tools/screens.py: arguments,
 # environment, online, frames).
 SCENES = {
-    "site-aim": (["--vs", "medium"], {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "_ini": "quality=ultra"}, False, FRAMES),
-    "site-top": (["--vs", "medium"], {**PLAY, "_ini": "quality=ultra"}, False, FRAMES),
+    "site-aim": (["--vs", "nina"], {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "_ini": "quality=ultra"}, False, FRAMES),
+    "site-top": (["--vs", "nina"], {**PLAY, "_ini": "quality=ultra"}, False, FRAMES),
     "site-elevation": (
-        ["--vs", "medium"],
+        ["--vs", "nina"],
         {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "SNOOK_LEGEND_ELEVATION": "24", "_ini": "quality=ultra"},
         False,
         FRAMES,
     ),
     "site-hall": (
-        ["--vs", "medium"],
+        ["--vs", "nina"],
         {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "_ini": "quality=ultra\nhall=hall_beach"},
         False,
         FRAMES,
     ),
     # A phone held sideways: the touch screen's controls.
     "site-phone": (
-        ["--vs", "medium"],
+        ["--vs", "nina"],
         {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "SNOOK_LEGEND_TOUCH": "1", "SNOOK_LEGEND_DPI": "420", "_ini": "quality=ultra"},
         False,
         FRAMES,
