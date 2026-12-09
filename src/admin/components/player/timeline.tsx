@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Coins, CreditCard, Flag, Globe, History, Link2, ListTree, Pencil, Trophy, UserPlus, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import type { ReactNode } from "react";
 import { msg } from "@/admin/i18n";
 import { api, seg } from "@/admin/lib/api";

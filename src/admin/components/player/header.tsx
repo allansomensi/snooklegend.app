@@ -4,7 +4,7 @@ import {
   Ban, ChevronLeft, ChevronsUp, Copy, Ellipsis, Gift, Key, Link2, LogOut, Mail, MicOff, Pencil, Scale, Shield, ShieldOff, Star, StickyNote, Trash2, TriangleAlert, Undo2,
   UserX, Coins,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { api, seg } from "@/admin/lib/api";
 import { useIsAdmin, useMe } from "@/admin/lib/hooks";
 import { FOREVER, nowSecs } from "@/admin/lib/format";

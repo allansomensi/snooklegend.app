@@ -1,13 +1,14 @@
 "use client";
 
 import { ArrowLeft, Compass, LayoutDashboard, Search } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { usePathname, useRouter } from "@/admin/lib/navigation";
 import { useCommand } from "@/admin/components/shell/command";
 import { useModKey } from "@/admin/components/shell/shell";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useMe } from "@/admin/lib/hooks";
 import { navItemsFor } from "@/admin/lib/nav";
+import { portalHref } from "@/admin/lib/portal";
 import "@/admin/styles/modes.css";
 
 /** The sections offered as a way on, in this order (those the role sees). */
@@ -30,7 +31,7 @@ export default function Missing() {
         <span className="adm-missing-code" aria-hidden>404</span>
         <h1 id="missing-title">{t("Nothing here")}</h1>
         <p className="adm-missing-text">{t("That page doesn't exist.")}</p>
-        <code className="adm-missing-path" title={pathname}>{pathname}</code>
+        <code className="adm-missing-path" title={portalHref(pathname)}>{portalHref(pathname)}</code>
         <div className="adm-missing-actions">
           <Link className="btn primary" href="/admin/dashboard">
             <LayoutDashboard className="icon" aria-hidden />

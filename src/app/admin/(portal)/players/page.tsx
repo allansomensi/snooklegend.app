@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Copy, Network, Search, Users, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/admin/lib/navigation";
 import { useCopy } from "@/admin/components/player/copy";
 import { isIp, rich } from "@/admin/components/player/ip";
 import { useLocale } from "@/admin/components/providers/locale";

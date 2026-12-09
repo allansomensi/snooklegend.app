@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Crown, Download, Eye, Film, Info, ListOrdered, Undo2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { use, type ReactNode } from "react";
 import { useModeActions } from "@/admin/components/modes/actions";
 import { Delta, DoublesStatus, ProfileFlag } from "@/admin/components/modes/doubles";

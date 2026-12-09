@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Info, MonitorSmartphone, Network, Pencil, Shield, ShieldCheck, Target, UserRound, UserX, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useState } from "react";
 import { FOREVER, nowSecs } from "@/admin/lib/format";
 import { parseDoublesRatings } from "@/admin/lib/modes";

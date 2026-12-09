@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarClock, CalendarDays, CalendarPlus, Coins, History, Star, Trophy, X, Zap } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { EventDialog } from "@/admin/components/events/event-dialog";
 import { eventKind, eventWhat } from "@/admin/components/events/event-words";
 import { ItemPrize } from "@/admin/components/events/item-prize";

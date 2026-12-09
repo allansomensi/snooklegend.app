@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Activity, Search, Swords, Trophy, Undo2, UserRound, UsersRound, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { DoublesTable, LiveDoublesTable } from "@/admin/components/modes/doubles";
 import { useLocale } from "@/admin/components/providers/locale";
 import { useToasts } from "@/admin/components/providers/toasts";

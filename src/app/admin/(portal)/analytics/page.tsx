@@ -4,7 +4,7 @@ import {
   ArrowDownRight, ArrowUpRight, ChartColumn, ChevronDown, ChevronUp, Clock, Coins, Crown, Flame, Globe, Layers, LineChart as LineIcon, Lock, MonitorSmartphone,
   Package, ShoppingBag, Star, TrendingDown, TrendingUp, UserPlus, Wallet,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useState } from "react";
 import { RarityBadge, useItemWords } from "@/admin/components/items";
 import { useLocale } from "@/admin/components/providers/locale";

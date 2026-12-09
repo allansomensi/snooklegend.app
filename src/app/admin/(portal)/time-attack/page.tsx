@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, ChevronLeft, ChevronRight, Coins, History, Medal, Timer, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { ProfileFlag } from "@/admin/components/modes/doubles";
 import { useLocale } from "@/admin/components/providers/locale";
 import { AlertBox, Badge, Btn, Card, CardHead, DataTable, Empty, Kpi, PageHead, PersonLink, Updated, playerHref } from "@/admin/components/ui/bits";

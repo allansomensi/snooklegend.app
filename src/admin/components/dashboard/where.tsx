@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Globe, RefreshCw } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useState } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { Btn, Card, CardHead, Empty, Flag, Meter, Segmented } from "@/admin/components/ui/bits";

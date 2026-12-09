@@ -1,7 +1,7 @@
 "use client";
 
 import { Activity, ListOrdered, Table, Trophy, Users, UsersRound, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import type { ReactNode } from "react";
 import { GamesPanel } from "@/admin/components/live/games";
 import { sortedTournaments } from "@/admin/components/live/live-data";

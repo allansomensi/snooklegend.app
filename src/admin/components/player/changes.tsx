@@ -1,7 +1,7 @@
 "use client";
 
 import { Globe, Pencil, Scale } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useIsAdmin, useMe } from "@/admin/lib/hooks";
 import type { UserDetail } from "@/admin/lib/types";
 import { usePlayerActions } from "../player-dialogs";

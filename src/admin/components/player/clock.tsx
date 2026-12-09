@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleSlash, Timer, Trophy, Undo2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useState } from "react";
 import { api, seg } from "@/admin/lib/api";
 import { useIsAdmin } from "@/admin/lib/hooks";

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight, CircleCheckBig, DatabaseZap, Flag, Network, RotateCw, Router, TrendingDown, TrendingUp, Wrench, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { Fragment, type ReactNode } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { playerHref } from "@/admin/components/ui/bits";

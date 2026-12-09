@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Info, Network, Search, Star, TriangleAlert, Users } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { useRouter } from "@/admin/lib/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { PlatformBadge, usePlatformWords } from "@/admin/components/platform";
 import { useLocale } from "@/admin/components/providers/locale";

@@ -1,8 +1,8 @@
 "use client";
 
 import { CircleCheck, Crosshair, Film, Scale, Sigma, Target, Users } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { useRouter } from "@/admin/lib/navigation";
 import { useLocale } from "@/admin/components/providers/locale";
 import { Badge, Card, CardHead, DataTable, Empty, Kpi, PageHead, PersonLink, Updated, clickable, playerHref } from "@/admin/components/ui/bits";
 import { Loaded, updatedAt } from "@/admin/components/ui/loaded";

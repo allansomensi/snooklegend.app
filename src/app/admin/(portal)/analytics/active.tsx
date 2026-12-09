@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, ChevronsUpDown, CircleHelp, Flame, ServerCog } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { useRouter } from "@/admin/lib/navigation";
 import { useState } from "react";
 import { PlatformBadges } from "@/admin/components/platform";
 import { useLocale } from "@/admin/components/providers/locale";

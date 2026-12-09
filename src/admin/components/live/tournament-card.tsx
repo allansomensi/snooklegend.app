@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Clock, Crown, Flame, Lock, Search, Table, Target, Trophy, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useRefresh } from "@/admin/components/providers";
 import { useDialogs } from "@/admin/components/providers/dialogs";
 import { useLocale } from "@/admin/components/providers/locale";

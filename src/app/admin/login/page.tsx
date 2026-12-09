@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Globe, KeyRound, Lock, ShieldCheck, Smartphone, TriangleAlert } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "@/admin/lib/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { CodeField, RecoveryCodes, SetupSteps } from "@/admin/components/security/two-step";
@@ -11,6 +11,7 @@ import { LANGS, type Lang } from "@/admin/i18n";
 import { api, ApiError } from "@/admin/lib/api";
 import { useSession } from "@/admin/lib/hooks";
 import { safeNext } from "@/admin/lib/nav";
+import { siteHref } from "@/admin/lib/portal";
 import { installedApp, session } from "@/admin/lib/session";
 import "@/admin/styles/security.css";
 
@@ -26,7 +27,7 @@ const noSubscription = () => () => {};
 
 /** The website's page for a forgotten password, in the portal's language. */
 function forgotPasswordHref(lang: Lang) {
-  return lang === "pt-BR" ? "/pt/redefinir-senha/" : lang === "es" ? "/es/restablecer-contrasena/" : "/reset-password/";
+  return siteHref(lang === "pt-BR" ? "/pt/redefinir-senha/" : lang === "es" ? "/es/restablecer-contrasena/" : "/reset-password/");
 }
 
 interface FirstStep {

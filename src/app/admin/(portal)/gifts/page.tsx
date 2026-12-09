@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Coins, Gift, ListChecks, Lock, Package, Search, Star, TriangleAlert, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useId, useState, type ReactNode } from "react";
 import { ItemLabel, ItemPicker, RarityBadge, fromCatalog, useCatalog } from "@/admin/components/items";
 import { GIVABLE, previewCall } from "@/admin/components/player-dialogs";

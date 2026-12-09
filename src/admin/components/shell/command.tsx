@@ -6,7 +6,7 @@ import {
   ArrowRight, CornerDownLeft, Globe, History, Keyboard, ListOrdered, LogOut, Monitor, Moon, Network, Play, Search, ShieldCheck, Sun, User as UserIcon,
   UsersRound, type LucideIcon,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/admin/lib/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LANGS, msg } from "@/admin/i18n";
 import { api, signOutHere } from "@/admin/lib/api";

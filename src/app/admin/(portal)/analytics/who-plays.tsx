@@ -1,8 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, CircleHelp, Combine, FilterX, MonitorSmartphone, PackagePlus, Search, ServerCog, UserSearch, Users } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { useRouter } from "@/admin/lib/navigation";
 import { useEffect, useRef } from "react";
 import { CHANNELS, ClientBadges, PLATFORMS, platformIcon, usePlatformWords } from "@/admin/components/platform";
 import { useLocale } from "@/admin/components/providers/locale";

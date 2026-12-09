@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, CalendarDays, Crown, ExternalLink, Radio, Settings2, Trophy, Users, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { EventDialog } from "@/admin/components/events/event-dialog";
 import { eventWhat } from "@/admin/components/events/event-words";
 import { ItemPrize } from "@/admin/components/events/item-prize";
@@ -19,6 +19,7 @@ import { Loaded, updatedAt } from "@/admin/components/ui/loaded";
 import { api, seg } from "@/admin/lib/api";
 import { apiBase } from "@/admin/lib/config";
 import { useApi, useIsAdmin } from "@/admin/lib/hooks";
+import { siteHref } from "@/admin/lib/portal";
 import type { EventLimits, GameEvent, OfficialLive, Officials } from "@/admin/lib/types";
 import { tournamentPath } from "@/lib/routes";
 import "@/admin/styles/ops.css";
@@ -115,7 +116,7 @@ export default function TournamentsPage() {
                           <td>{c?.champion ? <PersonLink name={c.champion} /> : <span className="faint">{f.champion_id ? "#" + f.champion_id : "—"}</span>}</td>
                           <td>{c?.runner_up ? <PersonLink name={c.runner_up} /> : <span className="faint">{f.runner_up_id ? "#" + f.runner_up_id : "—"}</span>}</td>
                           <td className="actions-cell">
-                            <a className="btn sm ghost icon-only" href={tournamentPath("en", f.id)} target="_blank" rel="noopener" title={t("Its page on the website")} aria-label={t("Its page on the website")}>
+                            <a className="btn sm ghost icon-only" href={siteHref(tournamentPath("en", f.id))} target="_blank" rel="noopener" title={t("Its page on the website")} aria-label={t("Its page on the website")}>
                               <ExternalLink className="icon" aria-hidden />
                             </a>
                           </td>

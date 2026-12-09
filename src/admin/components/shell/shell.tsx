@@ -5,8 +5,8 @@ import {
   ChevronDown, ChevronRight, Flag, Globe, Keyboard, LogOut, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, Sun,
   User as UserIcon, X,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { usePathname, useRouter } from "@/admin/lib/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LANGS } from "@/admin/i18n";
 import { api, ApiError, signOutHere } from "@/admin/lib/api";

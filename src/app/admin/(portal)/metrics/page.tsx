@@ -3,7 +3,7 @@
 import {
   Activity, ArrowRight, ChartColumn, ChartNoAxesCombined, Clock, Download, Filter, Gamepad2, Globe, ListOrdered, Trophy, Undo2, Users, Wallet,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useLocale } from "@/admin/components/providers/locale";
 import { AlertBox, Card, CardHead, Country, DataTable, Delta, Empty, Kpi, Meter, PageHead, Updated, usePerRules } from "@/admin/components/ui/bits";
 import { BarList, Chart } from "@/admin/components/ui/charts";

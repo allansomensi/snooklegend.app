@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/admin/lib/navigation";
 import { Ban, CircleStop, Coins, Gift, Key, Mail, MicOff, Pencil, Scale, Shield, Star, StickyNote, TriangleAlert, Undo2, UserX } from "lucide-react";
 import { msg } from "@/admin/i18n";
 import { api, seg } from "@/admin/lib/api";

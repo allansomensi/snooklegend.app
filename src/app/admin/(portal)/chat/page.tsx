@@ -2,7 +2,7 @@
 
 import { Ellipsis, EyeOff, Info, Megaphone, MessageSquare, MicOff, Pin, PinOff, Trash2, TriangleAlert, X } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useDayLabel } from "@/admin/components/audit";
 import { usePlayerActions } from "@/admin/components/player-dialogs";
 import { useRefresh } from "@/admin/components/providers";

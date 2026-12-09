@@ -1,7 +1,8 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "@/admin/lib/navigation";
+import { portalHref } from "@/admin/lib/portal";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { Shell } from "@/admin/components/shell/shell";
@@ -54,7 +55,8 @@ function Gate({ children }: { children: ReactNode }) {
       // Nothing from the last session stays in memory.
       client.clear();
       const here = pathname + (search.size ? "?" + search.toString() : "");
-      router.replace("/admin/login" + (here !== "/admin/dashboard" ? "?next=" + encodeURIComponent(here) : ""));
+      // (`next` as the browser reads it: the portal's own address.)
+      router.replace("/admin/login" + (here !== "/admin/dashboard" ? "?next=" + encodeURIComponent(portalHref(here)) : ""));
       return;
     }
     if (me) return;

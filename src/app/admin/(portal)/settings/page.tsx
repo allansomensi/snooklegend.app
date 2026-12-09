@@ -3,7 +3,7 @@
 import {
   CalendarClock, Coins, FileText, Gamepad2, Gauge, Gift, Info, MessagesSquare, Pencil, RotateCcw, Search, SlidersHorizontal, Trophy, X, type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ItemLabel, ItemPicker, fromCatalog, useCatalog } from "@/admin/components/items";
 import { useRefresh } from "@/admin/components/providers";

@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Radio, Trophy, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { api } from "@/admin/lib/api";
 import { parseDoublesPage, parseDoublesRatings } from "@/admin/lib/modes";
 import { RULES } from "@/admin/lib/rules";

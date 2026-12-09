@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ChartNoAxesCombined, Coins, ListOrdered, Timer, Undo2, User, UsersRound, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import type { ReactNode } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import { msg } from "@/admin/i18n";

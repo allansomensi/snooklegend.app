@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ChartColumn, Crown, Download, Hourglass, ListOrdered, Play, Timer, Trophy, Undo2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { use } from "react";
 import { usePlayerActions } from "@/admin/components/player-dialogs";
 import { useLocale } from "@/admin/components/providers/locale";

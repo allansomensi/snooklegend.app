@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { portalHref } from "@/admin/lib/portal";
 import { paintThemeColor, prefs } from "@/admin/lib/prefs";
 
 /**
- * Registers the portal's service worker (src/app/admin/sw.js), for `/admin/`
- * only, so the portal can be installed on a phone and says so when there is
+ * Registers the portal's service worker (src/app/admin/sw.js), for the
+ * portal's pages only (`/admin/`, or all of its own host), so it can be installed on a phone and says so when there is
  * no connection. Not while developing: it would get in the way of reloads.
  */
 export function RegisterServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }).catch(() => {
+    navigator.serviceWorker.register(portalHref("/admin/sw.js"), { scope: portalHref("/admin/") }).catch(() => {
       // Not installable then; the portal works the same.
     });
   }, []);

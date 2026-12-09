@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, ListOrdered, Undo2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useGameEnd } from "@/admin/lib/games";
 import { useIsAdmin } from "@/admin/lib/hooks";
 import { sideOf } from "@/admin/lib/modes";

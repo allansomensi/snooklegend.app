@@ -4,7 +4,13 @@ import { siteCsp } from "./src/lib/csp";
 // One app on Vercel: the website (/, /pt/, /es/…, prerendered at build time
 // and served from the CDN) and the staff portal (/admin, rendered per
 // request: each page gets its own nonce for the Content Security Policy, see
-// src/proxy.ts). The game server (the API) runs elsewhere: NEXT_PUBLIC_API_URL.
+// src/proxy.ts). In production the portal has its own address,
+// admin.snooklegend.app (NEXT_PUBLIC_ADMIN_HOST, see src/admin/lib/portal.ts),
+// served by the same app. The game server (the API) runs elsewhere:
+// NEXT_PUBLIC_API_URL.
+
+// The portal's own host (admin.…): every path of it is the portal's.
+const portalHost = { type: "host" as const, value: "admin\\..+" };
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
@@ -36,20 +42,22 @@ const nextConfig: NextConfig = {
         // The website's pages: their Content Security Policy (src/lib/csp.ts).
         // The staff portal's is set for each page in src/proxy.ts, never both.
         source: "/((?!admin(?:/|$)).*)",
+        missing: [portalHost],
         headers: [{ key: "Content-Security-Policy", value: siteCsp() }],
       },
       { source: "/:dir(shots|art|avatars|opponents|brand|leagues)/:file*", headers: pictures },
       { source: "/:file(og\\.jpg|flags\\.png)", headers: pictures },
-      {
-        // The staff portal: never in a frame, no referrer, never in a search engine.
-        source: "/admin/:path*",
+      // The staff portal: never in a frame, no referrer, never in a search
+      // engine (at /admin on the website, and all of its own host).
+      ...[{ source: "/admin/:path*" }, { source: "/:path*", has: [portalHost] }].map((where) => ({
+        ...where,
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
-      },
+      })),
     ];
   },
   // A player's picture for social networks (`…/card.png`) draws their

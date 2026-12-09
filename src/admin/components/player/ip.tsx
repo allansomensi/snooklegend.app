@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Network } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { Fragment, type ReactNode } from "react";
 import { useLocale } from "../providers/locale";
 import { Btn } from "../ui/bits";

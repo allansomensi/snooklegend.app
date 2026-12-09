@@ -2,7 +2,7 @@
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { ArrowDownRight, ArrowUpRight, CircleCheck, Globe, Info, Minus, RefreshCw, Shield, TriangleAlert, Ban, MicOff, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { avatarSrc } from "@/admin/lib/avatars";
 import { FLAG_CODES } from "@/admin/lib/countries";

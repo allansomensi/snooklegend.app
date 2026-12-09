@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarRange, CircleCheck, FileText, Gavel, Percent, Trophy, Wrench } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { AuditMini } from "@/admin/components/audit";
 import { useLocale } from "@/admin/components/providers/locale";
 import { ReasonBadge } from "@/admin/components/report-reason";

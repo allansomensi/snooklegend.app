@@ -1,8 +1,8 @@
 "use client";
 
 import { Ban, Check, ChevronRight, CircleCheck, CircleSlash, Download, Film, Flag, Info, ListOrdered, MicOff, Play, Radio, TriangleAlert, Undo2 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/admin/components/link";
+import { useRouter } from "@/admin/lib/navigation";
 import { useState, type ReactNode } from "react";
 import { api, seg } from "@/admin/lib/api";
 import { downloadReplay } from "@/admin/lib/download";

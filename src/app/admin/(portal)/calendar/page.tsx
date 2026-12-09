@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Gavel, Percent, Star, TriangleAlert, Trophy, Wrench, Zap, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import type { CSSProperties } from "react";
 import { OpsIcon, StatusBadge, useShortDate } from "@/admin/components/ops/schedule";
 import { useLocale } from "@/admin/components/providers/locale";

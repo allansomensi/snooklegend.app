@@ -1,6 +1,8 @@
 // The page the staff portal's service worker shows when there is no
 // connection: plain HTML, no scripts (the portal's need a fresh nonce).
 
+import { portalHref } from "@/admin/lib/portal";
+
 export const dynamic = "force-static";
 
 const HTML = `<!doctype html>
@@ -33,7 +35,7 @@ const HTML = `<!doctype html>
   <p lang="pt-BR">Você está sem conexão.</p>
   <p lang="es">No tienes conexión.</p>
   <p>The staff portal needs the internet: try again once you're connected.</p>
-  <a href="/admin/">Try again · Tentar de novo · Reintentar</a>
+  <a href="${portalHref("/admin/")}">Try again · Tentar de novo · Reintentar</a>
 </main>
 </body>
 </html>

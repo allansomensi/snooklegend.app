@@ -1,5 +1,5 @@
 // The staff portal's service worker (registered by src/app/admin/pwa.tsx,
-// for `/admin/` only). Deliberately small: it makes the portal installable
+// for the portal's pages only: `/admin/`, or all of its own host). Deliberately small: it makes the portal installable
 // and shows a page of its own when there is no connection. It keeps no
 // page and nothing from the API: every page is asked of the network (pages
 // are made per request, each with its own Content Security Policy nonce),
@@ -7,13 +7,15 @@
 // static files (scripts, styles, fonts, icons: the same for everyone, no
 // data) are kept as a fallback.
 
+import { portalHref } from "@/admin/lib/portal";
+
 export const dynamic = "force-static";
 
 const VERSION = "1";
 
 const WORKER = `
 const CACHE = "sl-staff-v${VERSION}";
-const OFFLINE = "/admin/offline.html";
+const OFFLINE = "${portalHref("/admin/offline.html")}";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, "/admin-icons/icon-192.png"])).then(() => self.skipWaiting()));
@@ -67,7 +69,7 @@ export function GET() {
       "Content-Type": "text/javascript; charset=utf-8",
       // Checked for a new version at every visit.
       "Cache-Control": "no-cache",
-      "Service-Worker-Allowed": "/admin/",
+      "Service-Worker-Allowed": portalHref("/admin/"),
     },
   });
 }

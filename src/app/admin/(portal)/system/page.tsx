@@ -3,7 +3,7 @@
 import {
   Activity, CalendarClock, CircleCheck, CircleX, Clock, HeartPulse, MemoryStick, Plug, Server, Settings2, Shield, SlidersHorizontal, TriangleAlert,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import type { ReactNode } from "react";
 import { useLocale } from "@/admin/components/providers/locale";
 import {

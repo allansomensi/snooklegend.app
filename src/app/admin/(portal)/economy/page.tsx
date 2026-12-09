@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, ChartColumn, Coins, CreditCard, FlaskConical, Lock, Search, ShoppingBag, Star, Wallet } from "lucide-react";
-import Link from "next/link";
+import Link from "@/admin/components/link";
 import { useMemo, useState } from "react";
 import { RarityBadge } from "@/admin/components/items";
 import { useShortDate } from "@/admin/components/ops/schedule";

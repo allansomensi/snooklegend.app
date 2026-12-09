@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
+import { portalHref } from "@/admin/lib/portal";
 
 export default function Home() {
-  redirect("/admin/dashboard");
+  redirect(portalHref("/admin/dashboard"));
 }

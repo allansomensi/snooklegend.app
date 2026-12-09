@@ -52,7 +52,8 @@ Every page of the site, in each language:
   home pages' screenshots, the best players and the latest tournaments (from
   the game server, made again every hour; without the server, the rest).
   **`/robots.txt`** keeps crawlers out of `/admin/`, whose pages also say
-  `noindex`.
+  `noindex` (in production there is no `/admin` here at all: the portal is
+  on its own address, whose `/robots.txt` turns every crawler away).
 - The ranking is in the page itself (made again every five minutes), so its
   links to the players' profiles are followed.
 
@@ -72,9 +73,9 @@ add it on a line of its own, deploy, then press "Verify" there.
 When a page's text changes, change its date with it: `LEGAL_UPDATED`
 (`src/lib/legal.ts`) and `RULES_UPDATED` (`src/lib/rules-guide.ts`).
 
-## The staff portal (`/admin`)
+## The staff portal (`admin.snooklegend.app`)
 
-[snooklegend.app/admin](https://snooklegend.app/admin/) is the game's staff
+[admin.snooklegend.app](https://admin.snooklegend.app/) is the game's staff
 portal: moderation, the lounge, events, the economy, metrics and the server,
 for the game's moderators and administrators (what each page and action does,
 and the roles: the game's [`docs/ADMIN.md`](https://github.com/allansomensi/snook-legend/blob/main/docs/ADMIN.md)).
@@ -82,6 +83,22 @@ It is part of this app (`src/app/admin/`, its code in `src/admin/`), with a
 root layout of its own: none of the website's scripts (no analytics), its own
 styles, `noindex`. It talks to the game server's staff API (`/admin/api`,
 Rust, on Render) from the browser.
+
+- **Its own address:** the same Vercel project serves both domains. On
+  `admin.…` (`NEXT_PUBLIC_ADMIN_HOST=admin.snooklegend.app`, set for
+  Production only) every path is a portal page: `src/proxy.ts` serves
+  `/players/ana/` from `src/app/admin/(portal)/players/[name]`, an old
+  `/admin/…` address there leads to its new one, and `/admin` on the website
+  is not found. The code still names every page `/admin/…`: links, the
+  router and the service worker write the address through
+  `src/admin/lib/portal.ts` (`portalHref`; `Link` from
+  `src/admin/components/link.tsx`, the router and the path from
+  `src/admin/lib/navigation.ts`, never `next/link` or `next/navigation` in the
+  portal), and links to the website (a forgotten password, a tournament's
+  page) go to `https://snooklegend.app`. Without the variable (developing,
+  previews) the portal is at `/admin/` on the same site, as before. Being an
+  origin of its own, nothing of the website's can read what the portal keeps
+  in the browser (the device token in `localStorage`).
 
 - **Signing in:** with a game account (moderator or administrator), in two
   steps: the password, then a code from an authenticator app (two-step
@@ -121,7 +138,8 @@ Rust, on Render) from the browser.
   `msg("…")`; `src/admin/i18n/pt-BR.json` and `es.json` hold the translations,
   and `npm test` checks that every text has both, with the same placeholders.
 - **Addresses:** every page, tab and filter has its own
-  (`/admin/players/ana/moderation/`, `/admin/reports/?status=open`…).
+  (`/players/ana/moderation/`, `/reports/?status=open`…; under `/admin/`
+  while developing).
 - **Flags:** `public/flags.png` is the game's flag atlas
   (`crates/client/assets/flags.png`), in the order of `src/admin/lib/countries.ts`
   (`COUNTRIES` in the game's `crates/proto/src/countries.rs`). Copy both again
@@ -167,6 +185,11 @@ It writes an administrator's portal session to `portal-tokens.txt`
 (`Ana=<token>`): put the token in the tab's session storage under
 `snook-legend-admin` (the browser's console:
 `sessionStorage.setItem("snook-legend-admin", "<token>")`) and reload.
+
+The portal on its own host, as in production: build and start with
+`NEXT_PUBLIC_ADMIN_HOST=admin.localhost` and open http://admin.localhost:3000/
+(browsers send `*.localhost` to this computer), with the server's
+`SNOOK_LEGEND_ADMIN_ORIGIN=http://admin.localhost:3000`.
 
 ## Players, tournaments, the rules and the rating
 

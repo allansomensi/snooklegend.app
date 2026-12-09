@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { msg } from "@/admin/i18n";
 import type { Role } from "./types";
+import { portalPath } from "./portal";
 
 export interface NavItem {
   id: string;
@@ -79,7 +80,8 @@ export function safeNext(next: string | null, origin: string): string {
   } catch {
     return home;
   }
-  const path = url.pathname;
+  // (Either form of a portal page's address: see portal.ts.)
+  const path = portalPath(url.pathname);
   const inside = url.origin === origin && path.startsWith("/admin/") && !path.startsWith("/admin/login");
   return inside && !path.includes("//") && !path.split("/").includes("..") ? path + url.search + url.hash : home;
 }

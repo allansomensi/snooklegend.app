@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/admin/components/providers";
+import { portalHref } from "@/admin/lib/portal";
 import { THEME_COLORS, THEME_SCRIPT } from "@/admin/lib/prefs";
 import { RegisterServiceWorker, ThemeColor } from "./pwa";
 import "./globals.css";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title: "Snook Legend · Staff",
   robots: { index: false, follow: false },
   // Installable on a phone (Add to Home Screen): the portal's own manifest and icons.
-  manifest: "/admin/manifest.webmanifest",
+  manifest: portalHref("/admin/manifest.webmanifest"),
   applicationName: "Snook Legend Staff",
   appleWebApp: { capable: true, title: "SL Staff", statusBarStyle: "black-translucent" },
   icons: { apple: [{ url: "/admin-icons/apple-touch-icon.png", sizes: "180x180" }] },
