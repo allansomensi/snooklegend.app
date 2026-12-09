@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPortalHost, portalHref, portalPath, siteHref } from "./portal";
+import { isPortalHost, isSiteFile, portalHref, portalPath, siteHref } from "./portal";
 
 const HOST = "admin.snooklegend.app";
 
@@ -38,5 +38,14 @@ describe("the portal's addresses", () => {
     expect(isPortalHost("admin.localhost:3000")).toBe(true);
     expect(isPortalHost("snooklegend.app")).toBe(false);
     expect(isPortalHost("www.snooklegend.app")).toBe(false);
+  });
+
+  it("leave the site's own files alone on its host", () => {
+    for (const file of ["/flags.png", "/avatars/pic_crown.webp", "/leagues/legend.webp", "/admin-icons/icon-192.png", "/_next/static/x.js", "/favicon.ico"]) {
+      expect(isSiteFile(file)).toBe(true);
+    }
+    for (const page of ["/", "/players/ana", "/flags", "/avatars", "/robots.txt", "/sw.js", "/manifest.webmanifest"]) {
+      expect(isSiteFile(page)).toBe(false);
+    }
   });
 });

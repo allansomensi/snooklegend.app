@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiOrigin } from "@/admin/lib/config";
-import { PORTAL_HOST, isPortalHost } from "@/admin/lib/portal";
+import { PORTAL_HOST, isPortalHost, isSiteFile } from "@/admin/lib/portal";
 
 /**
  * The staff portal's pages: a strict Content Security Policy with a fresh
@@ -30,8 +30,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(here, 308);
   }
   if (onPortalHost && !underAdmin) {
-    // The build's files, the icons and the site's own icons are what they are.
-    if (/^\/(_next|_vercel|admin-icons)\//.test(path) || /^\/(favicon\.ico|icon\.png|apple-icon\.png)$/.test(path)) {
+    // The build's files and the site's own pictures are what they are.
+    if (isSiteFile(path)) {
       return NextResponse.next();
     }
     const inside = url.clone();

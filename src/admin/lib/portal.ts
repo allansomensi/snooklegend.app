@@ -20,6 +20,15 @@ export function siteHref(path: string, host: string = PORTAL_HOST): string {
   return host ? SITE_URL + path : path;
 }
 
+/**
+ * A file of the site's own (`public/`) that the portal's pages show too: the
+ * flags, the players' pictures, the leagues' emblems, the icons. On the
+ * portal's host it is served as it is, never as a portal page.
+ */
+export const isSiteFile = (path: string) =>
+  /^\/(_next|_vercel|admin-icons|avatars|leagues|opponents|shots|art|brand)\//.test(path) ||
+  /^\/(favicon\.ico|icon\.png|apple-icon\.png|flags\.png|og\.jpg)$/.test(path);
+
 /** A host that is the portal's own (`admin.` and a domain). */
 export const isPortalHost = (host: string) => /^admin\.[^:]+/i.test(host);
 
