@@ -7,7 +7,8 @@ import { BOOT_SCRIPT } from "./src/lib/boot";
 // The website of Snook Legend: every page is plain HTML made at build time,
 // served by a Cloudflare Worker that only serves files (wrangler.jsonc).
 // Nothing runs on a server; the only requests the pages make are the
-// account pages' to the game server, and only when a player uses them.
+// account pages' to the game server, and only when a player uses them, and
+// Cloudflare Web Analytics' count of the visit (no cookies).
 
 const API_URL = (process.env.PUBLIC_API_URL || "https://api.snooklegend.app").replace(/\/+$/, "");
 const sha256 = (text: string): `sha256-${string}` => `sha256-${createHash("sha256").update(text).digest("base64")}`;
@@ -80,14 +81,16 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        // The account pages (a new password, the recovery e-mail) talk to the game server.
-        `connect-src 'self' ${new URL(API_URL).origin}`,
+        // The account pages (a new password, the recovery e-mail) talk to the game server;
+        // Cloudflare Web Analytics sends its count of the visit (Base.astro).
+        `connect-src 'self' ${new URL(API_URL).origin} https://cloudflareinsights.com`,
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",
         "upgrade-insecure-requests",
       ],
-      scriptDirective: { hashes: [sha256(BOOT_SCRIPT)] },
+      // The site's own scripts, Cloudflare Web Analytics' and, by hash, the inline ones.
+      scriptDirective: { resources: ["'self'", "https://static.cloudflareinsights.com"], hashes: [sha256(BOOT_SCRIPT)] },
       // Style attributes (sizes, colours) are allowed; style sheets only from the site or by hash.
       styleDirective: {
         resources: [

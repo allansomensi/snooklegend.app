@@ -35,13 +35,18 @@ account pages, when a player uses them; the portal, only for the staff.
 - **In English, Portuguese and Spanish** (`/`, `/pt/`, `/es/`), with the game's own
   screenshots in each language. A first visit from a Portuguese or Spanish browser
   goes to its language; the choice in the menu is remembered (in the browser only:
-  the site sets no cookie and counts no visit).
+  the site sets no cookie).
+- **Visits counted without cookies:** Cloudflare Web Analytics (pages, where visitors
+  came from, countries, browsers, load times; no cookies, nobody told apart), in the
+  published site only. Its token is `WEB_ANALYTICS_TOKEN` in `apps/site/src/lib/site.ts`;
+  the numbers are in Cloudflare → Analytics & Logs → Web Analytics. The portal is
+  not measured.
 - Features, both sets of rules, the leagues, the fifteen opponents, a screenshot
   gallery, system requirements and an FAQ; a download page of its own; an
   illustrated rules guide; the privacy policy and the terms of use.
 - **Light:** about 37 KB of JavaScript (gzipped) on the home page, most of it
-  Svelte's runtime for the download button and its window; everything else is
-  HTML and CSS.
+  Svelte's runtime for the download button and its window, plus Cloudflare's
+  analytics script; everything else is HTML and CSS.
 
 | Page | English | Português | Español |
 |---|---|---|---|
@@ -118,8 +123,9 @@ submission is accepted: add it on a line of its own, deploy, then press "Verify"
 Each page's Content Security Policy is in its `<head>`, written by Astro with the
 hash of every inline script and style the page has (Astro's own island loader, the
 script that takes a first visit to its language before the page is drawn, the rules
-guide's scenes): nothing else inline runs, and the only server the browser talks
-to besides the site is the game server. `apps/site/public/_headers` adds what a
+guide's scenes): nothing else inline runs, and the only servers the browser talks
+to besides the site are the game server (the account pages) and Cloudflare Web
+Analytics. `apps/site/public/_headers` adds what a
 `<meta>` can't say (no frames, HSTS, no sniffing…) and keeps the build's files,
 named by their content, a year.
 
@@ -332,7 +338,10 @@ for it:
   Bluesky, Instagram, Facebook, X, Threads, TikTok and YouTube, in the footer and
   the structured data. A new account is one line there and its icon in
   `apps/site/src/lib/brand-icons.ts`; write it in the game's `docs/MARKETING.md` too.
-- The site counts no visits: there is no analytics.
+- **The visits** are counted by Cloudflare Web Analytics (pages, where visitors came
+  from, countries): there are no events, so a click on a download button isn't
+  counted; the downloads themselves are counted by GitHub (each release's assets)
+  and the Microsoft Store.
 
 The page of the test on Android (`/android/`, `/pt/android/`, `/es/android/`) is
 gone and leads to the home page: once the game is on Google Play, the phone's

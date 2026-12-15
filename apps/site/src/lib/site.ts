@@ -41,6 +41,13 @@ export const latestAsset = (name: string) => `${GITHUB_URL}/releases/latest/down
 /** The game in the Microsoft Store (`PUBLIC_MS_STORE_URL` replaces it when building). */
 export const MS_STORE_URL = PUBLIC_MS_STORE_URL?.trim() || "https://apps.microsoft.com/detail/9NZ15BNMZPTG";
 
+/**
+ * Cloudflare Web Analytics: how many people visit which page, counted without
+ * cookies and without telling visitors apart. The token is public (it is in
+ * every page): Cloudflare → Analytics & Logs → Web Analytics → snooklegend.app.
+ */
+export const WEB_ANALYTICS_TOKEN = "4c3f289d14a1414eabb43e159ec72039";
+
 /** The game's page on itch.io. */
 export const ITCH_URL = "https://allansomensi.itch.io/snook-legend";
 

@@ -9,7 +9,7 @@ import { getDict, LOCALE_INFO } from "../i18n";
 import { BOOT_SCRIPT } from "../lib/boot";
 import { OG_IMAGE, THEME_COLOR, type PageHead } from "../lib/metadata";
 import { cspHash } from "../lib/scene-css";
-import { SITE_NAME, SITE_URL, X_HANDLE } from "../lib/site";
+import { SITE_NAME, SITE_URL, WEB_ANALYTICS_TOKEN, X_HANDLE } from "../lib/site";
 import { jsonLd } from "../lib/structured-data";
 
 interface Props {
@@ -83,6 +83,12 @@ const bing = BING_SITE_VERIFICATION?.trim();
     <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" type="image/png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     {data.map((d) => <script type="application/ld+json" set:html={jsonLd(d)} />)}
+    {
+      // Cloudflare Web Analytics (src/lib/site.ts), in the published site only.
+      import.meta.env.PROD && (
+        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })} />
+      )
+    }
   </head>
   <body class="min-h-dvh">
     <slot />
