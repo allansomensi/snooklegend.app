@@ -34,6 +34,11 @@
 /es/android /es/ 301
 /es/android/ /es/ 301
 
+# The staff portal moved to an address of its own (its pages lost the
+# /admin prefix there): bookmarks and the installed app follow it.
+/admin https://admin.snooklegend.app/ 301
+/admin/ https://admin.snooklegend.app/ 301
+
 /pt/jogador/* /pt/ 301
 /jogador/* /pt/ 301
 /player/* / 301
@@ -41,3 +46,4 @@
 /tournaments/* / 301
 /pt/torneios/* /pt/ 301
 /es/torneos/* /es/ 301
+/admin/* https://admin.snooklegend.app/:splat 301

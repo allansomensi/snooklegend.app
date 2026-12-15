@@ -134,7 +134,8 @@ files; every address (`/players/ana/moderation`, `/reports?status=open`…) is t
 page, which draws the right screen in the browser (`not_found_handling:
 "single-page-application"` in `apps/admin/wrangler.jsonc`). Everything it shows
 comes from the game server's staff API (`/admin/api`, Rust, on Render), asked for
-from the browser.
+from the browser. Its old addresses on the website (`snooklegend.app/admin/…`)
+lead to the same page here (301, `apps/site/public/_redirects`).
 
 - **Signing in:** with a game account (moderator or administrator), in two steps:
   the password, then a code from an authenticator app (two-step verification is
