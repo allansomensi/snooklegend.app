@@ -5,7 +5,7 @@
   // public/_redirects. The domain (snooklegend.app) is added in the
   // dashboard when the DNS moves (README).
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "snooklegend-site",
+  "name": "website-snooklegend",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",

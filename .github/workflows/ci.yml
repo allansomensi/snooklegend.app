@@ -47,7 +47,7 @@ jobs:
     steps:
       - name: Ask Workers Builds for a new build of the website
         env:
-          # Cloudflare → Workers & Pages → snooklegend-site → Settings →
+          # Cloudflare → Workers & Pages → website-snooklegend → Settings →
           # Build → Deploy Hooks (branch main), saved here as the repository
           # secret CLOUDFLARE_DEPLOY_HOOK.
           HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}

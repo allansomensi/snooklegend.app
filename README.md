@@ -280,7 +280,7 @@ this repository, once for each; the name must be the one in its `wrangler.jsonc`
 
 | Setting | Website | Portal |
 |---|---|---|
-| Worker name | `snooklegend-site` | `snooklegend-admin` |
+| Worker name | `website-snooklegend` | `snooklegend-admin` |
 | Root directory | `/` (the repository) | `/` (the repository) |
 | Build command | `pnpm --filter site build` | `pnpm --filter admin build` |
 | Deploy command | `pnpm exec wrangler deploy -c apps/site/wrangler.jsonc` | `pnpm exec wrangler deploy -c apps/admin/wrangler.jsonc` |
@@ -305,7 +305,7 @@ different origin: its portal can't call the API, by design.
 **Following the game's releases:** the website shows the latest release as it was
 when it was built, so it is built again every day and right after a release:
 
-- In Cloudflare: `snooklegend-site` → Settings → Build → **Deploy Hooks**, create one
+- In Cloudflare: `website-snooklegend` → Settings → Build → **Deploy Hooks**, create one
   for `main`, and save its address as the repository secret `CLOUDFLARE_DEPLOY_HOOK`
   (GitHub → Settings → Secrets and variables → Actions). The workflow's `rebuild`
   job calls it every day.
