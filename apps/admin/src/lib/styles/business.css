@@ -1,5 +1,8 @@
 /* The economy, the metrics, the audit log, the server and the replay
-   viewer: additions to the portal's components (src/app/globals.css). */
+   viewer: additions to the portal's components (app.css). */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   /* A list being fetched again keeps its rows, a little faded. */
   .card.loading-soft { opacity: .7; transition: opacity .15s; }
@@ -8,7 +11,7 @@
   .toolbar .badge.accent { height: 30px; padding: 0 4px 0 11px; border-radius: 15px; }
   .toolbar .badge.accent .btn { height: 22px; width: 22px; border-radius: 11px; color: inherit; }
 
-  /* The replay viewer fills its card; its parts are laid out by globals.css. */
+  /* The replay viewer fills its card; its parts are laid out by app.css. */
   .viewer-inner { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .viewer-title .row { gap: 8px; }
   .viewer-controls .btn[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent-soft); }

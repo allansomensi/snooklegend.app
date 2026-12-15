@@ -1,5 +1,8 @@
 /* Players: the list, a player's page (its header and every tab) and the
    windows of the actions on a player. Classes of this area start "pl-". */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   /* ------------------------------------------------------------ list */
   .pl-toolbar { gap: 10px; }

@@ -64,7 +64,7 @@
   --border-strong: #303038;
   --text: #f4f4f5;
   --text-2: #a8a8b3;
-  --text-3: #74747f;
+  --text-3: #84848f;
   --accent: #e8b451;
   --accent-2: #f3c96f;
   --accent-soft: rgba(232, 180, 81, .13);
@@ -86,7 +86,7 @@
   --shadow-md: 0 1px 0 0 rgba(255, 255, 255, .03) inset, 0 4px 14px rgba(0, 0, 0, .45);
   --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .04), 0 24px 70px rgba(0, 0, 0, .6);
   --scrim: rgba(3, 3, 5, .66);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2374747f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2384848f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -100,11 +100,11 @@
   --border-strong: #d3d3da;
   --text: #17171c;
   --text-2: #55555f;
-  --text-3: #8a8a95;
-  --accent: #a86f0d;
-  --accent-2: #8e5d08;
-  --accent-soft: rgba(168, 111, 13, .1);
-  --accent-ring: rgba(168, 111, 13, .35);
+  --text-3: #6e6e79;
+  --accent: #98640b;
+  --accent-2: #845708;
+  --accent-soft: rgba(152, 100, 11, .1);
+  --accent-ring: rgba(152, 100, 11, .35);
   --on-accent: #ffffff;
   --success: #15803d;
   --success-soft: rgba(21, 128, 61, .09);
@@ -122,7 +122,7 @@
   --shadow-md: 0 2px 8px rgba(16, 16, 24, .07);
   --shadow-lg: 0 0 0 1px rgba(16, 16, 24, .05), 0 24px 60px rgba(16, 16, 24, .18);
   --scrim: rgba(20, 20, 28, .38);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a95' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e6e79' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 

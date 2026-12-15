@@ -1,6 +1,9 @@
 /* The 0.12 tools: items and their rarity, the notification preview, the
    item picker, the analytics' charts, the calendar and a game shot by shot.
-   Additions to the portal's components (src/app/admin/globals.css). */
+   Additions to the portal's components (app.css). */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   /* The rarities' colours, as the game draws them (crates/proto/src/shop.rs
      `Rarity::color`), a little darker on the light theme. */
@@ -159,7 +162,7 @@
 
 /* The analytics' charts: a palette for stacked series, a heatmap. */
 @layer components {
-  /* (The palette p1…p8 and the charts' colours: globals.css.) */
+  /* (The palette p1…p8 and the charts' colours: app.css.) */
   table.heatmap { border-collapse: separate; border-spacing: 2px; font-size: 11px; width: 100%; min-width: 640px; }
   table.heatmap th { color: var(--text-3); font-weight: 600; padding: 2px 4px; text-align: center; white-space: nowrap; }
   table.heatmap th[scope="row"] { text-align: right; padding-right: 8px; }

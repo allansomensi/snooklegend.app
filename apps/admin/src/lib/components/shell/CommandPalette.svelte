@@ -73,6 +73,7 @@
   let q = $state(command.initial);
   let sel = $state(0);
   let list: HTMLDivElement | undefined = $state();
+  let input: HTMLInputElement | undefined = $state();
 
   const admin = $derived(session.isAdmin);
   const text = $derived(q.trim());
@@ -189,11 +190,13 @@
 <Dialog.Root open onOpenChange={(o) => !o && command.close()}>
   <Dialog.Portal>
     <Dialog.Overlay class="cmdk-scrim">
-      <Dialog.Content class="cmdk" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement | null)?.querySelector("input")?.focus(); }}>
+      <!-- The search box gets the keyboard (bits-ui's event has no target). -->
+      <Dialog.Content class="cmdk" onOpenAutoFocus={(e) => { e.preventDefault(); input?.focus(); }}>
         <Dialog.Title class="sr-only">{t("Search or jump to…")}</Dialog.Title>
         <div class="cmdk-input">
           <Search class="icon" aria-hidden="true" />
           <input
+            bind:this={input}
             bind:value={q}
             oninput={() => (sel = 0)}
             {onkeydown}

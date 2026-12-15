@@ -1,6 +1,9 @@
-/* The live page (src/app/admin/(portal)/live, components/live). Every class
+/* The live page (routes/(portal)/live, components/live). Every class
    here starts with "live-" (the portal's CSS is global; ".live-dot" is the
    shell's, not this page's). */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   .live-page a.btn { text-decoration: none; }
 

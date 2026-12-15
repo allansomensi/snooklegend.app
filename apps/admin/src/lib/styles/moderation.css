@@ -2,6 +2,9 @@
    audit log) and the report cards of a player's page: what the shared
    stylesheet lacks. Their parts are named "mod-…". (.event-progress stays
    for any page that still imports this file for it.) */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   /* How far a running event is. */
   .event-progress { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
@@ -152,7 +155,7 @@
     text-transform: uppercase; letter-spacing: .06em; line-height: 1.4;
   }
   .mod-day::before, .mod-day::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-  /* (The heading rule of globals.css is unlayered: the label sets its own spacing.) */
+  /* (The headings' rule is in app.css: the label sets its own spacing.) */
   .mod-day > span { letter-spacing: .06em; font-weight: 650; }
   .mod-line {
     display: grid; grid-template-columns: 44px 24px minmax(0, 1fr) auto; gap: 0 12px; align-items: start;

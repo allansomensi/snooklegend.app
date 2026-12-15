@@ -1,5 +1,8 @@
-/* The dashboard (src/app/admin/(portal)/dashboard, components/dashboard).
+/* The dashboard (routes/(portal)/dashboard, components/dashboard).
    Every class here starts with "dash-": the portal's CSS is global. */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   .dash-page a.btn, .dash-page a.mi { text-decoration: none; }
   .dash-page a.mi { color: inherit; }

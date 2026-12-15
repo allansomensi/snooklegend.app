@@ -1,4 +1,7 @@
 /* 0.12's modes: doubles games and against the clock. */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   /* A wide table scrolls inside its card instead of widening the page. */
   .modes-page .stack, .stack.modes-page { grid-template-columns: minmax(0, 1fr); }
@@ -357,7 +360,7 @@
   }
 }
 
-/* The replay viewer's frame (its table is drawn by globals.css): a head with
+/* The replay viewer's frame (its table is drawn by app.css): a head with
    the players and the game, the table, the controls in one bar, what the
    stroke did, the list of strokes beside. */
 @layer components {

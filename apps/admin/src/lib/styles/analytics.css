@@ -1,6 +1,9 @@
-/* Analytics (every tab) and Metrics: src/app/admin/(portal)/analytics,
+/* Analytics (every tab) and Metrics: routes/(portal)/analytics,
    metrics. Every class here starts with "geo-": the portal's CSS is global.
-   (The shared pieces, the charts and the map are in globals.css.) */
+   (The shared pieces, the charts and the map are in app.css.) */
+/* The layers in app.css's order: the stylesheet that loads first sets it
+   (in development a page's may come before app.css). */
+@layer reset, base, components;
 @layer components {
   /* ------------------------------------------------------ a tab's head */
   .geo-tabhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
