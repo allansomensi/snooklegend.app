@@ -1,0 +1,23 @@
+---
+// Brazil's flag, `height` pixels high (4:3), for the Brazilian rule.
+interface Props {
+  height?: number;
+  class?: string;
+}
+
+const { height = 15, class: className = "" } = Astro.props;
+const width = Math.round((height * 4) / 3);
+---
+
+<svg
+  viewBox="0 0 40 30"
+  width={width}
+  height={height}
+  aria-hidden="true"
+  class:list={["inline-block shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgb(0_0_0/0.35)]", className]}
+>
+  <rect width="40" height="30" fill="#1f9d55"></rect>
+  <path d="M20 3.5 36.5 15 20 26.5 3.5 15z" fill="#f2c200"></path>
+  <circle cx="20" cy="15" r="6.6" fill="#1f3f9d"></circle>
+  <path d="M13.6 13.8c4.2-.8 8.8-.2 12.7 1.8" stroke="#fff" stroke-width="1.2" fill="none"></path>
+</svg>

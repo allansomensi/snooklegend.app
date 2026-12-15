@@ -1,16 +1,21 @@
 // The staff portal's app icons (for phones: the home screen, the app
-// switcher), from its favicon, src/app/admin/icon.svg:
+// switcher), from its favicon, apps/admin/static/icon.svg. Sharp is only
+// needed to make them again, not in the app: install it outside the project,
 //
-//     node scripts/make-admin-icons.mjs
+//     npm i --prefix /tmp/snook-tools sharp
+//     TOOLS_MODULES=/tmp/snook-tools/node_modules node scripts/make-admin-icons.mjs
 //
-// Writes public/admin-icons/: icon-192.png and icon-512.png (the ball on the
+// Writes apps/admin/static/admin-icons/: icon-192.png and icon-512.png (the ball on the
 // portal's felt), maskable-512.png (with the safe margin
 // Android's round and squircle masks need) and apple-touch-icon.png (180).
 import { readFileSync } from "node:fs";
-import sharp from "sharp";
+import { createRequire } from "node:module";
 
-const svg = readFileSync(new URL("../src/app/admin/icon.svg", import.meta.url));
-const out = (f) => new URL(`../public/admin-icons/${f}`, import.meta.url).pathname;
+const require = createRequire(process.env.TOOLS_MODULES ? process.env.TOOLS_MODULES + "/" : import.meta.url);
+const sharp = require("sharp");
+
+const svg = readFileSync(new URL("../apps/admin/static/icon.svg", import.meta.url));
+const out = (f) => new URL(`../apps/admin/static/admin-icons/${f}`, import.meta.url).pathname;
 // The portal's felt green: the black ball would vanish on its dark background.
 const BG = "#1d6b48";
 

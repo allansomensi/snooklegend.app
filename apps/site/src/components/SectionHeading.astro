@@ -1,0 +1,32 @@
+---
+// A home section's title block: the kicker, the heading and a line under it.
+interface Props {
+  kicker: string;
+  title: string;
+  sub?: string;
+  align?: "center" | "left";
+  id?: string;
+}
+
+const { kicker, title, sub, align = "center", id } = Astro.props;
+const center = align === "center";
+---
+
+<div class={center ? "mx-auto max-w-3xl text-center" : "max-w-2xl"}>
+  <p data-reveal class:list={["kicker", center && "justify-center"]}>{kicker}</p>
+  <h2
+    id={id}
+    data-reveal
+    style="--reveal-delay:70ms"
+    class="mt-4 text-balance font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-cream sm:text-5xl lg:text-[3.6rem]"
+  >
+    {title}
+  </h2>
+  {
+    sub && (
+      <p data-reveal style="--reveal-delay:140ms" class="mt-5 text-pretty text-[17px] leading-relaxed text-mist sm:text-lg">
+        {sub}
+      </p>
+    )
+  }
+</div>

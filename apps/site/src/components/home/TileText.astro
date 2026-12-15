@@ -1,0 +1,21 @@
+---
+// A feature tile's icon, title and text.
+import Icon from "../Icon.astro";
+import type { IconName } from "../../lib/icons";
+
+interface Props {
+  icon: IconName;
+  title: string;
+  text: string;
+}
+
+const { icon, title, text } = Astro.props;
+---
+
+<div>
+  <div class="mb-5 grid size-11 place-items-center rounded-xl bg-gradient-to-b from-gold-300/20 to-gold-500/5 text-gold-300 ring-1 ring-gold-400/25">
+    <Icon name={icon} class="size-5" />
+  </div>
+  <h3 class="font-display text-xl font-bold tracking-tight text-cream sm:text-[1.35rem]">{title}</h3>
+  <p class="mt-2.5 text-[15px] leading-relaxed text-mist">{text}</p>
+</div>

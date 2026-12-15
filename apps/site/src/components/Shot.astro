@@ -1,0 +1,28 @@
+---
+// A screenshot of the game (1920×1080), in three sizes.
+interface Props {
+  /** The screenshots' folder for the page's language (`/shots/pt`). */
+  dir: string;
+  name: string;
+  alt: string;
+  sizes?: string;
+  /** The page's main picture: loaded first. */
+  priority?: boolean;
+  class?: string;
+}
+
+const { dir, name, alt, sizes = "(max-width: 768px) 100vw, 50vw", priority = false, class: className = "h-auto" } = Astro.props;
+---
+
+<img
+  src={`${dir}/${name}-1920.webp`}
+  srcset={`${dir}/${name}-960.webp 960w, ${dir}/${name}-1280.webp 1280w, ${dir}/${name}-1920.webp 1920w`}
+  sizes={sizes}
+  alt={alt}
+  width="1920"
+  height="1080"
+  loading={priority ? "eager" : "lazy"}
+  fetchpriority={priority ? "high" : "auto"}
+  decoding="async"
+  class:list={["block w-full", className]}
+/>

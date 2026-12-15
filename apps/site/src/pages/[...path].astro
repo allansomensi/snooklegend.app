@@ -1,0 +1,31 @@
+---
+// Every other page, in every language, from the table of routes
+// (src/lib/routes.ts): the address picks the page and its language.
+import type { GetStaticPaths } from "astro";
+import ConfirmEmail from "../views/ConfirmEmail.astro";
+import Download from "../views/Download.astro";
+import Home from "../views/Home.astro";
+import Legal from "../views/Legal.astro";
+import ResetPassword from "../views/ResetPassword.astro";
+import RulesGuide from "../views/RulesGuide.astro";
+import { ROUTES, type Route } from "../lib/routes";
+
+export const getStaticPaths = (() =>
+  ROUTES.filter((route) => route.path !== "/").map((route) => ({
+    params: { path: route.path.slice(1, -1) },
+    props: { route },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  route: Route;
+}
+
+const { locale, page } = Astro.props.route;
+---
+
+{page === "home" && <Home locale={locale} />}
+{page === "download" && <Download locale={locale} />}
+{page === "rules" && <RulesGuide locale={locale} />}
+{(page === "privacy" || page === "terms") && <Legal locale={locale} doc={page} />}
+{page === "resetPassword" && <ResetPassword locale={locale} />}
+{page === "confirmEmail" && <ConfirmEmail locale={locale} />}

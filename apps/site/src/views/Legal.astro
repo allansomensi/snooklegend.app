@@ -1,0 +1,36 @@
+---
+// A legal page (the privacy policy, the terms of use) in the site's frame.
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Frame from "../components/Frame.astro";
+import Base from "../layouts/Base.astro";
+import { getDict, LOCALE_INFO, type Locale } from "../i18n";
+import { legalHtml } from "../lib/legal";
+import { headOf } from "../lib/metadata";
+import { getLatestRelease, releaseView } from "../lib/release";
+import { pagePath } from "../lib/routes";
+import type { LegalDoc } from "../lib/site";
+import { breadcrumbs } from "../lib/structured-data";
+
+interface Props {
+  locale: Locale;
+  doc: LegalDoc;
+}
+
+const { locale, doc } = Astro.props;
+const t = getDict(locale);
+const view = releaseView(await getLatestRelease(), LOCALE_INFO[locale].htmlLang);
+const other: LegalDoc = doc === "privacy" ? "terms" : "privacy";
+---
+
+<Base head={headOf(locale, doc)} data={[breadcrumbs(locale, doc, t.legal[doc])]}>
+  <Frame locale={locale} page={doc} release={view} glow={false}>
+    <Breadcrumbs locale={locale} name={t.legal[doc]} path={pagePath(locale, doc)} />
+    <div class="container-page mt-8 sm:mt-12">
+      <article class="legal mx-auto max-w-3xl" set:html={legalHtml(doc, locale)} />
+      <p class="mx-auto mt-16 max-w-3xl border-t border-white/[0.07] pt-8 text-sm text-mist">
+        {t.legal.other}:{" "}
+        <a href={pagePath(locale, other)} class="font-semibold text-gold-300 transition hover:text-gold-200">{t.legal[other]}</a>
+      </p>
+    </div>
+  </Frame>
+</Base>

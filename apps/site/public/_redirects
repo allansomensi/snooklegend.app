@@ -1,0 +1,43 @@
+# Pages the site no longer has (players, tournaments, the ranking, the
+# supporters, the rating calculator, the Android test): to the home page of
+# their language, for good. Exact addresses first, then the ones with `*`
+# (Cloudflare matches the exact ones faster).
+
+/tournaments / 301
+/tournaments/ / 301
+/pt/torneios /pt/ 301
+/pt/torneios/ /pt/ 301
+/es/torneos /es/ 301
+/es/torneos/ /es/ 301
+/ranking / 301
+/ranking/ / 301
+/pt/ranking /pt/ 301
+/pt/ranking/ /pt/ 301
+/es/ranking /es/ 301
+/es/ranking/ /es/ 301
+/supporters / 301
+/supporters/ / 301
+/pt/apoiadores /pt/ 301
+/pt/apoiadores/ /pt/ 301
+/es/mecenas /es/ 301
+/es/mecenas/ /es/ 301
+/rating / 301
+/rating/ / 301
+/pt/rating /pt/ 301
+/pt/rating/ /pt/ 301
+/es/rating /es/ 301
+/es/rating/ /es/ 301
+/android / 301
+/android/ / 301
+/pt/android /pt/ 301
+/pt/android/ /pt/ 301
+/es/android /es/ 301
+/es/android/ /es/ 301
+
+/pt/jogador/* /pt/ 301
+/jogador/* /pt/ 301
+/player/* / 301
+/es/jugador/* /es/ 301
+/tournaments/* / 301
+/pt/torneios/* /pt/ 301
+/es/torneos/* /es/ 301

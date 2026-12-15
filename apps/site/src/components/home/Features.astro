@@ -1,0 +1,223 @@
+---
+// What the game has, in tiles: the physics, the cue, the lounge, the
+// tournaments, the opponents, the daily challenge, the style, the computers
+// it runs on, fair play and the languages.
+import Ball from "../Ball.astro";
+import Icon from "../Icon.astro";
+import SectionHeading from "../SectionHeading.astro";
+import Shot from "../Shot.astro";
+import Tile from "./Tile.astro";
+import TileText from "./TileText.astro";
+import { getDict, type Locale } from "../../i18n";
+import { shotCaption } from "../../lib/shots";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDict(locale);
+const f = t.features.items;
+const shotsDir = `/shots/${locale}`;
+
+const LOUNGE = [
+  ["rosa", "Rosa", 1532, "#22c55e"],
+  ["kenji", "Kenji", 1618, "#22c55e"],
+  ["amara", "Amara", 1404, "#a855f7"],
+] as const;
+
+const GREETINGS = [
+  "Olá",
+  "Hello",
+  "Hola",
+  "Bonjour",
+  "Hallo",
+  "Ciao",
+  "Привет",
+  "Merhaba",
+  "こんにちは",
+  "안녕하세요",
+  "你好",
+  "مرحبا",
+  "नमस्ते",
+  "হ্যালো",
+  "สวัสดี",
+  "Xin chào",
+  "Γειά σου",
+  "Cześć",
+  "Ahoj",
+  "Szia",
+  "Salut",
+  "Hej",
+  "Halo",
+  "Kumusta",
+  "Привіт",
+];
+---
+
+<section id="features" aria-labelledby="features-title" class="defer-render relative py-24 [--defer-size:2600px] sm:py-32">
+  <div class="pointer-events-none absolute inset-x-0 top-24 -z-10 mx-auto h-[40rem] max-w-6xl bg-[radial-gradient(closest-side,rgb(15_108_57/0.16),transparent)]"></div>
+  <div class="container-page">
+    <SectionHeading id="features-title" kicker={t.features.kicker} title={t.features.title} sub={t.features.sub} />
+
+    <div class="mt-16 grid gap-4 md:grid-cols-6">
+      <!-- Physics: wide, with a picture -->
+      <Tile class="md:col-span-4" delay={0}>
+        <div class="grid h-full gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+          <TileText icon="zap" title={f.physics.title} text={f.physics.text} />
+          <div class="relative overflow-hidden rounded-2xl ring-1 ring-white/10">
+            <Shot dir={shotsDir} name="03-elevation" alt={shotCaption(t.gallery.items, "03-elevation")} sizes="(max-width: 768px) 100vw, 480px" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900/50 to-transparent"></div>
+          </div>
+        </div>
+      </Tile>
+
+      <!-- The cue: the tip wandering over the cue ball -->
+      <Tile class="md:col-span-2" delay={70}>
+        <TileText icon="crosshair" title={f.cue.title} text={f.cue.text} />
+        <div class="mt-6 flex justify-center">
+          <div class="relative">
+            <Ball n={0} size={128} />
+            <span class="pointer-events-none absolute inset-0 grid place-items-center">
+              <span class="absolute h-px w-[78%] bg-black/15"></span>
+              <span class="absolute h-[78%] w-px bg-black/15"></span>
+            </span>
+            <span
+              class="absolute left-1/2 top-1/2 size-5 rounded-full bg-[#d42a24] shadow-[0_0_0_4px_rgb(212_42_36/0.25)]"
+              style="animation:tip-wander 9s var(--ease-out-expo) infinite"
+            >
+            </span>
+          </div>
+        </div>
+      </Tile>
+
+      <!-- The online lounge -->
+      <Tile class="md:col-span-2" delay={0}>
+        <TileText icon="messagesSquare" title={f.online.title} text={f.online.text} />
+        <ul class="mt-6 space-y-2" aria-hidden="true">
+          {
+            LOUNGE.map(([img, name, rating, dot]) => (
+              <li class="flex items-center gap-3 rounded-xl bg-white/[0.035] px-3 py-2 ring-1 ring-white/[0.06]">
+                <span class="relative">
+                  <img src={`/opponents/${img}.webp`} alt="" width="32" height="32" loading="lazy" decoding="async" class="size-8 rounded-full" />
+                  <span class="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-ink-850" style={`background:${dot}`} />
+                </span>
+                <span class="flex-1 text-sm font-semibold text-cream/90">{name}</span>
+                <span class="font-mono text-xs text-gold-300">{rating}</span>
+                <span class="rounded-full bg-felt-600/30 px-2.5 py-1 text-[11px] font-semibold text-felt-300 ring-1 ring-felt-400/30">▶</span>
+              </li>
+            ))
+          }
+        </ul>
+      </Tile>
+
+      <!-- Tournaments: a bracket -->
+      <Tile class="md:col-span-2" delay={70}>
+        <TileText icon="trophy" title={f.tournaments.title} text={f.tournaments.text} />
+        <svg viewBox="0 0 220 110" class="mt-6 w-full text-white/20" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10 12h40v20h-40M10 52h40v-20M10 62h40v20h-40M10 102h40v-20M50 32h40v25h-40M50 82h40v-25"></path>
+            <path d="M210 12h-40v20h40M210 52h-40v-20M210 62h-40v20h40M210 102h-40v-20M170 32h-40v25h40M170 82h-40v-25"></path>
+          </g>
+          <path d="M90 57h40" stroke="#e8bc5e" stroke-width="2"></path>
+          <circle cx="110" cy="57" r="13" fill="#e8bc5e"></circle>
+          <path d="M104.5 51h11v4.5a5.5 5.5 0 0 1-11 0zM108 61h4v3h3v2h-10v-2h3z" fill="#2b1a05"></path>
+        </svg>
+      </Tile>
+
+      <!-- Opponents -->
+      <Tile class="md:col-span-2" delay={140}>
+        <TileText icon="bot" title={f.opponents.title} text={f.opponents.text} />
+        <div class="mt-6 flex items-center" aria-hidden="true">
+          {
+            ["leo", "nina", "tito", "lola", "otto", "viktor"].map((n, i) => (
+              <img
+                src={`/opponents/${n}.webp`}
+                alt=""
+                width="48"
+                height="48"
+                loading="lazy"
+                decoding="async"
+                class="-ml-3 size-12 rounded-full ring-4 ring-ink-850 first:ml-0"
+                style={`z-index:${10 - i}`}
+              />
+            ))
+          }
+          <span class="-ml-3 grid size-12 place-items-center rounded-full bg-ink-700 text-sm font-bold text-gold-300 ring-4 ring-ink-850">+9</span>
+        </div>
+      </Tile>
+
+      <!-- The daily challenge and the drills -->
+      <Tile class="md:col-span-2" delay={0}>
+        <TileText icon="calendarDays" title={f.daily.title} text={f.daily.text} />
+        <div class="mt-6 flex items-end gap-2" aria-hidden="true">
+          {
+            [0, 1, 2].map((i) => (
+              <Icon
+                name="star"
+                class={`${i === 1 ? "size-14 -translate-y-2" : "size-11"} ${i < 2 ? "fill-gold-400 text-gold-400 drop-shadow-[0_6px_14px_rgb(232_188_94/0.45)]" : "text-gold-400/40"}`}
+              />
+            ))
+          }
+        </div>
+      </Tile>
+
+      <!-- Style: themed halls -->
+      <Tile class="md:col-span-4" delay={70} flush>
+        <div class="relative h-full min-h-[18rem]">
+          <Shot
+            dir={shotsDir}
+            name="04-hall"
+            alt={shotCaption(t.gallery.items, "04-hall")}
+            sizes="(max-width: 768px) 100vw, 760px"
+            class="absolute inset-0 h-full object-cover object-[50%_40%]"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-ink-950/95 via-ink-950/70 to-transparent"></div>
+          <div class="relative max-w-sm p-7 sm:p-8">
+            <TileText icon="palette" title={f.style.title} text={f.style.text} />
+          </div>
+        </div>
+      </Tile>
+
+      <!-- Runs anywhere -->
+      <Tile class="md:col-span-2" delay={0}>
+        <TileText icon="cpu" title={f.anywhere.title} text={f.anywhere.text} />
+        <div class="mt-6 flex rounded-full bg-black/30 p-1 ring-1 ring-white/10" aria-hidden="true">
+          {
+            t.features.presets.map((p, i) => (
+              <span
+                class:list={[
+                  "flex-1 rounded-full py-1.5 text-center text-xs font-semibold",
+                  i === 3 ? "bg-gradient-to-b from-gold-300 to-gold-500 text-[#2b1a05]" : "text-cream/60",
+                ]}
+              >
+                {p}
+              </span>
+            ))
+          }
+        </div>
+      </Tile>
+
+      <!-- Fair play -->
+      <Tile class="md:col-span-2" delay={70}>
+        <TileText icon="shieldCheck" title={f.fair.title} text={f.fair.text} />
+      </Tile>
+
+      <!-- Languages -->
+      <Tile class="md:col-span-2" delay={140} flush>
+        <div class="p-7 sm:p-8">
+          <TileText icon="languages" title={f.languages.title} text={f.languages.text} />
+        </div>
+        <div class="relative overflow-hidden pb-7 [mask-image:linear-gradient(90deg,transparent,#000_15%,#000_85%,transparent)]" aria-hidden="true">
+          <div class="flex w-max animate-marquee gap-3">
+            {
+              [...GREETINGS, ...GREETINGS].map((g) => (
+                <span class="whitespace-nowrap rounded-full bg-white/[0.05] px-3.5 py-1.5 text-sm text-cream/80 ring-1 ring-white/10">{g}</span>
+              ))
+            }
+          </div>
+        </div>
+      </Tile>
+    </div>
+  </div>
+</section>

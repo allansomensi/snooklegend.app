@@ -1,0 +1,43 @@
+---
+// A page's frame: the header, the page, the footer and the download dialog
+// that every download button on the page opens.
+import DownloadModal from "./DownloadModal.svelte";
+import Footer from "./Footer.astro";
+import Header from "./Header.astro";
+import { getDict, type Locale } from "../i18n";
+import type { ReleaseView } from "../lib/release";
+import type { PageKey } from "../lib/routes";
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+  release: ReleaseView;
+  /** The felt's glow at the top of an inner page, as on the home page. */
+  glow?: boolean;
+}
+
+const { locale, page, release, glow = true } = Astro.props;
+const t = getDict(locale);
+const home = page === "home";
+---
+
+<Header locale={locale} page={page} release={release} />
+{
+  home ? (
+    <main id="main">
+      <slot />
+    </main>
+  ) : (
+    <main id="main" class="relative overflow-x-clip pb-24 pt-[calc(var(--header-h)+2rem)] sm:pt-[calc(var(--header-h)+3rem)]">
+      {glow && (
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(60%_55%_at_50%_0%,rgb(24_138_74/0.28),transparent_70%)]"
+        />
+      )}
+      <slot />
+    </main>
+  )
+}
+<Footer locale={locale} page={page} version={release.version} />
+<DownloadModal client:idle t={{ modal: t.modal, download: t.download, os: t.os }} version={release.version} sizes={release.sizes} />

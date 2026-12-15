@@ -1,0 +1,48 @@
+---
+// A rules scene with its caption: it plays only while on screen, and can be
+// paused (motion that goes on by itself must be stoppable) or replayed
+// (src/scripts/scenes.ts). With reduced motion there are no buttons: the
+// scene stands still.
+import Icon from "../Icon.astro";
+
+interface Props {
+  caption: string;
+  words: { play: string; pause: string; replay: string };
+}
+
+const { caption, words } = Astro.props;
+---
+
+<figure data-scene class="group/scene overflow-hidden rounded-2xl bg-ink-900 ring-1 ring-white/[0.08]">
+  <div class="p-2 sm:p-3"><slot /></div>
+  <figcaption class="flex items-start gap-3 border-t border-white/[0.06] px-4 py-3">
+    <span class="flex-1 text-[13.5px] leading-snug text-mist">{caption}</span>
+    <span class="flex shrink-0 gap-1 motion-reduce:hidden">
+      <button
+        type="button"
+        data-scene-toggle
+        data-label-play={words.play}
+        data-label-pause={words.pause}
+        class="grid size-8 place-items-center rounded-full text-cream/70 transition hover:bg-white/[0.07] hover:text-cream"
+        aria-label={words.pause}
+        title={words.pause}
+      >
+        <Icon name="pause" class="size-4 group-data-[paused]/scene:hidden" />
+        <Icon name="play" class="hidden size-4 group-data-[paused]/scene:block" />
+      </button>
+      <button
+        type="button"
+        data-scene-replay
+        class="grid size-8 place-items-center rounded-full text-cream/70 transition hover:bg-white/[0.07] hover:text-cream"
+        aria-label={words.replay}
+        title={words.replay}
+      >
+        <Icon name="rotateCcw" class="size-4" />
+      </button>
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  import "../../scripts/scenes";
+</script>

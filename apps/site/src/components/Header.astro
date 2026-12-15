@@ -1,0 +1,171 @@
+---
+// The site's header: the logo, the main links, the language menu, the source
+// code and the download button. Fixed at the top; it darkens once the page
+// scrolls (src/scripts/header.ts).
+import DownloadButton from "./DownloadButton.svelte";
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+import { getDict, LOCALE_INFO, LOCALES, type Locale } from "../i18n";
+import type { ReleaseView } from "../lib/release";
+import { pagePath, pathsOf, type PageKey } from "../lib/routes";
+import { GITHUB_URL } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+  release: ReleaseView;
+}
+
+const { locale, page, release } = Astro.props;
+const t = getDict(locale);
+const home = LOCALE_INFO[locale].path;
+const paths = pathsOf(page);
+// The home page's sections, from any page (on the home page itself the browser just scrolls).
+const links = [
+  { href: pagePath(locale, "rules"), label: t.nav.rules },
+  { href: `${home}#features`, label: t.nav.features },
+  { href: `${home}#gallery`, label: t.nav.gallery },
+  { href: `${home}#faq`, label: t.nav.faq },
+];
+const downloadHref = page === "home" || page === "download" ? "#download" : pagePath(locale, "download");
+---
+
+<header
+  data-header
+  data-state="top"
+  class="group/header fixed inset-x-0 top-0 z-50 bg-transparent transition-[background-color,box-shadow,backdrop-filter] duration-500 data-[state=open]:bg-ink-950 data-[state=open]:shadow-[0_1px_0_rgb(255_255_255/0.06),0_24px_40px_-12px_rgb(0_0_0/0.8)] data-[state=scrolled]:bg-ink-950/92 data-[state=scrolled]:shadow-[0_1px_0_rgb(255_255_255/0.06),0_10px_30px_-10px_rgb(0_0_0/0.6)] md:data-[state=scrolled]:bg-ink-950/75 md:data-[state=scrolled]:backdrop-blur-xl md:data-[state=scrolled]:backdrop-saturate-150"
+>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-gold-300 focus:px-4 focus:py-2 focus:text-ink-950"
+  >
+    {t.nav.skip}
+  </a>
+  <div class="container-page flex h-[var(--header-h)] items-center gap-4">
+    <a href={home} class="group flex items-center gap-2.5" aria-label="Snook Legend">
+      <img
+        src="/brand/icon-128.webp"
+        alt=""
+        width="36"
+        height="36"
+        class="size-9 rounded-[10px] shadow-[0_4px_14px_-4px_rgb(0_0_0/0.8)] transition-transform duration-500 group-hover:rotate-[-8deg]"
+      />
+      <span class="whitespace-nowrap font-display text-[17px] font-bold tracking-tight text-cream">
+        Snook <span class="text-gold">Legend</span>
+      </span>
+    </a>
+
+    <nav class="ml-4 hidden items-center gap-0.5 lg:flex xl:ml-6 xl:gap-1" aria-label="Main">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            class="whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-medium text-cream/70 transition hover:bg-white/[0.06] hover:text-cream xl:px-3.5"
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2">
+      <div data-lang-menu class="group/lang relative">
+        <button
+          type="button"
+          data-lang-toggle
+          class="flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-cream/75 transition hover:bg-white/[0.06] hover:text-cream"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="lang-menu"
+          aria-label={t.nav.language}
+        >
+          <Icon name="globe" class="size-4" />
+          {LOCALE_INFO[locale].short}
+          <Icon name="chevronDown" class="size-3.5 transition-transform group-data-[open]/lang:rotate-180" />
+        </button>
+        <div
+          id="lang-menu"
+          role="menu"
+          class="pointer-events-none invisible absolute right-0 top-11 w-44 origin-top-right scale-95 rounded-2xl bg-ink-800 p-1.5 opacity-0 shadow-2xl ring-1 ring-white/10 transition-[opacity,scale,visibility] duration-200 group-data-[open]/lang:pointer-events-auto group-data-[open]/lang:visible group-data-[open]/lang:scale-100 group-data-[open]/lang:opacity-100"
+        >
+          {
+            LOCALES.map((l) => (
+              <a
+                role="menuitem"
+                href={paths[l]}
+                hreflang={LOCALE_INFO[l].htmlLang}
+                lang={LOCALE_INFO[l].htmlLang}
+                data-lang={l}
+                data-keep-hash={page === "home" ? "" : undefined}
+                class:list={[
+                  "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition",
+                  l === locale ? "bg-white/[0.06] text-cream" : "text-cream/75 hover:bg-white/[0.05] hover:text-cream",
+                ]}
+              >
+                {LOCALE_INFO[l].name}
+                {l === locale && <Icon name="check" class="size-4 text-felt-300" />}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <a
+        href={GITHUB_URL}
+        target="_blank"
+        rel="noopener"
+        class="hidden size-9 place-items-center rounded-full text-cream/70 transition hover:bg-white/[0.06] hover:text-cream sm:grid"
+        aria-label={t.nav.github}
+        title={t.nav.github}
+      >
+        <BrandIcon name="github" class="size-[18px]" />
+      </a>
+      <div class="hidden sm:block">
+        <DownloadButton
+          client:load
+          t={{ downloadFree: t.hero.downloadFree, downloadFor: t.hero.downloadFor, meta: t.hero.meta, os: t.os }}
+          version={release.version}
+          sizes={release.sizes}
+          fallbackHref={downloadHref}
+          size="sm"
+        />
+      </div>
+      <button
+        type="button"
+        data-menu-toggle
+        class="grid size-10 place-items-center rounded-full text-cream/80 transition hover:bg-white/[0.06] lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label={t.nav.menu}
+        data-label-open={t.nav.menu}
+        data-label-close={t.nav.close}
+      >
+        <Icon name="menu" class="size-5 group-data-[state=open]/header:hidden" />
+        <Icon name="x" class="hidden size-5 group-data-[state=open]/header:block" />
+      </button>
+    </div>
+  </div>
+
+  <!-- The menu on a phone or a narrow window -->
+  <div
+    id="mobile-nav"
+    inert
+    class="pointer-events-none max-h-0 overflow-hidden opacity-0 transition-[max-height,opacity] duration-500 ease-[var(--ease-out-expo)] group-data-[state=open]/header:pointer-events-auto group-data-[state=open]/header:max-h-[32rem] group-data-[state=open]/header:opacity-100 lg:hidden"
+  >
+    <nav class="container-page flex flex-col gap-1 pb-6 pt-2" aria-label={t.nav.menu}>
+      {
+        [...links, { href: pagePath(locale, "download"), label: t.nav.download }].map((l) => (
+          <a href={l.href} class="rounded-xl px-4 py-3 font-display text-lg font-semibold text-cream/85 transition hover:bg-white/[0.06]">
+            {l.label}
+          </a>
+        ))
+      }
+      <a href={GITHUB_URL} target="_blank" rel="noopener" class="flex items-center gap-3 rounded-xl px-4 py-3 text-cream/70 transition hover:bg-white/[0.06]">
+        <BrandIcon name="github" class="size-5" /> GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import "../scripts/header";
+</script>

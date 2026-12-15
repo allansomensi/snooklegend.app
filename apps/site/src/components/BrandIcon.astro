@@ -1,0 +1,14 @@
+---
+// A logo (a system, GitHub, the Microsoft Store, a social network), in the
+// text's colour. Decorative: the text or the label next to it names it.
+import { BRAND_ICONS, type BrandName } from "../lib/brand-icons";
+
+interface Props {
+  name: BrandName;
+  class?: string;
+}
+
+const { name, class: className = "size-4" } = Astro.props;
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class={className} aria-hidden="true" set:html={BRAND_ICONS[name]} />

@@ -1,0 +1,40 @@
+---
+// The way here from the home page, shown small above the title (search
+// engines get it as structured data: lib/structured-data.ts).
+import { getDict, LOCALE_INFO, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  /** This page's name and address. */
+  name: string;
+  path: string;
+}
+
+const { locale, name, path } = Astro.props;
+const t = getDict(locale);
+const all = [
+  { name: t.common.home, path: LOCALE_INFO[locale].path },
+  { name, path },
+];
+---
+
+<nav aria-label={t.common.breadcrumbs} class="container-page">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-fog">
+    {
+      all.map((c, i) => (
+        <li class="flex min-w-0 items-center gap-2">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {i < all.length - 1 ? (
+            <a href={c.path} class="rounded transition hover:text-cream">
+              {c.name}
+            </a>
+          ) : (
+            <span aria-current="page" class="truncate text-mist">
+              {c.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

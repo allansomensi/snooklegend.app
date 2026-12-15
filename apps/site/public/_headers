@@ -1,0 +1,28 @@
+# The site's headers on Cloudflare (each page's Content Security Policy is in
+# its <head>: Astro writes it with the hashes of what the page needs).
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Built files have their content's hash in their names: they never change.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pictures keep their names when the game's assets are made again.
+/shots/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/art/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/brand/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/leagues/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/opponents/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/og.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

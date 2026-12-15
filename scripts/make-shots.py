@@ -1,18 +1,18 @@
-"""The game's screenshots on the site (public/shots/<locale>/), taken from the
-game itself by its tools/screens.py, with a few scenes of the site's own: a
-game in progress rather than the opening rack, and the game on a phone.
+"""The game's screenshots on the site (apps/site/public/shots/<locale>/), taken
+from the game itself by its tools/screens.py, with a few scenes of the site's
+own: a game in progress rather than the opening rack.
 
     cd ../snook-legend
     cargo build -p snook-legend
     cargo build -p snook_legend_server --example ux_seed
     cd -
     python3 scripts/make-shots.py ../snook-legend                 # all of them
-    python3 scripts/make-shots.py ../snook-legend --only 01-aim,phone --langs en
+    python3 scripts/make-shots.py ../snook-legend --only 01-aim,04-hall --langs en
 
 The game draws offscreen in software (Xvfb, Mesa), so it takes a while: an
 hour or so for everything. Needs Xvfb and Pillow (pip install pillow). The
-names are those of src/lib/shots.ts (and `phone`, components/AndroidTest.tsx);
-the captions are in the dictionaries (`gallery.items`).
+names are those of apps/site/src/lib/shots.ts; the captions are in its
+dictionaries (apps/site/src/i18n, `gallery.items`).
 """
 
 import argparse
@@ -25,7 +25,7 @@ import tempfile
 
 from PIL import Image
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "public" / "shots"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "apps" / "site" / "public" / "shots"
 LOCALES = {"en": "en", "pt": "pt-BR", "es": "es"}
 
 # A game against Nina (her portrait and name at the top): the computer plays
@@ -55,13 +55,6 @@ SCENES = {
         False,
         FRAMES,
     ),
-    # A phone held sideways: the touch screen's controls.
-    "site-phone": (
-        ["--vs", "nina"],
-        {**PLAY, "SNOOK_LEGEND_VIEW": "3d", "SNOOK_LEGEND_TOUCH": "1", "SNOOK_LEGEND_DPI": "420", "_ini": "quality=ultra"},
-        False,
-        FRAMES,
-    ),
 }
 
 # The site's picture: the game's screen, and the window it is taken at.
@@ -80,10 +73,10 @@ PICTURES = {
     "12-journey": "profile-journey",
     "13-ranking": "ranking",
     "14-online": "match-chat",
-    "phone": "site-phone",
 }
-WINDOW = {"phone": "2400x1080"}
-WIDTHS = {"phone": (2400, 1200)}
+# The window every picture is taken at, and the widths it is kept at.
+WINDOW = "1920x1080"
+WIDTHS = (1920, 1280, 960)
 
 
 def webp(im, path, w, q):
@@ -108,7 +101,7 @@ def run_screens(game, out, screens, langs, size, jobs):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("game", nargs="?", default="../snook-legend", help="the game's repository, built (see above)")
-    p.add_argument("--only", default="", help="pictures, by name: '01-aim,phone'")
+    p.add_argument("--only", default="", help="pictures, by name: '01-aim,04-hall'")
     p.add_argument("--langs", default="en,pt,es")
     p.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     a = p.parse_args()
@@ -122,20 +115,20 @@ def main():
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="site-shots-"))
     sizes = {}
     for n in names:
-        sizes.setdefault(WINDOW.get(n, "1920x1080"), []).append(PICTURES[n])
+        sizes.setdefault(WINDOW, []).append(PICTURES[n])
     for size, screens in sizes.items():
         run_screens(game, tmp, screens, langs, size, a.jobs)
     missing = 0
     for loc, lang in zip(locales, langs):
         (OUT / loc).mkdir(parents=True, exist_ok=True)
         for n in names:
-            src = tmp / WINDOW.get(n, "1920x1080") / lang / f"{PICTURES[n]}.png"
+            src = tmp / WINDOW / lang / f"{PICTURES[n]}.png"
             if not src.exists():
                 print(f"missing {loc} {n} ({src})")
                 missing += 1
                 continue
             im = Image.open(src)
-            for i, w in enumerate(WIDTHS.get(n, (1920, 1280, 960))):
+            for i, w in enumerate(WIDTHS):
                 webp(im, OUT / loc / f"{n}-{w}.webp", w, 84 if i == 0 else 80)
             print(f"ok {loc} {n}")
     sys.exit(1 if missing else 0)

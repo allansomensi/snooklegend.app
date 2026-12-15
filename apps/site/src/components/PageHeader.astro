@@ -1,0 +1,21 @@
+---
+// A page's title block: the kicker, the heading (the page's only `h1`) and a line under it.
+interface Props {
+  kicker: string;
+  title: string;
+  sub?: string;
+  align?: "center" | "left";
+}
+
+const { kicker, title, sub, align = "center" } = Astro.props;
+const center = align === "center";
+---
+
+<header class={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+  <p class:list={["kicker", center && "justify-center"]}>{kicker}</p>
+  <h1 class="mt-4 text-balance font-display text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-cream sm:text-6xl">
+    {title}
+  </h1>
+  {sub && <p class:list={["mt-5 text-pretty text-[17px] leading-relaxed text-mist sm:text-lg", center && "mx-auto max-w-2xl"]}>{sub}</p>}
+  <slot />
+</header>

@@ -1,17 +1,18 @@
-// The world map of the staff portal (src/admin/lib/world-map.json): every
+// The world map of the staff portal (apps/admin/src/lib/world-map.json): every
 // country's outline as an SVG path, already projected (Equal Earth, 1000
 // wide, Antarctica left out), keyed by its ISO 3166-1 alpha-2 code, with
 // a point inside it for the smallest ones (drawn as a dot). From Natural
 // Earth's 1:50m countries (public domain), as world-atlas packs them.
 //
-// The tools are only needed to make the file again, not in the app:
+// The tools are only needed to make the file again, not in the app: install
+// them outside the project,
 //
-//     npm i --no-save world-atlas@2 topojson-client@3 topojson-simplify@3 d3-geo@3 i18n-iso-countries@7
-//     node scripts/make-world-map.mjs
+//     npm i --prefix /tmp/snook-tools world-atlas@2 topojson-client@3 topojson-simplify@3 d3-geo@3 i18n-iso-countries@7
+//     TOOLS_MODULES=/tmp/snook-tools/node_modules node scripts/make-world-map.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
-const require = createRequire(process.env.MAPGEN_MODULES ? process.env.MAPGEN_MODULES + "/" : import.meta.url);
+const require = createRequire(process.env.TOOLS_MODULES ? process.env.TOOLS_MODULES + "/" : import.meta.url);
 const { feature } = require("topojson-client");
 const { presimplify, simplify, quantile } = require("topojson-simplify");
 const { geoEqualEarth, geoPath, geoArea } = require("d3-geo");
@@ -66,6 +67,6 @@ const out = {
       }),
   ),
 };
-const file = new URL("../src/admin/lib/world-map.json", import.meta.url);
+const file = new URL("../apps/admin/src/lib/world-map.json", import.meta.url);
 writeFileSync(file, JSON.stringify(out) + "\n");
 console.log(`${byCode.size} countries, ${W}×${H}, ${(JSON.stringify(out).length / 1024).toFixed(0)} KB`);

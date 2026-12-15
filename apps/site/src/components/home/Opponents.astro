@@ -1,0 +1,60 @@
+---
+// The fifteen computer opponents, weakest first.
+import Icon from "../Icon.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { fmt, getDict, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getDict(Astro.props.locale);
+const o = t.opponents;
+const IMAGES = ["leo", "nina", "tito", "lola", "bruno", "ines", "marta", "otto", "diego", "rosa", "kenji", "amara", "sofia", "yuri", "viktor"];
+---
+
+<section id="opponents" aria-labelledby="opponents-title" class="defer-render relative py-24 [--defer-size:1700px] sm:py-32">
+  <div class="pointer-events-none absolute inset-x-0 top-1/4 -z-10 mx-auto h-[34rem] max-w-5xl bg-[radial-gradient(closest-side,rgb(212_162_67/0.07),transparent)]"></div>
+  <div class="container-page">
+    <SectionHeading id="opponents-title" kicker={o.kicker} title={o.title} sub={o.sub} />
+
+    <ul class="mt-16 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {
+        o.list.map(([name, nick], i) => {
+          const strength = Math.floor(i / 3) + 1;
+          return (
+            <li
+              data-reveal
+              style={`--reveal-delay:${(i % 5) * 60}ms`}
+              class="card group flex flex-col items-center px-3 pb-5 pt-6 text-center transition-[box-shadow,translate] duration-500 hover:-translate-y-1 hover:shadow-[inset_0_0_0_1px_rgb(232_188_94/0.3),0_24px_50px_-26px_rgb(0_0_0/0.8)]"
+            >
+              <span class="relative">
+                <img
+                  src={`/opponents/${IMAGES[i] ?? "leo"}.webp`}
+                  alt=""
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                  decoding="async"
+                  class="relative size-[72px] rounded-full ring-2 ring-white/10 transition duration-500 group-hover:scale-105 group-hover:shadow-[0_0_28px_rgb(232_188_94/0.35)] group-hover:ring-gold-400/50"
+                />
+              </span>
+              <h3 class="mt-3.5 font-display text-lg font-bold text-cream">{name}</h3>
+              <p class="mt-0.5 min-h-10 text-[13px] leading-snug text-gold-300/90">{nick}</p>
+              <div class="mt-3 flex gap-1" role="img" aria-label={fmt(o.strength, { n: strength })}>
+                {[1, 2, 3, 4, 5].map((k) => (
+                  <span class:list={["size-2 rounded-full", k <= strength ? "bg-gold-400" : "bg-white/12 ring-1 ring-white/10"]} />
+                ))}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <p data-reveal class="mt-8 flex items-center justify-center gap-2.5 text-center text-mist">
+      <Icon name="ghost" class="size-5 shrink-0 text-cream/70" />
+      {o.ghost}
+    </p>
+  </div>
+</section>

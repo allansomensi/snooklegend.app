@@ -1,12 +1,13 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## The stack is newer than your training data
 
-## This is NOT the Next.js you know
+A pnpm workspace with two apps, each built to static files and served by a Cloudflare Worker that has no code of its own (static assets only):
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+- `apps/site`: the website, snooklegend.app. Astro 7 (fully static), Svelte 5 islands, Tailwind CSS 4.
+- `apps/admin`: the staff portal, admin.snooklegend.app. SvelteKit 3 as a single-page app (`@sveltejs/adapter-static`), Svelte 5 runes, TanStack Query, bits-ui. It talks to the game server's staff API from the browser.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+Their APIs changed: SvelteKit 3 has no `svelte.config.js` (its options are in `vite.config.ts`), reads `$app/state` and `$app/env/public` (no stores, no `$env`), and its tsconfig extends `$app/tsconfig`. Read the current docs (svelte.dev/docs/kit, svelte.dev/docs/svelte, docs.astro.build) before writing code, and heed deprecation notices.
 
-<!-- END:nextjs-agent-rules -->
+Keep to the project's rules: TypeScript strict, pnpm only (`minimumReleaseAge` holds new versions back a day), a strict Content Security Policy (no inline script or style the build doesn't hash), and secrets only as Workers Builds secrets, never in the code. `pnpm lint`, `pnpm check`, `pnpm test` and `pnpm build` must pass.
 
 ## Promoting the game
 

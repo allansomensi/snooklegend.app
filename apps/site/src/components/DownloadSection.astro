@@ -1,0 +1,45 @@
+---
+// Every way to install the game (the chooser is an island:
+// DownloadChooser.svelte) and the system requirements.
+import DownloadChooser from "./DownloadChooser.svelte";
+import SectionHeading from "./SectionHeading.astro";
+import { getDict, type Locale } from "../i18n";
+import type { ReleaseView } from "../lib/release";
+
+interface Props {
+  locale: Locale;
+  release: ReleaseView;
+}
+
+const { locale, release } = Astro.props;
+const t = getDict(locale);
+const d = t.download;
+---
+
+<section id="download" aria-labelledby="download-title" class="defer-render relative py-24 [--defer-size:2000px] sm:py-32">
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute left-1/2 top-0 h-[44rem] w-[72rem] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(24_138_74/0.14),transparent)]"></div>
+  </div>
+  <div class="container-page">
+    <SectionHeading id="download-title" kicker={d.kicker} title={d.title} sub={d.sub} />
+
+    <div data-reveal>
+      <DownloadChooser client:visible t={{ download: d, os: t.os }} release={release} />
+    </div>
+
+    <!-- System requirements -->
+    <div data-reveal class="mx-auto mt-14 max-w-5xl">
+      <h3 class="text-center font-display text-2xl font-bold tracking-tight text-cream">{t.requirements.title}</h3>
+      <dl class="mt-6 grid gap-px overflow-hidden rounded-3xl bg-white/[0.06] ring-1 ring-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
+        {
+          t.requirements.items.map((r) => (
+            <div class="bg-ink-900/95 p-5">
+              <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-gold-300/90">{r.label}</dt>
+              <dd class="mt-1.5 text-[15px] leading-relaxed text-cream/85">{r.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

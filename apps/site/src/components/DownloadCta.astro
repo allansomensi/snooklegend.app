@@ -1,0 +1,32 @@
+---
+// The closing call to download the game, at the end of an inner page.
+import DownloadButton from "./DownloadButton.svelte";
+import { getDict, type Locale } from "../i18n";
+import type { ReleaseView } from "../lib/release";
+import { pagePath } from "../lib/routes";
+
+interface Props {
+  locale: Locale;
+  text: string;
+  release: ReleaseView;
+}
+
+const { locale, text, release } = Astro.props;
+const t = getDict(locale);
+---
+
+<div class="container-page">
+  <div
+    class="mx-auto mt-20 flex max-w-3xl flex-col items-center gap-5 rounded-3xl bg-gradient-to-b from-felt-800/40 to-ink-900/60 px-6 py-10 text-center ring-1 ring-felt-500/20 sm:px-8"
+  >
+    <p class="text-balance font-display text-2xl font-bold tracking-tight text-cream">{text}</p>
+    <DownloadButton
+      client:visible
+      t={{ downloadFree: t.hero.downloadFree, downloadFor: t.hero.downloadFor, meta: t.hero.meta, os: t.os }}
+      version={release.version}
+      sizes={release.sizes}
+      fallbackHref={pagePath(locale, "download")}
+      size="md"
+    />
+  </div>
+</div>

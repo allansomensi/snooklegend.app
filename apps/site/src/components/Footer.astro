@@ -1,0 +1,132 @@
+---
+// The site's footer: the game, its languages and official profiles, and the
+// links to help and to the project.
+import BrandIcon from "./BrandIcon.astro";
+import { fmt, getDict, LOCALE_INFO, LOCALES, type Locale } from "../i18n";
+import { pagePath, pathsOf, type PageKey } from "../lib/routes";
+import { CHANGELOG_URL, GITHUB_URL, ISSUES_URL, LICENSE_URL, RELEASES_URL, socialProfiles, TRANSLATIONS_URL } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+  version: string;
+}
+
+const { locale, page, version } = Astro.props;
+const t = getDict(locale);
+const l = t.footer.links;
+const home = LOCALE_INFO[locale].path;
+const paths = pathsOf(page);
+const cols: { title: string; links: { href: string; label: string; ext?: boolean }[] }[] = [
+  {
+    title: t.footer.game,
+    links: [
+      { href: pagePath(locale, "download"), label: l.download },
+      { href: pagePath(locale, "rules"), label: l.guide },
+      { href: `${home}#features`, label: l.features },
+      { href: `${home}#faq`, label: l.faq },
+    ],
+  },
+  {
+    title: t.footer.help,
+    links: [
+      { href: CHANGELOG_URL, label: l.changelog, ext: true },
+      { href: RELEASES_URL, label: l.releases, ext: true },
+      { href: ISSUES_URL, label: l.issues, ext: true },
+      { href: pagePath(locale, "terms"), label: l.terms },
+      { href: pagePath(locale, "privacy"), label: l.privacy },
+    ],
+  },
+  {
+    title: t.footer.project,
+    links: [
+      { href: GITHUB_URL, label: l.github, ext: true },
+      { href: TRANSLATIONS_URL, label: l.translations, ext: true },
+      { href: LICENSE_URL, label: l.license, ext: true },
+    ],
+  },
+];
+// The year the site was built (it's rebuilt with every release of the game).
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="relative border-t border-white/[0.07] bg-ink-950">
+  <div class="container-page grid grid-cols-2 gap-x-6 gap-y-10 py-16 sm:grid-cols-3 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-12">
+    <div class="col-span-2 sm:col-span-3 md:col-span-1">
+      <a href={home} class="flex items-center gap-3">
+        <img src="/brand/icon-128.webp" alt="" width="44" height="44" loading="lazy" decoding="async" class="size-11 rounded-xl" />
+        <span class="font-display text-xl font-bold text-cream">Snook <span class="text-gold">Legend</span></span>
+      </a>
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-mist">{t.footer.tagline}</p>
+      <div class="mt-6 flex items-center gap-2">
+        {
+          LOCALES.map((code) => (
+            <a
+              href={paths[code]}
+              hreflang={LOCALE_INFO[code].htmlLang}
+              lang={LOCALE_INFO[code].htmlLang}
+              data-lang={code}
+              class:list={[
+                "rounded-full px-3 py-1.5 text-xs font-semibold transition",
+                code === locale ? "bg-white/10 text-cream" : "text-mist hover:bg-white/[0.05] hover:text-cream",
+              ]}
+            >
+              {LOCALE_INFO[code].name}
+            </a>
+          ))
+        }
+      </div>
+      <!-- The official profiles: `rel="me"` tells them (and search engines) that this site is the game's own. -->
+      <ul class="mt-5 flex items-center gap-1.5" aria-label={t.footer.follow}>
+        {
+          socialProfiles().map((p) => {
+            const label = fmt(t.footer.on, { network: p.name });
+            return (
+              <li>
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="me noopener"
+                  aria-label={label}
+                  title={label}
+                  class="grid size-10 place-items-center rounded-full bg-white/[0.04] text-cream/70 ring-1 ring-white/[0.08] transition hover:bg-white/[0.08] hover:text-cream"
+                >
+                  <BrandIcon name={p.key} class="size-[18px]" />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+    {
+      cols.map((c) => (
+        <nav aria-label={c.title}>
+          <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300/90">{c.title}</h2>
+          <ul class="mt-3 space-y-0.5">
+            {c.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  target={link.ext ? "_blank" : undefined}
+                  rel={link.ext ? "noopener" : undefined}
+                  class="inline-block py-1.5 text-sm text-cream/70 transition hover:text-cream"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="border-t border-white/[0.06]">
+    <div class="container-page flex flex-col items-center justify-between gap-3 py-6 text-xs text-fog sm:flex-row">
+      <p>© {year} Snook Legend · v{version} · {t.footer.made}</p>
+      <a href={GITHUB_URL} target="_blank" rel="noopener" class="flex items-center gap-2 py-1 transition hover:text-cream">
+        <BrandIcon name="github" class="size-4" /> allansomensi/snook-legend
+      </a>
+    </div>
+  </div>
+</footer>

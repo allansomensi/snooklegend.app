@@ -1,0 +1,15 @@
+{
+  // The website: a Worker that only serves the files of the build (dist/).
+  // No code runs on Cloudflare, so requests cost nothing and nothing counts
+  // against the CPU limits. Headers and redirects: public/_headers and
+  // public/_redirects. The domain (snooklegend.app) is added in the
+  // dashboard when the DNS moves (README).
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "snooklegend-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  }
+}

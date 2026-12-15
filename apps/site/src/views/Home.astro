@@ -1,0 +1,42 @@
+---
+// A home page (`/`, `/pt/`, `/es/`): the game, from the first screen to the download.
+import Frame from "../components/Frame.astro";
+import DownloadSection from "../components/DownloadSection.astro";
+import Faq from "../components/home/Faq.astro";
+import Features from "../components/home/Features.astro";
+import FinalCta from "../components/home/FinalCta.astro";
+import Gallery from "../components/home/Gallery.astro";
+import Hero from "../components/home/Hero.astro";
+import Leagues from "../components/home/Leagues.astro";
+import Opponents from "../components/home/Opponents.astro";
+import Rules from "../components/home/Rules.astro";
+import Stats from "../components/home/Stats.astro";
+import Base from "../layouts/Base.astro";
+import { LOCALE_INFO, type Locale } from "../i18n";
+import { headOf } from "../lib/metadata";
+import { getLatestRelease, releaseView } from "../lib/release";
+import { homeGraph } from "../lib/structured-data";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const release = await getLatestRelease();
+const view = releaseView(release, LOCALE_INFO[locale].htmlLang);
+---
+
+<Base head={headOf(locale, "home")} data={[homeGraph(locale, release)]}>
+  <Frame locale={locale} page="home" release={view}>
+    <Hero locale={locale} release={view} />
+    <Stats locale={locale} />
+    <Features locale={locale} />
+    <Rules locale={locale} />
+    <Leagues locale={locale} />
+    <Opponents locale={locale} />
+    <Gallery locale={locale} />
+    <DownloadSection locale={locale} release={view} />
+    <Faq locale={locale} />
+    <FinalCta locale={locale} release={view} />
+  </Frame>
+</Base>

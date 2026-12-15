@@ -1,0 +1,53 @@
+---
+// The page for an address that isn't there, in the three languages (the
+// address says nothing of the visitor's). Out of search results.
+import Base from "../layouts/Base.astro";
+import { notFoundHead } from "../lib/metadata";
+import { pagePath } from "../lib/routes";
+
+const head = notFoundHead(
+  "en",
+  "Page not found (404) | Snook Legend",
+  "This page rolled into a pocket. Snook Legend is a free 3D 8 ball pool game for Windows, macOS and Linux.",
+);
+---
+
+<Base head={head}>
+  <main id="main" class="grid min-h-dvh place-items-center px-6 text-center">
+    <div>
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="mx-auto size-24 animate-float drop-shadow-[0_20px_30px_rgb(0_0_0/0.6)]">
+        <defs>
+          <radialGradient id="eb-ball" cx="35%" cy="30%" r="75%">
+            <stop offset="0" stop-color="#5b5b5b"></stop>
+            <stop offset=".35" stop-color="#1c1c1c"></stop>
+            <stop offset="1" stop-color="#000"></stop>
+          </radialGradient>
+          <radialGradient id="eb-shine" cx="30%" cy="25%" r="30%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".9"></stop>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="30" fill="url(#eb-ball)"></circle>
+        <circle cx="36" cy="27" r="12.5" fill="#f5f0e6"></circle>
+        <text x="36" y="32.6" text-anchor="middle" font-size="16" font-weight="800" font-family="ui-sans-serif, system-ui, sans-serif" fill="#0b0b0b"
+          >8</text
+        >
+        <circle cx="32" cy="32" r="30" fill="url(#eb-shine)"></circle>
+      </svg>
+      <p class="mt-8 font-display text-7xl font-extrabold text-gold">404</p>
+      <h1 class="mt-3 font-display text-2xl font-bold text-cream">Scratch! This page rolled into a pocket.</h1>
+      <p class="mt-2 text-mist">
+        <span lang="pt-BR">Página não encontrada</span> · <span lang="es">Página no encontrada</span>
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn btn-felt h-12 px-6">Snook Legend</a>
+        <a href="/pt/" hreflang="pt-BR" lang="pt-BR" class="btn btn-ghost h-12 px-5">Português</a>
+        <a href="/es/" hreflang="es" lang="es" class="btn btn-ghost h-12 px-5">Español</a>
+      </div>
+      <nav aria-label="Snook Legend" class="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-mist">
+        <a href={pagePath("en", "download")} class="transition hover:text-cream">Download</a>
+        <a href={pagePath("en", "rules")} class="transition hover:text-cream">8 ball pool rules</a>
+      </nav>
+    </div>
+  </main>
+</Base>

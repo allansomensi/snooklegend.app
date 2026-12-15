@@ -1,0 +1,165 @@
+---
+// An animated table for the rules guide (src/lib/scenes.ts): plain SVG moved
+// by CSS animations, drawn at build time. Its keyframes (lib/scene-css.ts)
+// are written inside the SVG; the page's Content Security Policy allows them
+// by their hash (views/RulesGuide.astro). The figure around it (SceneFigure)
+// pauses it off screen and gives the play, pause and replay buttons. With
+// reduced motion, the scene's last moment is shown, still.
+import type { Dict } from "../../i18n";
+import { BALL_COLORS, ballColor } from "../../lib/balls";
+import { sceneCss, sceneId, stillStyle, visibleAtEnd } from "../../lib/scene-css";
+import { BALL_R, FOOT_SPOT, HEAD_SPOT, POCKETS, SCENES, type Scene, type SceneKey } from "../../lib/scenes";
+
+interface Props {
+  scene: SceneKey;
+  labels: Dict["guide"]["labels"];
+}
+
+const { scene: key, labels } = Astro.props;
+const s: Scene = SCENES[key];
+const id = sceneId(key);
+const TONES = {
+  gold: { bg: "#e8bc5e", fg: "#241703" },
+  red: { bg: "#e2685a", fg: "#fff" },
+  green: { bg: "#3fc076", fg: "#04160c" },
+  plain: { bg: "rgba(4,9,7,0.72)", fg: "#f5f0e6" },
+} as const;
+const cue = s.cue;
+---
+
+<svg viewBox="-14 -14 228 128" class={`${id} block h-auto w-full`} role="img" aria-hidden="true">
+  <style is:inline set:html={sceneCss(key)}></style>
+  <defs>
+    <radialGradient id={`${id}-felt`} cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#23a35a"></stop>
+      <stop offset="1" stop-color="#0d5c31"></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-wood`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a4a28"></stop>
+      <stop offset="1" stop-color="#4b2412"></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-shine`} cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"></stop>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0"></stop>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"></stop>
+    </radialGradient>
+    <clipPath id={`${id}-ball`}>
+      <circle r={BALL_R}></circle>
+    </clipPath>
+  </defs>
+
+  <!-- The table: rails, cushions, felt, pockets, diamonds. -->
+  <rect x="-14" y="-14" width="228" height="128" rx="9" fill={`url(#${id}-wood)`}></rect>
+  <rect x="-5" y="-5" width="210" height="110" rx="3" fill="#0b4a28"></rect>
+  <rect x="0" y="0" width="200" height="100" fill={`url(#${id}-felt)`}></rect>
+  {
+    [25, 50, 75, 125, 150, 175].map((x) => (
+      <g fill="#f5e1aa" opacity="0.7">
+        <circle cx={x} cy="-9.5" r="0.9" />
+        <circle cx={x} cy="109.5" r="0.9" />
+      </g>
+    ))
+  }
+  {
+    [25, 50, 75].map((y) => (
+      <g fill="#f5e1aa" opacity="0.7">
+        <circle cx="-9.5" cy={y} r="0.9" />
+        <circle cx="209.5" cy={y} r="0.9" />
+      </g>
+    ))
+  }
+  {POCKETS.map((p) => <circle cx={p.x} cy={p.y} r="5.6" fill="#050505" stroke="#1d130b" stroke-width="1" />)}
+  {
+    s.marks && (
+      <g opacity="0.55">
+        <line x1="50" y1="0" x2="50" y2="100" stroke="#f5f0e6" stroke-width="0.5" stroke-dasharray="2 2" />
+        <circle cx={HEAD_SPOT.x} cy={HEAD_SPOT.y} r="0.9" fill="#f5f0e6" />
+        <circle cx={FOOT_SPOT.x} cy={FOOT_SPOT.y} r="0.9" fill="#f5f0e6" />
+      </g>
+    )
+  }
+
+  <g class="anim stage">
+    {
+      s.pockets?.map((p, i) => (
+        <circle
+          class="anim"
+          cx={POCKETS[p.i].x}
+          cy={POCKETS[p.i].y}
+          r="7.5"
+          fill="none"
+          stroke={p.tone === "gold" ? "#f5e1aa" : "#6fd99a"}
+          stroke-width="1.4"
+          style={`animation-name:${id}-p${i};opacity:${visibleAtEnd(p.from, p.to)}`}
+        />
+      ))
+    }
+    {
+      s.sparks?.map((sp, i) => (
+        <g class="anim" style={`animation-name:${id}-s${i};opacity:0`}>
+          <circle cx={sp.x} cy={sp.y} r="4.5" fill="#fbe39a" opacity="0.35" />
+          <circle cx={sp.x} cy={sp.y} r="1.8" fill="#fff8dc" />
+        </g>
+      ))
+    }
+    {
+      s.hand && (
+        <g class="anim" style={`animation-name:${id}-hand;${stillStyle(s.hand)}`}>
+          <circle r={BALL_R + 2.2} fill="none" stroke="#6fd99a" stroke-width="0.8" stroke-dasharray="1.6 1.4" />
+          <circle r={BALL_R} fill={BALL_COLORS[0]} opacity="0.55" />
+        </g>
+      )
+    }
+    {
+      s.balls.map((b) => (
+        <g class="anim" style={`animation-name:${id}-b${b.n};${stillStyle(b.keys)}`}>
+          <circle r={BALL_R} fill={b.n > 8 || b.n === 0 ? BALL_COLORS[0] : ballColor(b.n)} />
+          {b.n > 8 && (
+            <rect x={-BALL_R} y={-BALL_R * 0.52} width={BALL_R * 2} height={BALL_R * 1.04} fill={ballColor(b.n)} clip-path={`url(#${id}-ball)`} />
+          )}
+          {b.n > 0 && <circle r={BALL_R * 0.48} fill="#f7f3ea" />}
+          {b.n > 0 && (
+            <text y={BALL_R * 0.3} text-anchor="middle" font-size={BALL_R * 0.78} font-weight="800" fill="#111" style="font-family:system-ui, sans-serif">
+              {b.n}
+            </text>
+          )}
+          <circle r={BALL_R} fill={`url(#${id}-shine)`} />
+        </g>
+      ))
+    }
+    {
+      cue && (
+        <g transform={`translate(${cue.at[0]} ${cue.at[1]}) rotate(${cue.angle})`}>
+          <g class="anim" style={`animation-name:${id}-cue;opacity:0`}>
+            <path d={`M${-BALL_R - 1} -0.55 L${-BALL_R - 110} -1.5 L${-BALL_R - 110} 1.5 L${-BALL_R - 1} 0.55 Z`} fill="#debe87" />
+            <path d={`M${-BALL_R - 70} -1.15 L${-BALL_R - 110} -1.5 L${-BALL_R - 110} 1.5 L${-BALL_R - 70} 1.15 Z`} fill="#3a1d0e" />
+            <rect x={-BALL_R - 2} y="-0.6" width="1.2" height="1.2" fill="#3b6fb6" />
+          </g>
+        </g>
+      )
+    }
+    {
+      s.labels?.map((l, i) => {
+        const tone = TONES[l.tone ?? "plain"];
+        const text = labels[l.key];
+        const w = text.length * 3.7 + 6;
+        return (
+          <g class="anim" style={`animation-name:${id}-l${i};opacity:${visibleAtEnd(l.from, l.to)}`}>
+            <rect x={l.x - w / 2} y={l.y - 5} width={w} height="10" rx="5" fill={tone.bg} />
+            <text
+              x={l.x}
+              y={l.y + 2.4}
+              text-anchor="middle"
+              font-size="6.6"
+              font-weight="700"
+              fill={tone.fg}
+              style="font-family:var(--font-body), system-ui, sans-serif"
+            >
+              {text}
+            </text>
+          </g>
+        );
+      })
+    }
+  </g>
+</svg>

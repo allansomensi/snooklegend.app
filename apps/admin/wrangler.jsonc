@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The staff portal: a single-page app served as static files, no Worker
+  // code (nothing here runs per request, so it costs no Worker invocations).
+  // Its address (admin.snooklegend.app) is a Custom Domain added in the
+  // Cloudflare dashboard, not here: see the README.
+  "name": "snooklegend-admin",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build",
+    // Any path that isn't a file gets index.html: the app draws the page.
+    "not_found_handling": "single-page-application",
+    "html_handling": "none"
+  }
+}

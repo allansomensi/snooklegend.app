@@ -1,0 +1,101 @@
+---
+// The screenshots, and a viewer that shows each one large (src/scripts/gallery.ts).
+import Icon from "../Icon.astro";
+import SectionHeading from "../SectionHeading.astro";
+import Shot from "../Shot.astro";
+import { fmt, getDict, type Locale } from "../../i18n";
+import { GALLERY, shotCaption } from "../../lib/shots";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDict(locale).gallery;
+const dir = `/shots/${locale}`;
+const last = GALLERY.length - 1;
+---
+
+<section id="gallery" aria-labelledby="gallery-title" class="defer-render relative py-24 [--defer-size:1800px] sm:py-32">
+  <div class="container-page">
+    <SectionHeading id="gallery-title" kicker={t.kicker} title={t.title} sub={t.sub} />
+
+    <div data-gallery={dir} class="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        GALLERY.map((name, i) => {
+          const caption = shotCaption(t.items, name);
+          return (
+            <button
+              type="button"
+              data-shot={name}
+              data-caption={caption}
+              data-reveal
+              style={`--reveal-delay:${(i % 3) * 70}ms`}
+              class:list={[
+                "group relative overflow-hidden rounded-2xl bg-ink-900 text-left ring-1 ring-white/[0.08] transition-[box-shadow] duration-500 hover:ring-gold-400/40",
+                i === 0 ? "sm:col-span-2 lg:row-span-2" : i === last && GALLERY.length % 2 === 0 ? "sm:max-lg:col-span-2" : "",
+              ]}
+              aria-label={fmt(t.open, { caption })}
+            >
+              <Shot
+                dir={dir}
+                name={name}
+                alt={caption}
+                sizes={i === 0 ? "(max-width: 1024px) 100vw, 800px" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"}
+                class="h-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.035]"
+              />
+              <span class="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
+              <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-5">
+                <span class:list={["font-medium text-cream", i === 0 ? "text-base sm:text-lg" : "text-sm"]}>{caption}</span>
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-ink-950/60 text-cream opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <Icon name="expand" class="size-4" />
+                </span>
+              </span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <dialog data-viewer aria-label={t.title} class="m-auto max-h-none max-w-none bg-transparent p-0 text-cream backdrop:bg-black/90">
+      <div data-viewer-backdrop class="flex h-dvh w-screen flex-col items-center justify-center gap-4 px-3 py-14 sm:px-16">
+        <figure class="relative w-full max-w-[min(100%,calc((100dvh-9rem)*16/9))]">
+          <!-- The picture is loaded when it's opened (not with the page: it would compete with the first screen's). -->
+          <div data-viewer-frame class="aspect-video overflow-hidden rounded-xl bg-ink-900 shadow-2xl ring-1 ring-white/10"></div>
+          <figcaption class="mt-4 flex items-center justify-between gap-4 text-sm text-cream/85">
+            <span data-viewer-caption></span>
+            <span data-viewer-count class="tabular-nums text-fog"></span>
+          </figcaption>
+        </figure>
+      </div>
+      <button
+        type="button"
+        data-viewer-close
+        class="fixed right-3 top-3 grid size-11 place-items-center rounded-full bg-white/10 text-cream transition hover:bg-white/20"
+        aria-label={t.close}
+      >
+        <Icon name="x" class="size-5" />
+      </button>
+      <button
+        type="button"
+        data-viewer-step="-1"
+        class="fixed left-2 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-cream transition hover:bg-white/20 sm:grid"
+        aria-label={t.prev}
+      >
+        <Icon name="chevronLeft" class="size-6" />
+      </button>
+      <button
+        type="button"
+        data-viewer-step="1"
+        class="fixed right-2 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-cream transition hover:bg-white/20 sm:grid"
+        aria-label={t.next}
+      >
+        <Icon name="chevronRight" class="size-6" />
+      </button>
+    </dialog>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/gallery";
+</script>

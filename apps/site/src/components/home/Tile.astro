@@ -1,0 +1,23 @@
+---
+// A tile of the features section.
+interface Props {
+  class?: string;
+  delay?: number;
+  /** No padding: the tile's content fills it. */
+  flush?: boolean;
+}
+
+const { class: className = "", delay = 0, flush = false } = Astro.props;
+---
+
+<article
+  data-reveal
+  style={`--reveal-delay:${delay}ms`}
+  class:list={[
+    "card noise group overflow-hidden transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.09),inset_0_0_0_1px_rgb(232_188_94/0.22),0_30px_60px_-30px_rgb(0_0_0/0.8)]",
+    !flush && "p-7 sm:p-8",
+    className,
+  ]}
+>
+  <slot />
+</article>

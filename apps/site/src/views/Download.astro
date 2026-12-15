@@ -1,0 +1,91 @@
+---
+// The download page (`/download/`, `/pt/baixar/`, `/es/descargar/`): every
+// way to install the game, the system requirements and the questions about
+// installing it, for whoever comes looking for the download itself.
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import DownloadButton from "../components/DownloadButton.svelte";
+import DownloadSection from "../components/DownloadSection.astro";
+import Frame from "../components/Frame.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Base from "../layouts/Base.astro";
+import { getDict, LOCALE_INFO, type Locale } from "../i18n";
+import { headOf } from "../lib/metadata";
+import { getLatestRelease, releaseView } from "../lib/release";
+import { pagePath } from "../lib/routes";
+import { downloadGraph, installQuestions } from "../lib/structured-data";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDict(locale);
+const p = t.downloadPage;
+const release = await getLatestRelease();
+const view = releaseView(release, LOCALE_INFO[locale].htmlLang);
+const next = [{ href: pagePath(locale, "rules"), label: p.next.rules }];
+---
+
+<Base head={headOf(locale, "download")} data={downloadGraph(locale, release)}>
+  <Frame locale={locale} page="download" release={view}>
+    <Breadcrumbs locale={locale} name={p.shortTitle} path={pagePath(locale, "download")} />
+    <div class="container-page mt-8">
+      <PageHeader kicker={p.kicker} title={p.heading} sub={p.sub}>
+        <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-start">
+          <DownloadButton
+            client:load
+            t={{ downloadFree: t.hero.downloadFree, downloadFor: t.hero.downloadFor, meta: t.hero.meta, os: t.os }}
+            version={view.version}
+            sizes={view.sizes}
+            fallbackHref="#download"
+            showMeta
+          />
+          <a href="#download" class="btn btn-ghost h-14 px-6 text-[15px] sm:h-[3.75rem]">
+            {t.hero.allPlatforms}
+            <Icon name="arrowDown" class="size-4" />
+          </a>
+        </div>
+      </PageHeader>
+    </div>
+
+    <DownloadSection locale={locale} release={view} />
+
+    <div class="container-page">
+      <section aria-labelledby="install-faq" class="mx-auto max-w-3xl">
+        <h2 id="install-faq" class="font-display text-3xl font-bold tracking-tight text-cream">{p.faqTitle}</h2>
+        <div class="mt-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {
+            installQuestions(locale).map((f, i) => (
+              <details class="group" open={i === 0}>
+                <summary class="flex cursor-pointer items-center justify-between gap-6 py-5 text-left font-display text-lg font-semibold text-cream transition hover:text-gold-200">
+                  <h3>{f.q}</h3>
+                  <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/[0.05] ring-1 ring-white/10 transition duration-300 group-open:rotate-45 group-open:bg-gold-400/15 group-open:text-gold-300">
+                    <Icon name="plus" class="size-4" />
+                  </span>
+                </summary>
+                <p class="max-w-3xl pb-6 pr-10 text-[15.5px] leading-relaxed text-mist">{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <nav aria-labelledby="next-title" class="mx-auto mt-16 max-w-3xl rounded-3xl bg-white/[0.03] p-7 ring-1 ring-white/[0.07] sm:p-9">
+        <h2 id="next-title" class="font-display text-2xl font-bold tracking-tight text-cream">{p.nextTitle}</h2>
+        <ul class="mt-4 space-y-1">
+          {
+            next.map((n) => (
+              <li>
+                <a href={n.href} class="group inline-flex items-center gap-2 py-1.5 text-[16px] font-semibold text-gold-300 transition hover:text-gold-200">
+                  {n.label}
+                  <Icon name="arrowRight" class="size-4 transition group-hover:translate-x-0.5" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </Frame>
+</Base>

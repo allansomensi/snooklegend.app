@@ -1,0 +1,93 @@
+---
+// Every page's document: the language, what search engines and social
+// networks read in the head (lib/metadata.ts), the fonts, the one inline
+// script (src/lib/boot.ts) and the page's structured data.
+import { Font } from "astro:assets";
+import { BING_SITE_VERIFICATION, GOOGLE_SITE_VERIFICATION } from "astro:env/server";
+import "../styles/global.css";
+import { getDict, LOCALE_INFO } from "../i18n";
+import { BOOT_SCRIPT } from "../lib/boot";
+import { OG_IMAGE, THEME_COLOR, type PageHead } from "../lib/metadata";
+import { cspHash } from "../lib/scene-css";
+import { SITE_NAME, SITE_URL, X_HANDLE } from "../lib/site";
+import { jsonLd } from "../lib/structured-data";
+
+interface Props {
+  head: PageHead;
+  /** The page's structured data (JSON-LD), one `<script>` each. */
+  data?: readonly unknown[];
+  /**
+   * Style sheets the page writes inline (the rules guide's animated tables):
+   * the Content Security Policy allows each by its hash.
+   */
+  inlineStyles?: readonly string[];
+}
+
+const { head, data = [], inlineStyles = [] } = Astro.props;
+for (const css of inlineStyles) Astro.csp?.insertStyleHash({ hash: cspHash(css), kind: "element" });
+
+const t = getDict(head.locale);
+const google = GOOGLE_SITE_VERIFICATION?.trim();
+const bing = BING_SITE_VERIFICATION?.trim();
+---
+
+<!doctype html>
+<html lang={LOCALE_INFO[head.locale].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline set:html={BOOT_SCRIPT} />
+    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-display-face" preload />
+    <Font cssVariable="--font-code" />
+    <title>{head.title}</title>
+    <meta name="description" content={head.description} />
+    <meta name="application-name" content={SITE_NAME} />
+    <meta name="author" content={SITE_NAME} />
+    <link rel="author" href={`${SITE_URL}/`} />
+    <meta name="keywords" content={t.meta.keywords.join(", ")} />
+    <meta name="creator" content={SITE_NAME} />
+    <meta name="publisher" content={SITE_NAME} />
+    <meta name="robots" content={head.robots.robots} />
+    <meta name="googlebot" content={head.robots.googlebot} />
+    <meta name="category" content="games" />
+    <meta name="format-detection" content="telephone=no, address=no, email=no" />
+    <meta name="theme-color" content={THEME_COLOR} />
+    <meta name="color-scheme" content="dark" />
+    {head.canonical && <link rel="canonical" href={head.canonical} />}
+    {Object.entries(head.alternates).map(([lang, href]) => <link rel="alternate" hreflang={lang} href={href} />)}
+    {google && <meta name="google-site-verification" content={google} />}
+    {bing && <meta name="msvalidate.01" content={bing} />}
+    <meta property="og:title" content={head.title} />
+    <meta property="og:description" content={head.description} />
+    {head.canonical && <meta property="og:url" content={head.canonical} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={head.ogLocale} />
+    {head.ogAlternates.map((og) => <meta property="og:locale:alternate" content={og} />)}
+    <meta property="og:image" content={OG_IMAGE.url} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:type" content={OG_IMAGE.type} />
+    <meta property="og:image:alt" content={t.meta.ogAlt} />
+    <meta property="og:type" content={head.type} />
+    {head.modified && <meta property="article:modified_time" content={head.modified} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={X_HANDLE} />
+    <meta name="twitter:creator" content={X_HANDLE} />
+    <meta name="twitter:title" content={head.title} />
+    <meta name="twitter:description" content={head.description} />
+    <meta name="twitter:image" content={OG_IMAGE.url} />
+    <meta name="twitter:image:alt" content={t.meta.ogAlt} />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" type="image/x-icon" />
+    <link rel="icon" href="/icon.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {data.map((d) => <script type="application/ld+json" set:html={jsonLd(d)} />)}
+  </head>
+  <body class="min-h-dvh">
+    <slot />
+    <script>
+      import "../scripts/reveal";
+    </script>
+  </body>
+</html>

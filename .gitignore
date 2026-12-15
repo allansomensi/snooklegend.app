@@ -1,45 +1,25 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Dependencies
+node_modules/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# Builds
+dist/
+build/
+.astro/
+.svelte-kit/
+.wrangler/
 
-# testing
-/coverage
+# Tests
+coverage/
+test-results/
+playwright-report/
 
-# next.js
-/.next/
-/out/
+# Environment (examples are committed)
+.env*
+!.env.example
+.dev.vars*
 
-# production
-/build
-
-# misc
+# Misc
 .DS_Store
 *.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
 *.tsbuildinfo
-next-env.d.ts
-!.env.example
-
-# Python
 __pycache__/

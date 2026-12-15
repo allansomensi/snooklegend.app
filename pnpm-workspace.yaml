@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+
+# A version reaches this project only a day after it was published: time for
+# a compromised release to be caught and pulled before it is installed.
+minimumReleaseAge: 1440
+
+# The only dependencies allowed to run install scripts: Wrangler's bundler and
+# its local Workers runtime (used to preview the builds).
+allowBuilds:
+  esbuild: true
+  workerd: true
