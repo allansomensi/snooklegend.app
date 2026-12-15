@@ -86,7 +86,7 @@ const bing = BING_SITE_VERIFICATION?.trim();
     {
       // Cloudflare Web Analytics (src/lib/site.ts), in the published site only.
       import.meta.env.PROD && (
-        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })} />
+        <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })} />
       )
     }
   </head>
