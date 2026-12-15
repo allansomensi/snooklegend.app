@@ -30,8 +30,8 @@ account pages, when a player uses them; the portal, only for the staff.
   sizes, the SHA-256 checksums and the command that verifies them.
 - **Always the latest version.** Downloads point at `releases/latest/download/…`, so
   they never go stale. The version number, sizes and checksums are read from the
-  GitHub release while building; the site is built again every day and right
-  after each release ([Deploying](#deploying)).
+  GitHub release while building, so the site is built again after each release
+  ([Deploying](#deploying)).
 - **In English, Portuguese and Spanish** (`/`, `/pt/`, `/es/`), with the game's own
   screenshots in each language. A first visit from a Portuguese or Spanish browser
   goes to its language; the choice in the menu is remembered (in the browser only:
@@ -309,14 +309,10 @@ redirect rule to `https://snooklegend.app`, keeping the path. The game server's
 different origin: its portal can't call the API, by design.
 
 **Following the game's releases:** the website shows the latest release as it was
-when it was built, so it is built again every day and right after a release:
-
-- In Cloudflare: `website-snooklegend` → Settings → Build → **Deploy Hooks**, create one
-  for `main`, and save its address as the repository secret `CLOUDFLARE_DEPLOY_HOOK`
-  (GitHub → Settings → Secrets and variables → Actions). The workflow's `rebuild`
-  job calls it every day.
-- The game's release workflow can send a `repository_dispatch` with the event type
-  `game-released` to this repository, which calls it right away.
+when it was built. The download links always lead to the latest one, but the version
+number, sizes and checksums are the ones of the build: after publishing a version of
+the game, build the website again (in Cloudflare, `website-snooklegend` → Deployments,
+the latest build's menu), or push anything to `main`.
 
 Optionally, Cloudflare Access (Zero Trust, free for a small team) can ask for an
 e-mail code before the portal's files are even served, a second lock in front of

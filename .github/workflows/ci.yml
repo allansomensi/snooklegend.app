@@ -1,29 +1,18 @@
 # Both Workers (the website and the staff portal) are built and deployed by
 # Cloudflare's Workers Builds, from this repository (see the README,
-# Deploying). This workflow only checks the code; and, when a new version of
-# the game may be out, it asks Workers Builds for a fresh build of the
-# website (a Deploy Hook), so the version, sizes and checksums follow the
-# releases.
+# Deploying). This workflow only checks the code.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-  # Once a day, or right away when the game's release workflow sends a
-  # repository_dispatch of type "game-released".
-  schedule:
-    - cron: "23 9 * * *"
-  repository_dispatch:
-    types: [game-released]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   check:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -40,21 +29,3 @@ jobs:
         env:
           # The website reads the game's latest release at build time.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  rebuild:
-    if: github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Ask Workers Builds for a new build of the website
-        env:
-          # Cloudflare → Workers & Pages → website-snooklegend → Settings →
-          # Build → Deploy Hooks (branch main), saved here as the repository
-          # secret CLOUDFLARE_DEPLOY_HOOK.
-          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
-        run: |
-          if [ -z "$HOOK" ]; then
-            echo "::notice::No CLOUDFLARE_DEPLOY_HOOK secret: nothing to rebuild. See the README, Deploying."
-            exit 0
-          fi
-          curl -fsS -X POST "$HOOK" > /dev/null
-          echo "Workers Builds is building the website."
