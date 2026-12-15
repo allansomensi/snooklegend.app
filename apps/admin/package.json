@@ -9,7 +9,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "wrangler dev",
-    "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p src/service-worker --noEmit",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p src/service-worker --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
