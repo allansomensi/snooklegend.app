@@ -15,6 +15,13 @@ export function createQueryClient(): QueryClient {
         // A request the server refused (4xx) isn't tried again; one that
         // failed otherwise, once.
         retry: (n, e) => !(e instanceof ApiError && e.status >= 400 && e.status < 500) && n < 1,
+        // Every change of a query reaches the page. By default a query tells
+        // only of the fields the page read the last time it was drawn, so a
+        // page that reads a query only once another has its data (the
+        // dashboard, waiting for four) missed the data that came first and
+        // stayed on its skeleton until the next refresh. Svelte redraws only
+        // what changed, so telling of every change costs next to nothing.
+        notifyOnChangeProps: "all",
       },
     },
   });
