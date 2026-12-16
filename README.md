@@ -129,6 +129,13 @@ Analytics. `apps/site/public/_headers` adds what a
 `<meta>` can't say (no frames, HSTS, no sniffing…) and keeps the build's files,
 named by their content, a year.
 
+**`/.well-known/security.txt`** (RFC 9116, `apps/site/src/lib/security-txt.ts`) says
+where to report a vulnerability in the game, its server, the site or the portal:
+GitHub's private reports on the game's repository (its Settings → Security →
+Private vulnerability reporting must be on) and `LEGAL_CONTACT` before it when that
+is an e-mail or web address. Its `Expires` is 300 days after the build, so each
+build moves it on.
+
 ## The staff portal
 
 [admin.snooklegend.app](https://admin.snooklegend.app/) is for the game's moderators
