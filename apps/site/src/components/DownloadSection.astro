@@ -1,10 +1,13 @@
 ---
 // Every way to install the game (the chooser is an island:
-// DownloadChooser.svelte) and the system requirements.
+// DownloadChooser.svelte), the game on Google Play, and the system requirements.
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
 import DownloadChooser from "./DownloadChooser.svelte";
 import SectionHeading from "./SectionHeading.astro";
 import { getDict, type Locale } from "../i18n";
 import type { ReleaseView } from "../lib/release";
+import { PLAY_STORE_URL } from "../lib/site";
 
 interface Props {
   locale: Locale;
@@ -25,6 +28,26 @@ const d = t.download;
 
     <div data-reveal>
       <DownloadChooser client:visible t={{ download: d, os: t.os }} release={release} />
+    </div>
+
+    <!-- Android: the game on Google Play -->
+    <div data-reveal class="mx-auto mt-6 max-w-5xl">
+      <div class="card noise flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div class="flex items-start gap-4">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.05] ring-1 ring-white/10">
+            <BrandIcon name="googlePlay" class="size-5" />
+          </span>
+          <div>
+            <h3 class="font-display text-lg font-bold tracking-tight text-cream sm:text-xl">{d.android.title}</h3>
+            <p class="mt-1.5 text-[15px] leading-relaxed text-mist">{d.android.text}</p>
+          </div>
+        </div>
+        <a href={PLAY_STORE_URL} target="_blank" rel="noopener" class="btn btn-ghost h-11 shrink-0 px-5 text-sm">
+          <BrandIcon name="googlePlay" />
+          {d.android.button}
+          <Icon name="arrowUpRight" class="size-4" />
+        </a>
+      </div>
     </div>
 
     <!-- System requirements -->

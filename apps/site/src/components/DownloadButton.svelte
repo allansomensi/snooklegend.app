@@ -1,9 +1,11 @@
 <script lang="ts">
   // The one button that downloads (or explains how to install) the right
   // thing for this computer. Until the page knows the computer (on the
-  // server, while hydrating, on a phone) it's a link to every way to install.
+  // server, while hydrating, on a phone) it's a link to every way to install;
+  // on Android, it's the game's page on Google Play.
   import { detectPlatform, fileFor, openDownload, platform, type DesktopOS } from "../lib/platform.svelte";
-  import { ASSETS, latestAsset, type AssetKey } from "../lib/site";
+  import { isAndroid } from "../lib/platform";
+  import { ASSETS, latestAsset, PLAY_STORE_URL, type AssetKey } from "../lib/site";
   import { fmt } from "../lib/text";
   import BrandIcon from "./BrandIcon.svelte";
   import Icon from "./Icon.svelte";
@@ -34,8 +36,10 @@
 
   // The first render matches the page from the server; the computer is looked at after it.
   let mounted = $state(false);
+  let android = $state(false);
   $effect(() => {
     detectPlatform();
+    android = isAndroid();
     mounted = true;
   });
 
@@ -44,8 +48,12 @@
   );
   const cls = $derived(`btn ${TONES[tone]} ${SIZES[size]}`);
   const iconCls = $derived(size === "sm" ? "size-4" : "size-5");
-  const label = $derived(os ? fmt(t.downloadFor, { os: t.os[os] }) : t.downloadFree);
-  const meta = $derived(fmt(t.meta, { version, size: os ? sizes[fileFor(os, platform.arch)] : "Windows · macOS · Linux" }));
+  const label = $derived(
+    os ? fmt(t.downloadFor, { os: t.os[os] }) : mounted && android ? fmt(t.downloadFor, { os: "Android" }) : t.downloadFree,
+  );
+  const meta = $derived(
+    mounted && android && !os ? "Google Play" : fmt(t.meta, { version, size: os ? sizes[fileFor(os, platform.arch)] : "Windows · macOS · Linux" }),
+  );
 </script>
 
 <div class="flex flex-col items-center gap-2">
@@ -60,6 +68,11 @@
       <BrandIcon name={command === "mac" ? "apple" : "linux"} class={iconCls} />
       {label}
     </button>
+  {:else if mounted && android}
+    <a href={PLAY_STORE_URL} class={cls}>
+      <BrandIcon name="googlePlay" class={iconCls} />
+      {label}
+    </a>
   {:else}
     <a href={fallbackHref} class={cls}>
       <Icon name="download" class={iconCls} />

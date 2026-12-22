@@ -48,6 +48,9 @@ export const MS_STORE_URL = PUBLIC_MS_STORE_URL?.trim() || "https://apps.microso
  */
 export const WEB_ANALYTICS_TOKEN = "4c3f289d14a1414eabb43e159ec72039";
 
+/** The game on Google Play (Android). */
+export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=app.snooklegend";
+
 /** The game's page on itch.io. */
 export const ITCH_URL = "https://allansomensi.itch.io/snook-legend";
 

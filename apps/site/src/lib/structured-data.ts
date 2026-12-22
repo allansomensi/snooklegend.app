@@ -11,7 +11,7 @@ import type { ReleaseInfo } from "./release";
 import { pagePath, type PageKey } from "./routes";
 import { RULES_UPDATED } from "./rules-guide";
 import { SHOTS, shotCaption } from "./shots";
-import { ASSETS, GITHUB_URL, ITCH_URL, latestAsset, MS_STORE_URL, SITE_NAME, SITE_URL, socialProfiles } from "./site";
+import { ASSETS, GITHUB_URL, ITCH_URL, latestAsset, MS_STORE_URL, PLAY_STORE_URL, SITE_NAME, SITE_URL, socialProfiles } from "./site";
 
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -52,7 +52,7 @@ export function website() {
 
 type Offer = { "@type": "Offer"; price: "0"; priceCurrency: "USD"; availability: string; url: string; seller?: Node };
 
-/** The game: a free 3D eight-ball pool game for Windows, macOS and Linux. */
+/** The game: a free 3D eight-ball pool game for Windows, macOS, Linux and Android. */
 export function videoGame(locale: Locale, release: ReleaseInfo) {
   const t = getDict(locale);
   const home = SITE_URL + pagePath(locale, "home");
@@ -64,6 +64,7 @@ export function videoGame(locale: Locale, release: ReleaseInfo) {
     ...(store
       ? [{ "@type": "Offer" as const, price: "0" as const, priceCurrency: "USD" as const, availability: "https://schema.org/InStock", url: store, seller: { "@type": "Organization", name: "Microsoft Store" } }]
       : []),
+    { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock", url: PLAY_STORE_URL, seller: { "@type": "Organization", name: "Google Play" } },
   ];
   return {
     "@type": ["VideoGame", "SoftwareApplication"],
@@ -82,8 +83,8 @@ export function videoGame(locale: Locale, release: ReleaseInfo) {
     applicationCategory: "GameApplication",
     applicationSubCategory: "Billiards",
     genre: ["Sports", "Billiards", "Pool"],
-    gamePlatform: ["PC", "Windows", "macOS", "Linux"],
-    operatingSystem: "Windows 10, Windows 11, macOS 11+, Linux",
+    gamePlatform: ["PC", "Windows", "macOS", "Linux", "Android"],
+    operatingSystem: "Windows 10, Windows 11, macOS 11+, Linux, Android 8.0+",
     playMode: ["SinglePlayer", "MultiPlayer"],
     storageRequirements: "25 MB",
     softwareVersion: release.version,
@@ -93,13 +94,13 @@ export function videoGame(locale: Locale, release: ReleaseInfo) {
     installUrl: download,
     ...(msi ? { fileSize: `${Math.round(msi / (1024 * 1024))} MB` } : {}),
     isAccessibleForFree: true,
-    // Free, from this site and from the Microsoft Store.
+    // Free, from this site, the Microsoft Store and Google Play.
     offers,
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     license: "https://opensource.org/licenses/MIT",
-    // The game's own pages elsewhere: its source, its Microsoft Store page and its itch.io page.
-    sameAs: [GITHUB_URL, ...(store ? [store] : []), ITCH_URL],
+    // The game's own pages elsewhere: its source, its Microsoft Store, Google Play and itch.io pages.
+    sameAs: [GITHUB_URL, ...(store ? [store] : []), PLAY_STORE_URL, ITCH_URL],
   };
 }
 
