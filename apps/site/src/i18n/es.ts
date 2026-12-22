@@ -4,7 +4,7 @@ const es: Dict = {
   meta: {
     title: "Snook Legend: juego de pool gratis para PC (billar bola 8)",
     description:
-      "Juego de pool bola 8 en 3D gratis para PC: billar online con ranking, torneos y dobles, 15 rivales de la computadora y física real. Para Windows, macOS y Linux.",
+      "Juego de pool bola 8 en 3D gratis para PC: billar online con ranking, torneos y dobles, 15 rivales de la computadora y física real. Para Windows, macOS, Linux y Android.",
     ogAlt: "Snook Legend: una mesa de pool en una sala en penumbra",
     keywords: [
       "Snook Legend",
@@ -45,7 +45,7 @@ const es: Dict = {
     perks: ["Gratis", "Código abierto", "Sin cuenta para jugar sin conexión"],
     mobileTitle: "¿Estás en el móvil?",
     mobileText:
-      "Snook Legend funciona en Windows, macOS y Linux. Envíate esta página y lo instalas cuando estés frente a tu computadora.",
+      "Snook Legend funciona en Windows, macOS, Linux y Android. En iPhone todavía no: envíate esta página y lo instalas cuando estés frente a tu computadora.",
     share: "Enviarme el enlace",
     copied: "Enlace copiado",
     windowTitle: "Snook Legend",
@@ -210,7 +210,12 @@ const es: Dict = {
   download: {
     kicker: "Descargar",
     title: "Instálalo en menos de un minuto.",
-    sub: "Gratis, unos 20 MB, para Windows, macOS y Linux. Después, el juego se actualiza solo.",
+    sub: "Gratis, unos 20 MB, para Windows, macOS y Linux. Después, el juego se actualiza solo. En el móvil, está en Google Play.",
+    android: {
+      title: "En Android",
+      text: "El mismo juego en el móvil y la tablet, con la misma cuenta y el mismo ranking que en la computadora. Android 8.0 o más nuevo.",
+      button: "Descargar en Google Play",
+    },
     version: "Versión {version}",
     released: "Publicada el {date}",
     whatsNew: "Novedades",
@@ -362,7 +367,7 @@ const es: Dict = {
       },
       {
         q: "¿Hay versión para el móvil?",
-        a: "Snook Legend está en prueba cerrada en Android, en camino a Google Play, con la misma cuenta y el mismo ranking que en la computadora. Todavía no hay versión para iPhone.",
+        a: "Sí, para Android: Snook Legend está en Google Play, con la misma cuenta y el mismo ranking que en la computadora. Todavía no hay versión para iPhone.",
       },
     ],
   },

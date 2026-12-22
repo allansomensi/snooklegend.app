@@ -347,15 +347,19 @@ for it:
   and the Microsoft Store.
 
 The page of the test on Android (`/android/`, `/pt/android/`, `/es/android/`) is
-gone and leads to the home page: once the game is on Google Play, the phone's
-notice (`apps/site/src/components/MobileNotice.svelte`) can lead there.
+gone and leads to the home page. The game is on Google Play since 21/12/2026
+(`PLAY_STORE_URL` in `apps/site/src/lib/site.ts`): on an Android phone the
+download buttons lead there (`apps/site/src/components/DownloadButton.svelte`)
+and the phone's notice stays for iPhones (`MobileNotice.svelte`); every visitor
+sees it under the download chooser, and the structured data lists
+it as an offer.
 
 ## Changing things
 
 | What | Where |
 |---|---|
 | The website's texts (all three languages) | `apps/site/src/i18n/en.ts`, `pt.ts`, `es.ts` |
-| Links, file names, the Microsoft Store and itch.io pages, the official profiles | `apps/site/src/lib/site.ts` |
+| Links, file names, the Microsoft Store, Google Play and itch.io pages, the official profiles | `apps/site/src/lib/site.ts` |
 | Colours, fonts, buttons | `apps/site/src/styles/global.css` (`@theme`) |
 | Sections of the home page | `apps/site/src/views/Home.astro`, `apps/site/src/components/home/` |
 | The rules guide's animated tables | `apps/site/src/lib/scenes.ts`, `apps/site/src/components/rules/` |

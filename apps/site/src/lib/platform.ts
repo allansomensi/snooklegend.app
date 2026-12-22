@@ -26,6 +26,12 @@ export function detectOS(): OS {
   return "unknown";
 }
 
+/** An Android phone or tablet, where the game is on Google Play. */
+export function isAndroid(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /android/i.test(navigator.userAgent);
+}
+
 /** The processor, when the browser says (Chromium does; Safari and Firefox mostly don't). */
 export async function detectArch(os: OS): Promise<Arch> {
   if (typeof navigator === "undefined") return "unknown";

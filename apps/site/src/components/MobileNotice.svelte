@@ -1,6 +1,8 @@
 <script lang="ts">
-  // On a phone: the game is for computers, so offer to send the link (the
-  // share sheet, or the clipboard where there's none).
+  // On a phone other than Android (an iPhone): the game is for computers and
+  // Android, so offer to send the link (the share sheet, or the clipboard where
+  // there's none). On Android the download button already leads to Google Play.
+  import { isAndroid } from "../lib/platform";
   import { detectPlatform, platform } from "../lib/platform.svelte";
   import Icon from "./Icon.svelte";
 
@@ -34,7 +36,7 @@
   }
 </script>
 
-{#if mounted && platform.os === "mobile"}
+{#if mounted && platform.os === "mobile" && !isAndroid()}
   <div class="mx-auto mt-6 max-w-md rounded-2xl bg-ink-900/80 p-4 text-left ring-1 ring-white/10">
     <p class="font-semibold text-cream">{t.mobileTitle}</p>
     <p class="mt-1 text-sm leading-relaxed text-mist">{t.mobileText}</p>

@@ -46,7 +46,7 @@ const pt: Dict = {
     perks: ["Grátis", "Código aberto", "Sem conta para jogar offline"],
     mobileTitle: "Está no celular?",
     mobileText:
-      "O Snook Legend roda no Windows, no macOS e no Linux. Mande esta página para você mesmo e instale quando estiver no computador.",
+      "O Snook Legend roda no Windows, no macOS, no Linux e no Android. No iPhone ainda não: mande esta página para você mesmo e instale quando estiver no computador.",
     share: "Me mandar o link",
     copied: "Link copiado",
     windowTitle: "Snook Legend",
@@ -211,7 +211,12 @@ const pt: Dict = {
   download: {
     kicker: "Baixar",
     title: "Instale em menos de um minuto.",
-    sub: "Grátis, cerca de 20 MB, para Windows, macOS e Linux. Depois disso, o jogo se atualiza sozinho.",
+    sub: "Grátis, cerca de 20 MB, para Windows, macOS e Linux. Depois disso, o jogo se atualiza sozinho. No celular, está no Google Play.",
+    android: {
+      title: "No Android",
+      text: "O mesmo jogo no celular e no tablet, com a mesma conta e o mesmo ranking do computador. Android 8.0 ou mais novo.",
+      button: "Baixar no Google Play",
+    },
     version: "Versão {version}",
     released: "Lançada em {date}",
     whatsNew: "Novidades",
@@ -363,7 +368,7 @@ const pt: Dict = {
       },
       {
         q: "Tem versão para celular?",
-        a: "O Snook Legend está em teste fechado no Android, a caminho do Google Play, com a mesma conta e o mesmo ranking do computador. Ainda não há versão para iPhone.",
+        a: "Tem, para Android: o Snook Legend está no Google Play, com a mesma conta e o mesmo ranking do computador. Ainda não há versão para iPhone.",
       },
     ],
   },
