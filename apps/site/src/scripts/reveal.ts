@@ -3,6 +3,9 @@
 
 const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
 
+// (Tells the inline script, lib/boot.ts, that this one came.)
+document.documentElement.dataset["reveal"] = "on";
+
 if (!("IntersectionObserver" in window)) {
   for (const el of els) el.classList.add("is-visible");
 } else {

@@ -9,7 +9,7 @@ import type { Dict } from "../i18n";
 
 export type ErrorCode = keyof Dict["account"]["errors"];
 
-const KNOWN: readonly ErrorCode[] = ["weak_password", "invalid_token", "rate_limited", "unavailable", "bad_request"];
+const KNOWN: readonly ErrorCode[] = ["weak_password", "common_password", "invalid_token", "rate_limited", "unavailable", "bad_request"];
 
 /** The game server, without a slash at the end. */
 const API = PUBLIC_API_URL.replace(/\/+$/, "");

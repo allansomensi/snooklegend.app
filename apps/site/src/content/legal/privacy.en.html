@@ -55,7 +55,8 @@ that request carries no data from your account.</p>
   <li><b>Recovery e-mail</b> (optional): only if you give it, to prove the account is yours if you
     forget the password. It is confirmed by a link sent to it, and it only gets the account's
     messages: that link, the links to choose a new password (which you ask for on the website) and
-    the notice that the password changed. Never advertising. The links work for a short time and
+    the notice that the password changed. If you replace or remove it, the old address gets a
+    notice, in case it wasn't you. Never advertising. The links work for a short time and
     once, and the server keeps only a <i>hash</i> of them.</li>
   <li><b>IP address:</b> used for a few minutes, in the server's memory, to limit abuse (password
     attempts, mass accounts, too many messages), and while you are connected. The IP of the
@@ -86,8 +87,9 @@ that request carries no data from your account.</p>
   <li><b>Ghost:</b> when someone plays a player's ghost, the server works out that player's style
     from their recent games and sends only aggregated numbers (for example, the potting rate);
     the result stays in memory for up to 30 minutes and is not stored.</li>
-  <li><b>Chat:</b> lounge and match messages stay only in the server's memory (the most recent
-    ones) and are not stored. When someone is reported, the reported player's latest messages are
+  <li><b>Chat:</b> lounge messages (the text, who wrote it and when) are stored on the server
+    for 30 days, so the chat doesn't start empty when the server is updated; match messages stay
+    only in its memory and are not stored. When someone is reported, the reported player's latest messages are
     attached to the report for the moderators to review.</li>
   <li><b>Private messages:</b> messages between two players (the text, who sent it, to whom,
     when, and whether it was read) are stored on the server, so they reach players who are
@@ -177,6 +179,7 @@ clauses and security measures to protect the data.</p>
   <li>Account data, for as long as the account exists. Sessions expire after 30 days unused.</li>
   <li>Private messages, while both accounts of the conversation exist (the 500 most recent of
     each conversation).</li>
+  <li>Lounge chat messages, for 30 days.</li>
   <li>The hours you were online, for one week. Abuse counters by IP, for a few minutes.</li>
   <li>Purchase records, for the period required by tax law (usually 5 years).</li>
   <li>Reports and moderation records, while they are needed for the game's safety or to defend
@@ -200,7 +203,8 @@ You may also complain to the ANPD.</p>
 <p>In the game itself, you can change your country and recovery e-mail and delete your account:
 <b>Profile → Account → Delete account</b>. Deletion is immediate: the name, password, country,
 e-mail, IP, age group, sessions, friends, blocks, achievements, medals, the settings kept with the
-account and private messages (sent and received) are deleted. Games
+account, the inbox, earlier names and countries, the name in the supporters' credits, the messages
+in the lounge's chat and private messages (sent and received) are deleted. Games
 already played stay in the opponents' history, linked to an anonymous account, and purchase
 records are kept without the e-mail, for the period the law requires.</p>
 

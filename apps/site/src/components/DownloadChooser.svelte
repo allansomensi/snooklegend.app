@@ -169,7 +169,7 @@
         tabindex={active ? 0 : -1}
         onclick={() => (chosen = item.os)}
         onkeydown={(e) => onTabKey(e, item.os)}
-        class="relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition sm:px-6 sm:text-[15px] {active
+        class="relative flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-semibold transition min-[380px]:px-4 sm:px-6 sm:text-[15px] {active
           ? 'bg-cream text-ink-950 shadow-lg'
           : 'text-cream/70 hover:text-cream'}"
       >

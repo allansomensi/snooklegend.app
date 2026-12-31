@@ -57,7 +57,8 @@ consulta no lleva ningún dato de tu cuenta.</p>
   <li><b>Correo de recuperación</b> (opcional): solo si lo indicas, para probar que la cuenta es
     tuya si olvidas la contraseña. Se confirma con un enlace enviado a él, y solo recibe mensajes
     de la cuenta: ese enlace, los enlaces para elegir una nueva contraseña (que pides en el sitio)
-    y el aviso de que la contraseña cambió. Nunca publicidad. Los enlaces valen poco tiempo,
+    y el aviso de que la contraseña cambió. Si lo cambias o lo quitas, la dirección anterior
+    recibe un aviso, por si no fuiste tú. Nunca publicidad. Los enlaces valen poco tiempo,
     funcionan una vez y el servidor guarda solo un <i>hash</i> de ellos.</li>
   <li><b>Dirección IP:</b> se usa durante algunos minutos, en la memoria del servidor, para
     limitar abusos (intentos de contraseña, cuentas en masa, exceso de mensajes), y mientras estás
@@ -90,8 +91,9 @@ consulta no lleva ningún dato de tu cuenta.</p>
   <li><b>Fantasma:</b> cuando alguien juega contra el fantasma de un jugador, el servidor calcula
     su estilo a partir de sus partidas recientes y envía solo números agregados (por ejemplo, el
     porcentaje de acierto); el resultado queda en memoria hasta 30 minutos y no se guarda.</li>
-  <li><b>Chat:</b> los mensajes del salón y de las partidas quedan solo en la memoria del servidor
-    (los más recientes) y no se guardan. Cuando alguien es denunciado, los últimos mensajes de la
+  <li><b>Chat:</b> los mensajes del salón (el texto, quién lo escribió y cuándo) se guardan en el
+    servidor durante 30 días, para que el chat no empiece vacío cuando se actualiza; los de las
+    partidas quedan solo en la memoria del servidor y no se guardan. Cuando alguien es denunciado, los últimos mensajes de la
     persona denunciada se adjuntan a la denuncia para que la moderación los evalúe.</li>
   <li><b>Mensajes privados:</b> los mensajes entre dos jugadores (el texto, quién lo envió, a
     quién, cuándo y si se leyó) se guardan en el servidor, para que lleguen a quien no está en
@@ -181,6 +183,7 @@ cláusulas contractuales y medidas de seguridad para proteger los datos.</p>
     uso.</li>
   <li>Los mensajes privados, mientras existan las dos cuentas de la conversación (los 500 más
     recientes de cada conversación).</li>
+  <li>Los mensajes del chat del salón, durante 30 días.</li>
   <li>Las horas en que estuviste en línea, durante una semana. Los contadores de abuso por IP,
     durante algunos minutos.</li>
   <li>Los registros de compras, durante el plazo que exige la ley fiscal (en general 5
@@ -206,8 +209,9 @@ respondemos en un plazo de 15 días. También puedes reclamar ante la ANPD.</p>
 <p>En el propio juego cambias el país y el correo de recuperación y puedes eliminar la cuenta:
 <b>Perfil → Cuenta → Eliminar cuenta</b>. La eliminación es inmediata: se borran el nombre, la
 contraseña, el país, el correo, la IP, el rango de edad, las sesiones, los amigos, los bloqueos,
-los logros, las medallas, los ajustes guardados en la cuenta y los mensajes privados (enviados y
-recibidos). Las partidas ya jugadas siguen en el historial de los rivales, ligadas a
+los logros, las medallas, los ajustes guardados en la cuenta, la bandeja de entrada, los nombres y
+países anteriores, el nombre en los créditos de los que apoyan, los mensajes del chat del salón y
+los mensajes privados (enviados y recibidos). Las partidas ya jugadas siguen en el historial de los rivales, ligadas a
 una cuenta anónima, y los registros de compras se conservan sin el correo, durante el plazo
 legal.</p>
 

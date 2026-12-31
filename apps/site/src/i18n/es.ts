@@ -4,7 +4,7 @@ const es: Dict = {
   meta: {
     title: "Snook Legend: juego de pool gratis para PC (billar bola 8)",
     description:
-      "Juego de pool bola 8 en 3D gratis para PC: billar online con ranking, torneos y dobles, 15 rivales de la computadora y física real. Para Windows, macOS, Linux y Android.",
+      "Juego de pool bola 8 en 3D gratis para PC y Android: billar online con ranking, torneos y dobles, 15 rivales de la computadora y física real. Windows, macOS y Linux.",
     ogAlt: "Snook Legend: una mesa de pool en una sala en penumbra",
     keywords: [
       "Snook Legend",
@@ -34,7 +34,7 @@ const es: Dict = {
   },
   hero: {
     badge: "Novedad: doce ligas para subir",
-    eyebrow: "Juego de billar online gratis para PC",
+    eyebrow: "Juego de billar online gratis para PC y Android",
     titleA: "Pool como se juega",
     titleB: "de verdad.",
     sub: "Snook Legend es un juego de pool de bola 8 en 3D con física real, una sala en línea llena de vida, quince rivales de la computadora con personalidad propia y dos reglas. Gratis, ligero y rápido.",
@@ -86,7 +86,7 @@ const es: Dict = {
       },
       daily: {
         title: "Algo nuevo cada día",
-        text: "El desafío diario da a todos la misma posición, con la clasificación del día. 24 ejercicios con hasta tres estrellas cada uno.",
+        text: "El desafío diario da a todos la misma posición, con la clasificación del día. 30 ejercicios con hasta tres estrellas cada uno.",
       },
       style: {
         title: "A tu manera",
@@ -200,7 +200,7 @@ const es: Dict = {
       "Tu perfil y el camino de las ligas",
       "Partidas en línea con ranking, con el chat a mano",
       "Quince rivales, cada uno con su estilo",
-      "24 ejercicios con hasta tres estrellas cada uno",
+      "30 ejercicios con hasta tres estrellas cada uno",
       "El menú principal",
       "64 fotos de perfil para elegir",
       "Las dos reglas, siempre a mano",
@@ -274,12 +274,12 @@ const es: Dict = {
     },
   },
   downloadPage: {
-    title: "Descargar juego de billar gratis para PC",
+    title: "Descargar juego de billar gratis para PC y Android",
     shortTitle: "Descargar",
     description: "Descarga Snook Legend, el juego de pool bola 8 en 3D gratis: el instalador para Windows, la Microsoft Store, o macOS y Linux con un comando. Unos 20 MB, código abierto.",
     kicker: "Descarga gratis",
     heading: "Descarga Snook Legend gratis",
-    sub: "El juego completo, gratis: partidas en línea con ranking, torneos, dobles, quince rivales de la computadora, el desafío diario y 24 ejercicios. Unos 20 MB para Windows, macOS y Linux, y se actualiza solo.",
+    sub: "El juego completo, gratis: partidas en línea con ranking, torneos, dobles, quince rivales de la computadora, el desafío diario y 30 ejercicios. Unos 20 MB para Windows, macOS y Linux, y se actualiza solo; en Android, por Google Play.",
     faqTitle: "Instalar, actualizar y desinstalar",
     nextTitle: "Antes de tu primera partida",
     next: {
@@ -513,6 +513,7 @@ const es: Dict = {
     },
     errors: {
       weak_password: "La contraseña necesita al menos 8 caracteres (no solo números).",
+      common_password: "Esa contraseña es muy común: sería una de las primeras que alguien probaría. Elige otra.",
       invalid_token: "Este enlace caducó, ya se usó, o se envió uno más nuevo. Pide uno nuevo.",
       rate_limited: "Demasiados intentos. Espera un rato y vuelve a intentarlo.",
       unavailable: "El servidor del juego no puede hacerlo ahora. Inténtalo de nuevo en un momento.",

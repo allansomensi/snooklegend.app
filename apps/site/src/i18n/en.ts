@@ -2,7 +2,7 @@ const en = {
   meta: {
     title: "Snook Legend: Free 8 Ball Pool Game for PC, Mac and Linux",
     description:
-      "Free 3D 8 ball pool game for PC: online billiards with a world ranking, tournaments and 2v2 doubles, 15 computer opponents and real physics. Windows, macOS, Linux, Android.",
+      "Free 3D 8 ball pool game for PC and Android: online billiards with a world ranking, tournaments and 2v2 doubles, 15 computer opponents and real physics. Windows, macOS, Linux.",
     ogAlt: "Snook Legend: a pool table in a dim pool hall",
     keywords: [
       "Snook Legend",
@@ -32,7 +32,7 @@ const en = {
   },
   hero: {
     badge: "New: twelve leagues to climb",
-    eyebrow: "Free 8 ball pool game for PC",
+    eyebrow: "Free 8 ball pool game for PC and Android",
     titleA: "Pool the way",
     titleB: "it's really played.",
     sub: "Snook Legend is a 3D eight-ball pool game with real physics, a lively online lounge, fifteen computer opponents with personalities of their own and two sets of rules. Free, small and fast.",
@@ -84,7 +84,7 @@ const en = {
       },
       daily: {
         title: "Something new every day",
-        text: "The daily challenge gives everyone the same position, with a ranking for the day. 24 drills with up to three stars each.",
+        text: "The daily challenge gives everyone the same position, with a ranking for the day. 30 drills with up to three stars each.",
       },
       style: {
         title: "Make it yours",
@@ -198,7 +198,7 @@ const en = {
       "Your profile and the road of the leagues",
       "Rated games online, with the chat at hand",
       "Fifteen opponents, each with a style",
-      "24 drills with up to three stars each",
+      "30 drills with up to three stars each",
       "The main menu",
       "64 profile pictures to choose from",
       "Both sets of rules, always at hand",
@@ -272,12 +272,12 @@ const en = {
     },
   },
   downloadPage: {
-    title: "Download free 8 ball pool for PC, Mac and Linux",
+    title: "Download free 8 ball pool for PC, Mac and Android",
     shortTitle: "Download",
     description: "Download Snook Legend, the free 3D 8 ball pool game: the Windows installer, the Microsoft Store, or macOS and Linux in one command. About 20 MB, open source.",
     kicker: "Free download",
     heading: "Download Snook Legend for free",
-    sub: "The full game, free: online games with a world ranking, tournaments, 2v2 doubles, fifteen computer opponents, the daily challenge and 24 drills. About 20 MB for Windows, macOS and Linux, and it updates itself.",
+    sub: "The full game, free: online games with a world ranking, tournaments, 2v2 doubles, fifteen computer opponents, the daily challenge and 30 drills. About 20 MB for Windows, macOS and Linux, and it updates itself; on Android, through Google Play.",
     faqTitle: "Installing, updating and uninstalling",
     nextTitle: "Before your first game",
     next: {
@@ -511,6 +511,7 @@ const en = {
     },
     errors: {
       weak_password: "Passwords need at least 8 characters (not only digits).",
+      common_password: "That password is very common: it would be one of the first anyone tried. Choose another.",
       invalid_token: "This link expired, was already used, or a newer one was sent. Ask for a new one.",
       rate_limited: "Too many tries. Wait a while and try again.",
       unavailable: "The game server can't do this right now. Try again in a moment.",

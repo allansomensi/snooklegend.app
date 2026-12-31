@@ -4,7 +4,7 @@ const pt: Dict = {
   meta: {
     title: "Snook Legend: jogo de sinuca online grátis para PC (bola 8)",
     description:
-      "Jogo de sinuca bola 8 em 3D grátis para PC: sinuca online com ranking, torneios e duplas, 15 adversários de computador, regra brasileira e oficial. Windows, Mac e Linux.",
+      "Jogo de sinuca bola 8 em 3D grátis para PC e Android: sinuca online com ranking, torneios e duplas, 15 adversários de computador, regra brasileira e oficial.",
     ogAlt: "Snook Legend: uma mesa de sinuca num salão à meia-luz",
     keywords: [
       "Snook Legend",
@@ -35,7 +35,7 @@ const pt: Dict = {
   },
   hero: {
     badge: "Novidade: doze ligas para subir",
-    eyebrow: "Jogo de sinuca online grátis para PC",
+    eyebrow: "Jogo de sinuca online grátis para PC e Android",
     titleA: "Sinuca como ela",
     titleB: "é jogada de verdade.",
     sub: "Snook Legend é um jogo de sinuca de bola 8 em 3D, com física de verdade, um salão online cheio de gente, quinze adversários de computador com personalidade própria e duas regras. Grátis, leve e rápido.",
@@ -87,7 +87,7 @@ const pt: Dict = {
       },
       daily: {
         title: "Todo dia tem algo novo",
-        text: "O desafio diário traz a mesma posição para todos, com ranking do dia. 24 treinos com até três estrelas cada.",
+        text: "O desafio diário traz a mesma posição para todos, com ranking do dia. 30 treinos com até três estrelas cada.",
       },
       style: {
         title: "Do seu jeito",
@@ -201,7 +201,7 @@ const pt: Dict = {
       "Seu perfil e o caminho das ligas",
       "Partidas online valendo ranking, com o chat à mão",
       "Quinze adversários, cada um com seu estilo",
-      "24 treinos com até três estrelas cada",
+      "30 treinos com até três estrelas cada",
       "O menu principal",
       "64 fotos de perfil para escolher",
       "As duas regras, sempre à mão",
@@ -275,12 +275,12 @@ const pt: Dict = {
     },
   },
   downloadPage: {
-    title: "Baixar jogo de sinuca grátis para PC",
+    title: "Baixar jogo de sinuca grátis para PC e Android",
     shortTitle: "Baixar",
     description: "Baixe o Snook Legend, o jogo de sinuca bola 8 em 3D grátis: instalador para Windows, Microsoft Store, ou macOS e Linux com um comando. Cerca de 20 MB, código aberto.",
     kicker: "Download grátis",
     heading: "Baixe o Snook Legend grátis",
-    sub: "O jogo completo, grátis: partidas online valendo ranking, torneios, duplas, quinze adversários de computador, o desafio diário e 24 treinos. Cerca de 20 MB para Windows, macOS e Linux, e ele se atualiza sozinho.",
+    sub: "O jogo completo, grátis: partidas online valendo ranking, torneios, duplas, quinze adversários de computador, o desafio diário e 30 treinos. Cerca de 20 MB para Windows, macOS e Linux, e ele se atualiza sozinho; no Android, pelo Google Play.",
     faqTitle: "Instalar, atualizar e desinstalar",
     nextTitle: "Antes da primeira partida",
     next: {
@@ -514,6 +514,7 @@ const pt: Dict = {
     },
     errors: {
       weak_password: "A senha precisa ter pelo menos 8 caracteres (não só números).",
+      common_password: "Essa senha é muito comum: seria uma das primeiras que alguém tentaria. Escolha outra.",
       invalid_token: "Este link expirou, já foi usado, ou um mais novo foi enviado. Peça um novo.",
       rate_limited: "Tentativas demais. Espere um pouco e tente de novo.",
       unavailable: "O servidor do jogo não consegue fazer isso agora. Tente de novo em instantes.",

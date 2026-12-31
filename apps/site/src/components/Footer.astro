@@ -77,7 +77,7 @@ const year = new Date().getUTCFullYear();
         }
       </div>
       <!-- The official profiles: `rel="me"` tells them (and search engines) that this site is the game's own. -->
-      <ul class="mt-5 flex items-center gap-1.5" aria-label={t.footer.follow}>
+      <ul class="mt-5 flex flex-wrap items-center gap-1.5" aria-label={t.footer.follow}>
         {
           socialProfiles().map((p) => {
             const label = fmt(t.footer.on, { network: p.name });

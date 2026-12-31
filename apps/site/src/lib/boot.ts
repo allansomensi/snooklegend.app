@@ -5,7 +5,10 @@
 // Content Security Policy allows it by its hash (astro.config.ts).
 
 export const BOOT_SCRIPT =
-  "(function(){document.documentElement.classList.add('js');" +
+  "(function(){var d=document.documentElement;d.classList.add('js');" +
+  // The sections to come in show anyway if the script that brings them in
+  // never arrives (a dropped connection on a phone).
+  "setTimeout(function(){if(!d.dataset.reveal)d.classList.remove('js')},5000);" +
   "if(location.pathname==='/'){var s=null;try{s=localStorage.getItem('sl-lang')}catch(e){}" +
   "if(!s){var l=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();" +
   "if(l.indexOf('pt')===0)s='pt';else if(l.indexOf('es')===0)s='es';}" +
