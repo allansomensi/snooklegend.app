@@ -72,7 +72,7 @@ const en = {
       },
       online: {
         title: "A lounge full of players",
-        text: "Chat, Play now pairs you with someone at your level, invitations, open tables (public or with a password), friends, private messages and watching their games live.",
+        text: "Chat, Play now pairs you with someone at your level (and the AI plays you while it looks), invitations, open tables (public or with a password), friends, private messages and watching their games live.",
       },
       tournaments: {
         title: "Tournaments and daily games",
@@ -80,7 +80,7 @@ const en = {
       },
       opponents: {
         title: "Fifteen opponents, fifteen styles",
-        text: "From Leo, who is still learning, to Viktor, the champion. Beat them all on the Tour to earn an exclusive cue.",
+        text: "From Leo, who is still learning, to Viktor, the champion. Beat them all on the Tour to earn an exclusive cue. With an account, these games also earn experience and coins.",
       },
       daily: {
         title: "Something new every day",
@@ -88,7 +88,7 @@ const en = {
       },
       style: {
         title: "Make it yours",
-        text: "Cues that level up as you win with them, cloths, chalk, ball sets and themed halls: a beach bar, an English club, a neon arcade, a skyline penthouse…",
+        text: "Over 140 cues that level up as you win with them, 27 tables and 39 halls: a beach bar, an English club, an aquarium, a space station, Olympus… Plus cloths, chalk and ball sets.",
       },
       anywhere: {
         title: "Runs on almost any PC",

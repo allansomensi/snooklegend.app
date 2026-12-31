@@ -75,7 +75,7 @@ const pt: Dict = {
       },
       online: {
         title: "Um salão cheio de jogadores",
-        text: "Chat, “Jogar agora” encontra alguém do seu nível, convites, mesas abertas (públicas ou com senha), amigos, mensagens privadas e as partidas deles ao vivo.",
+        text: "Chat, “Jogar agora” encontra alguém do seu nível (e a IA joga com você enquanto procura), convites, mesas abertas (públicas ou com senha), amigos, mensagens privadas e as partidas deles ao vivo.",
       },
       tournaments: {
         title: "Torneios e partidas diárias",
@@ -83,7 +83,7 @@ const pt: Dict = {
       },
       opponents: {
         title: "Quinze adversários, quinze estilos",
-        text: "Do Leo, que ainda está aprendendo, ao Viktor, o campeão. Vença todos no Circuito e ganhe um taco exclusivo.",
+        text: "Do Leo, que ainda está aprendendo, ao Viktor, o campeão. Vença todos no Circuito e ganhe um taco exclusivo. Com uma conta, essas partidas também dão experiência e moedas.",
       },
       daily: {
         title: "Todo dia tem algo novo",
@@ -91,7 +91,7 @@ const pt: Dict = {
       },
       style: {
         title: "Do seu jeito",
-        text: "Tacos que sobem de nível com as suas vitórias, panos, giz, jogos de bolas e salões temáticos: um bar de praia, um clube inglês, um fliperama neon, uma cobertura com vista…",
+        text: "Mais de 140 tacos, que sobem de nível com as suas vitórias, 27 mesas e 39 salões: um bar de praia, um clube inglês, um aquário, uma estação espacial, o Olimpo… E panos, giz e jogos de bolas.",
       },
       anywhere: {
         title: "Roda em quase qualquer PC",
