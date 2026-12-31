@@ -18,20 +18,20 @@ export type ReleaseInfo = {
 
 /** What the site shows when GitHub can't be reached while building. */
 export const FALLBACK_RELEASE: ReleaseInfo = {
-  version: "0.10.2",
-  tag: "v0.10.2",
-  date: "2026-11-22T23:08:49Z",
-  url: `https://github.com/${REPO}/releases/tag/v0.10.2`,
+  version: "0.15.0",
+  tag: "v0.15.0",
+  date: "2026-12-31T17:52:12Z",
+  url: `https://github.com/${REPO}/releases/tag/v0.15.0`,
   assets: {
-    [ASSETS.winMsi]: { size: 17915904 },
-    [ASSETS.winZip]: { size: 17508998 },
-    [ASSETS.macArm]: { size: 11592176 },
-    [ASSETS.macIntel]: { size: 12208840 },
-    [ASSETS.linuxX64]: { size: 12347928 },
-    [ASSETS.linuxArm]: { size: 11669428 },
+    [ASSETS.winMsi]: { size: 27832320 },
+    [ASSETS.winZip]: { size: 27681363 },
+    [ASSETS.macArm]: { size: 17763188 },
+    [ASSETS.macIntel]: { size: 19194296 },
+    [ASSETS.linuxX64]: { size: 19341760 },
+    [ASSETS.linuxArm]: { size: 18086804 },
     [ASSETS.installSh]: { size: 60576 },
     [ASSETS.installPs1]: { size: 22672 },
-    [ASSETS.source]: { size: 38592904 },
+    [ASSETS.source]: { size: 52277686 },
   },
 };
 

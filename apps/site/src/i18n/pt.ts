@@ -57,7 +57,7 @@ const pt: Dict = {
     { value: "12", label: "ligas para subir" },
     { value: "74", label: "conquistas" },
     { value: "27", label: "idiomas" },
-    { value: "~20 MB", label: "um download pequeno" },
+    { value: "~30 MB", label: "um download pequeno" },
   ],
   features: {
     presets: ["Baixo", "Médio", "Alto", "Ultra"],
@@ -211,7 +211,7 @@ const pt: Dict = {
   download: {
     kicker: "Baixar",
     title: "Instale em menos de um minuto.",
-    sub: "Grátis, cerca de 20 MB, para Windows, macOS e Linux. Depois disso, o jogo se atualiza sozinho. No celular, está no Google Play.",
+    sub: "Grátis, cerca de 30 MB, para Windows, macOS e Linux. Depois disso, o jogo se atualiza sozinho. No celular, está no Google Play.",
     android: {
       title: "No Android",
       text: "O mesmo jogo no celular e no tablet, com a mesma conta e o mesmo ranking do computador. Android 8.0 ou mais novo.",
@@ -277,10 +277,10 @@ const pt: Dict = {
   downloadPage: {
     title: "Baixar jogo de sinuca grátis para PC e Android",
     shortTitle: "Baixar",
-    description: "Baixe o Snook Legend, o jogo de sinuca bola 8 em 3D grátis: instalador para Windows, Microsoft Store, ou macOS e Linux com um comando. Cerca de 20 MB, código aberto.",
+    description: "Baixe o Snook Legend, o jogo de sinuca bola 8 em 3D grátis: instalador para Windows, Microsoft Store, ou macOS e Linux com um comando. Cerca de 30 MB, código aberto.",
     kicker: "Download grátis",
     heading: "Baixe o Snook Legend grátis",
-    sub: "O jogo completo, grátis: partidas online valendo ranking, torneios, duplas, quinze adversários de computador, o desafio diário e 30 treinos. Cerca de 20 MB para Windows, macOS e Linux, e ele se atualiza sozinho; no Android, pelo Google Play.",
+    sub: "O jogo completo, grátis: partidas online valendo ranking, torneios, duplas, quinze adversários de computador, o desafio diário e 30 treinos. Cerca de 30 MB para Windows, macOS e Linux, e ele se atualiza sozinho; no Android, pelo Google Play.",
     faqTitle: "Instalar, atualizar e desinstalar",
     nextTitle: "Antes da primeira partida",
     next: {
@@ -326,7 +326,7 @@ const pt: Dict = {
       { label: "macOS", value: "macOS 11 Big Sur ou mais novo, Apple Silicon ou Intel" },
       { label: "Linux", value: "x64 ou ARM64, glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36…)" },
       { label: "Vídeo", value: "OpenGL 2.1 ou GLES 2: praticamente qualquer placa, até as integradas antigas" },
-      { label: "Disco", value: "Cerca de 25 MB" },
+      { label: "Disco", value: "Cerca de 65 MB" },
       { label: "Internet", value: "Só para jogar online" },
     ],
   },

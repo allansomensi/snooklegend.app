@@ -56,7 +56,7 @@ const es: Dict = {
     { value: "12", label: "ligas para subir" },
     { value: "74", label: "logros" },
     { value: "27", label: "idiomas" },
-    { value: "~20 MB", label: "una descarga pequeña" },
+    { value: "~30 MB", label: "una descarga pequeña" },
   ],
   features: {
     presets: ["Bajo", "Medio", "Alto", "Ultra"],
@@ -210,7 +210,7 @@ const es: Dict = {
   download: {
     kicker: "Descargar",
     title: "Instálalo en menos de un minuto.",
-    sub: "Gratis, unos 20 MB, para Windows, macOS y Linux. Después, el juego se actualiza solo. En el móvil, está en Google Play.",
+    sub: "Gratis, unos 30 MB, para Windows, macOS y Linux. Después, el juego se actualiza solo. En el móvil, está en Google Play.",
     android: {
       title: "En Android",
       text: "El mismo juego en el móvil y la tablet, con la misma cuenta y el mismo ranking que en la computadora. Android 8.0 o más nuevo.",
@@ -276,10 +276,10 @@ const es: Dict = {
   downloadPage: {
     title: "Descargar juego de billar gratis para PC y Android",
     shortTitle: "Descargar",
-    description: "Descarga Snook Legend, el juego de pool bola 8 en 3D gratis: el instalador para Windows, la Microsoft Store, o macOS y Linux con un comando. Unos 20 MB, código abierto.",
+    description: "Descarga Snook Legend, el juego de pool bola 8 en 3D gratis: el instalador para Windows, la Microsoft Store, o macOS y Linux con un comando. Unos 30 MB, código abierto.",
     kicker: "Descarga gratis",
     heading: "Descarga Snook Legend gratis",
-    sub: "El juego completo, gratis: partidas en línea con ranking, torneos, dobles, quince rivales de la computadora, el desafío diario y 30 ejercicios. Unos 20 MB para Windows, macOS y Linux, y se actualiza solo; en Android, por Google Play.",
+    sub: "El juego completo, gratis: partidas en línea con ranking, torneos, dobles, quince rivales de la computadora, el desafío diario y 30 ejercicios. Unos 30 MB para Windows, macOS y Linux, y se actualiza solo; en Android, por Google Play.",
     faqTitle: "Instalar, actualizar y desinstalar",
     nextTitle: "Antes de tu primera partida",
     next: {
@@ -325,7 +325,7 @@ const es: Dict = {
       { label: "macOS", value: "macOS 11 Big Sur o más nuevo, Apple Silicon o Intel" },
       { label: "Linux", value: "x64 o ARM64, glibc 2.35 o más nueva (Ubuntu 22.04, Debian 12, Fedora 36…)" },
       { label: "Gráficos", value: "OpenGL 2.1 o GLES 2: prácticamente cualquier tarjeta, incluso las integradas antiguas" },
-      { label: "Disco", value: "Unos 25 MB" },
+      { label: "Disco", value: "Unos 65 MB" },
       { label: "Internet", value: "Solo para jugar en línea" },
     ],
   },

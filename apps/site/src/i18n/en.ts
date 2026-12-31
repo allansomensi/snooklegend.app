@@ -54,7 +54,7 @@ const en = {
     { value: "12", label: "leagues to climb" },
     { value: "74", label: "achievements" },
     { value: "27", label: "languages" },
-    { value: "~20 MB", label: "a single small download" },
+    { value: "~30 MB", label: "a single small download" },
   ],
   features: {
     presets: ["Low", "Medium", "High", "Ultra"],
@@ -208,7 +208,7 @@ const en = {
   download: {
     kicker: "Download",
     title: "Install in under a minute.",
-    sub: "Free, about 20 MB, for Windows, macOS and Linux. The game updates itself after that. On phones, it's on Google Play.",
+    sub: "Free, about 30 MB, for Windows, macOS and Linux. The game updates itself after that. On phones, it's on Google Play.",
     android: {
       title: "On Android",
       text: "The same game on phones and tablets, with the same account and ranking as on your computer. Android 8.0 or newer.",
@@ -274,10 +274,10 @@ const en = {
   downloadPage: {
     title: "Download free 8 ball pool for PC, Mac and Android",
     shortTitle: "Download",
-    description: "Download Snook Legend, the free 3D 8 ball pool game: the Windows installer, the Microsoft Store, or macOS and Linux in one command. About 20 MB, open source.",
+    description: "Download Snook Legend, the free 3D 8 ball pool game: the Windows installer, the Microsoft Store, or macOS and Linux in one command. About 30 MB, open source.",
     kicker: "Free download",
     heading: "Download Snook Legend for free",
-    sub: "The full game, free: online games with a world ranking, tournaments, 2v2 doubles, fifteen computer opponents, the daily challenge and 30 drills. About 20 MB for Windows, macOS and Linux, and it updates itself; on Android, through Google Play.",
+    sub: "The full game, free: online games with a world ranking, tournaments, 2v2 doubles, fifteen computer opponents, the daily challenge and 30 drills. About 30 MB for Windows, macOS and Linux, and it updates itself; on Android, through Google Play.",
     faqTitle: "Installing, updating and uninstalling",
     nextTitle: "Before your first game",
     next: {
@@ -323,7 +323,7 @@ const en = {
       { label: "macOS", value: "macOS 11 Big Sur or newer, Apple Silicon or Intel" },
       { label: "Linux", value: "x64 or ARM64, glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36…)" },
       { label: "Graphics", value: "OpenGL 2.1 or GLES 2: practically any GPU, old integrated ones included" },
-      { label: "Disk", value: "About 25 MB" },
+      { label: "Disk", value: "About 65 MB" },
       { label: "Internet", value: "Only to play online" },
     ],
   },
