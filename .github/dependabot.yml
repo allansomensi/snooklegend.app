@@ -1,0 +1,12 @@
+# The actions the workflow uses are pinned to a commit, so that nobody can
+# change what runs here by moving a tag. Once a month Dependabot proposes the
+# newer ones, all in one pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

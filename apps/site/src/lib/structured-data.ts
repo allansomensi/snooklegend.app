@@ -86,7 +86,7 @@ export function videoGame(locale: Locale, release: ReleaseInfo) {
     gamePlatform: ["PC", "Windows", "macOS", "Linux", "Android"],
     operatingSystem: "Windows 10, Windows 11, macOS 11+, Linux, Android 8.0+",
     playMode: ["SinglePlayer", "MultiPlayer"],
-    storageRequirements: "25 MB",
+    storageRequirements: "65 MB",
     softwareVersion: release.version,
     datePublished: release.date,
     dateModified: release.date,

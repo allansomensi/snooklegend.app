@@ -2,7 +2,7 @@ const en = {
   meta: {
     title: "Snook Legend: Free 8 Ball Pool Game for PC, Mac and Linux",
     description:
-      "Free 3D 8 ball pool game for PC: online billiards with a world ranking, tournaments and 2v2 doubles, 15 computer opponents and real physics. Windows, macOS, Linux, Android.",
+      "Free 3D 8 ball pool game for PC and Android: online billiards with a world ranking, tournaments and 2v2 doubles, 15 computer opponents and real physics. Windows, macOS, Linux.",
     ogAlt: "Snook Legend: a pool table in a dim pool hall",
     keywords: [
       "Snook Legend",
@@ -32,7 +32,7 @@ const en = {
   },
   hero: {
     badge: "New: twelve leagues to climb",
-    eyebrow: "Free 8 ball pool game for PC",
+    eyebrow: "Free 8 ball pool game for PC and Android",
     titleA: "Pool the way",
     titleB: "it's really played.",
     sub: "Snook Legend is a 3D eight-ball pool game with real physics, a lively online lounge, fifteen computer opponents with personalities of their own and two sets of rules. Free, small and fast.",
@@ -54,7 +54,7 @@ const en = {
     { value: "12", label: "leagues to climb" },
     { value: "74", label: "achievements" },
     { value: "27", label: "languages" },
-    { value: "~20 MB", label: "a single small download" },
+    { value: "~30 MB", label: "a single small download" },
   ],
   features: {
     presets: ["Low", "Medium", "High", "Ultra"],
@@ -72,7 +72,7 @@ const en = {
       },
       online: {
         title: "A lounge full of players",
-        text: "Chat, Play now pairs you with someone at your level, invitations, open tables (public or with a password), friends, private messages and watching their games live.",
+        text: "Chat, Play now pairs you with someone at your level (and the AI plays you while it looks), invitations, open tables (public or with a password), friends, private messages and watching their games live.",
       },
       tournaments: {
         title: "Tournaments and daily games",
@@ -80,15 +80,15 @@ const en = {
       },
       opponents: {
         title: "Fifteen opponents, fifteen styles",
-        text: "From Leo, who is still learning, to Viktor, the champion. Beat them all on the Tour to earn an exclusive cue.",
+        text: "From Leo, who is still learning, to Viktor, the champion. Beat them all on the Tour to earn an exclusive cue. With an account, these games also earn experience and coins.",
       },
       daily: {
         title: "Something new every day",
-        text: "The daily challenge gives everyone the same position, with a ranking for the day. 24 drills with up to three stars each.",
+        text: "The daily challenge gives everyone the same position, with a ranking for the day. 30 drills with up to three stars each.",
       },
       style: {
         title: "Make it yours",
-        text: "Cues that level up as you win with them, cloths, chalk, ball sets and themed halls: a beach bar, an English club, a neon arcade, a skyline penthouse…",
+        text: "Over 140 cues that level up as you win with them, 27 tables and 39 halls: a beach bar, an English club, an aquarium, a space station, Olympus… Plus cloths, chalk and ball sets.",
       },
       anywhere: {
         title: "Runs on almost any PC",
@@ -198,7 +198,7 @@ const en = {
       "Your profile and the road of the leagues",
       "Rated games online, with the chat at hand",
       "Fifteen opponents, each with a style",
-      "24 drills with up to three stars each",
+      "30 drills with up to three stars each",
       "The main menu",
       "64 profile pictures to choose from",
       "Both sets of rules, always at hand",
@@ -208,7 +208,7 @@ const en = {
   download: {
     kicker: "Download",
     title: "Install in under a minute.",
-    sub: "Free, about 20 MB, for Windows, macOS and Linux. The game updates itself after that. On phones, it's on Google Play.",
+    sub: "Free, about 30 MB, for Windows, macOS and Linux. The game updates itself after that. On phones, it's on Google Play.",
     android: {
       title: "On Android",
       text: "The same game on phones and tablets, with the same account and ranking as on your computer. Android 8.0 or newer.",
@@ -272,12 +272,12 @@ const en = {
     },
   },
   downloadPage: {
-    title: "Download free 8 ball pool for PC, Mac and Linux",
+    title: "Download free 8 ball pool for PC, Mac and Android",
     shortTitle: "Download",
-    description: "Download Snook Legend, the free 3D 8 ball pool game: the Windows installer, the Microsoft Store, or macOS and Linux in one command. About 20 MB, open source.",
+    description: "Download Snook Legend, the free 3D 8 ball pool game: the Windows installer, the Microsoft Store, or macOS and Linux in one command. About 30 MB, open source.",
     kicker: "Free download",
     heading: "Download Snook Legend for free",
-    sub: "The full game, free: online games with a world ranking, tournaments, 2v2 doubles, fifteen computer opponents, the daily challenge and 24 drills. About 20 MB for Windows, macOS and Linux, and it updates itself.",
+    sub: "The full game, free: online games with a world ranking, tournaments, 2v2 doubles, fifteen computer opponents, the daily challenge and 30 drills. About 30 MB for Windows, macOS and Linux, and it updates itself; on Android, through Google Play.",
     faqTitle: "Installing, updating and uninstalling",
     nextTitle: "Before your first game",
     next: {
@@ -323,7 +323,7 @@ const en = {
       { label: "macOS", value: "macOS 11 Big Sur or newer, Apple Silicon or Intel" },
       { label: "Linux", value: "x64 or ARM64, glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36…)" },
       { label: "Graphics", value: "OpenGL 2.1 or GLES 2: practically any GPU, old integrated ones included" },
-      { label: "Disk", value: "About 25 MB" },
+      { label: "Disk", value: "About 65 MB" },
       { label: "Internet", value: "Only to play online" },
     ],
   },
@@ -511,6 +511,7 @@ const en = {
     },
     errors: {
       weak_password: "Passwords need at least 8 characters (not only digits).",
+      common_password: "That password is very common: it would be one of the first anyone tried. Choose another.",
       invalid_token: "This link expired, was already used, or a newer one was sent. Ask for a new one.",
       rate_limited: "Too many tries. Wait a while and try again.",
       unavailable: "The game server can't do this right now. Try again in a moment.",

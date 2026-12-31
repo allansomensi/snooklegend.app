@@ -4,7 +4,7 @@ const pt: Dict = {
   meta: {
     title: "Snook Legend: jogo de sinuca online grátis para PC (bola 8)",
     description:
-      "Jogo de sinuca bola 8 em 3D grátis para PC: sinuca online com ranking, torneios e duplas, 15 adversários de computador, regra brasileira e oficial. Windows, Mac e Linux.",
+      "Jogo de sinuca bola 8 em 3D grátis para PC e Android: sinuca online com ranking, torneios e duplas, 15 adversários de computador, regra brasileira e oficial.",
     ogAlt: "Snook Legend: uma mesa de sinuca num salão à meia-luz",
     keywords: [
       "Snook Legend",
@@ -35,7 +35,7 @@ const pt: Dict = {
   },
   hero: {
     badge: "Novidade: doze ligas para subir",
-    eyebrow: "Jogo de sinuca online grátis para PC",
+    eyebrow: "Jogo de sinuca online grátis para PC e Android",
     titleA: "Sinuca como ela",
     titleB: "é jogada de verdade.",
     sub: "Snook Legend é um jogo de sinuca de bola 8 em 3D, com física de verdade, um salão online cheio de gente, quinze adversários de computador com personalidade própria e duas regras. Grátis, leve e rápido.",
@@ -57,7 +57,7 @@ const pt: Dict = {
     { value: "12", label: "ligas para subir" },
     { value: "74", label: "conquistas" },
     { value: "27", label: "idiomas" },
-    { value: "~20 MB", label: "um download pequeno" },
+    { value: "~30 MB", label: "um download pequeno" },
   ],
   features: {
     presets: ["Baixo", "Médio", "Alto", "Ultra"],
@@ -75,7 +75,7 @@ const pt: Dict = {
       },
       online: {
         title: "Um salão cheio de jogadores",
-        text: "Chat, “Jogar agora” encontra alguém do seu nível, convites, mesas abertas (públicas ou com senha), amigos, mensagens privadas e as partidas deles ao vivo.",
+        text: "Chat, “Jogar agora” encontra alguém do seu nível (e a IA joga com você enquanto procura), convites, mesas abertas (públicas ou com senha), amigos, mensagens privadas e as partidas deles ao vivo.",
       },
       tournaments: {
         title: "Torneios e partidas diárias",
@@ -83,15 +83,15 @@ const pt: Dict = {
       },
       opponents: {
         title: "Quinze adversários, quinze estilos",
-        text: "Do Leo, que ainda está aprendendo, ao Viktor, o campeão. Vença todos no Circuito e ganhe um taco exclusivo.",
+        text: "Do Leo, que ainda está aprendendo, ao Viktor, o campeão. Vença todos no Circuito e ganhe um taco exclusivo. Com uma conta, essas partidas também dão experiência e moedas.",
       },
       daily: {
         title: "Todo dia tem algo novo",
-        text: "O desafio diário traz a mesma posição para todos, com ranking do dia. 24 treinos com até três estrelas cada.",
+        text: "O desafio diário traz a mesma posição para todos, com ranking do dia. 30 treinos com até três estrelas cada.",
       },
       style: {
         title: "Do seu jeito",
-        text: "Tacos que sobem de nível com as suas vitórias, panos, giz, jogos de bolas e salões temáticos: um bar de praia, um clube inglês, um fliperama neon, uma cobertura com vista…",
+        text: "Mais de 140 tacos, que sobem de nível com as suas vitórias, 27 mesas e 39 salões: um bar de praia, um clube inglês, um aquário, uma estação espacial, o Olimpo… E panos, giz e jogos de bolas.",
       },
       anywhere: {
         title: "Roda em quase qualquer PC",
@@ -201,7 +201,7 @@ const pt: Dict = {
       "Seu perfil e o caminho das ligas",
       "Partidas online valendo ranking, com o chat à mão",
       "Quinze adversários, cada um com seu estilo",
-      "24 treinos com até três estrelas cada",
+      "30 treinos com até três estrelas cada",
       "O menu principal",
       "64 fotos de perfil para escolher",
       "As duas regras, sempre à mão",
@@ -211,7 +211,7 @@ const pt: Dict = {
   download: {
     kicker: "Baixar",
     title: "Instale em menos de um minuto.",
-    sub: "Grátis, cerca de 20 MB, para Windows, macOS e Linux. Depois disso, o jogo se atualiza sozinho. No celular, está no Google Play.",
+    sub: "Grátis, cerca de 30 MB, para Windows, macOS e Linux. Depois disso, o jogo se atualiza sozinho. No celular, está no Google Play.",
     android: {
       title: "No Android",
       text: "O mesmo jogo no celular e no tablet, com a mesma conta e o mesmo ranking do computador. Android 8.0 ou mais novo.",
@@ -275,12 +275,12 @@ const pt: Dict = {
     },
   },
   downloadPage: {
-    title: "Baixar jogo de sinuca grátis para PC",
+    title: "Baixar jogo de sinuca grátis para PC e Android",
     shortTitle: "Baixar",
-    description: "Baixe o Snook Legend, o jogo de sinuca bola 8 em 3D grátis: instalador para Windows, Microsoft Store, ou macOS e Linux com um comando. Cerca de 20 MB, código aberto.",
+    description: "Baixe o Snook Legend, o jogo de sinuca bola 8 em 3D grátis: instalador para Windows, Microsoft Store, ou macOS e Linux com um comando. Cerca de 30 MB, código aberto.",
     kicker: "Download grátis",
     heading: "Baixe o Snook Legend grátis",
-    sub: "O jogo completo, grátis: partidas online valendo ranking, torneios, duplas, quinze adversários de computador, o desafio diário e 24 treinos. Cerca de 20 MB para Windows, macOS e Linux, e ele se atualiza sozinho.",
+    sub: "O jogo completo, grátis: partidas online valendo ranking, torneios, duplas, quinze adversários de computador, o desafio diário e 30 treinos. Cerca de 30 MB para Windows, macOS e Linux, e ele se atualiza sozinho; no Android, pelo Google Play.",
     faqTitle: "Instalar, atualizar e desinstalar",
     nextTitle: "Antes da primeira partida",
     next: {
@@ -326,7 +326,7 @@ const pt: Dict = {
       { label: "macOS", value: "macOS 11 Big Sur ou mais novo, Apple Silicon ou Intel" },
       { label: "Linux", value: "x64 ou ARM64, glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36…)" },
       { label: "Vídeo", value: "OpenGL 2.1 ou GLES 2: praticamente qualquer placa, até as integradas antigas" },
-      { label: "Disco", value: "Cerca de 25 MB" },
+      { label: "Disco", value: "Cerca de 65 MB" },
       { label: "Internet", value: "Só para jogar online" },
     ],
   },
@@ -514,6 +514,7 @@ const pt: Dict = {
     },
     errors: {
       weak_password: "A senha precisa ter pelo menos 8 caracteres (não só números).",
+      common_password: "Essa senha é muito comum: seria uma das primeiras que alguém tentaria. Escolha outra.",
       invalid_token: "Este link expirou, já foi usado, ou um mais novo foi enviado. Peça um novo.",
       rate_limited: "Tentativas demais. Espere um pouco e tente de novo.",
       unavailable: "O servidor do jogo não consegue fazer isso agora. Tente de novo em instantes.",

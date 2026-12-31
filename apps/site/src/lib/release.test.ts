@@ -61,8 +61,8 @@ describe("the latest release", () => {
     expect(formatSize(undefined, "en")).toBe("");
     const view = releaseView(FALLBACK_RELEASE, "pt-BR");
     expect(view.version).toBe(FALLBACK_RELEASE.version);
-    expect(view.released).toBe("22 de novembro de 2026");
-    expect(view.sizes.winMsi).toBe("17,1 MB");
+    expect(view.released).toBe("31 de dezembro de 2026");
+    expect(view.sizes.winMsi).toBe("26,5 MB");
     expect(view.sha256).toEqual({});
   });
 });

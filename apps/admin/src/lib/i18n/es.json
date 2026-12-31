@@ -1384,7 +1384,7 @@
  "Range": "Periodo",
  "Ranking": "Clasificación",
  "Rare": "Raro",
- "Rare items to the highest bid · a bid in the last {n} adds as much to the end": "Artículos raros a la puja más alta · una puja en el último {n} suma lo mismo al final",
+ "Rare items to the highest bid · a bid in the last {n} adds as much to the end": "Artículos raros a la puja más alta · una puja a menos de {n} del final lo retrasa el mismo tiempo",
  "Rarity": "Rareza",
  "Rate": "Porcentaje",
  "Rated": "Con rating",
