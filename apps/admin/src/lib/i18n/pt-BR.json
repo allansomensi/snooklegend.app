@@ -1384,7 +1384,7 @@
  "Range": "Período",
  "Ranking": "Ranking",
  "Rare": "Raro",
- "Rare items to the highest bid · a bid in the last {n} adds as much to the end": "Itens raros pelo maior lance · um lance no último {n} soma o mesmo ao fim",
+ "Rare items to the highest bid · a bid in the last {n} adds as much to the end": "Itens raros pelo maior lance · um lance a menos de {n} do fim adia o encerramento pelo mesmo tempo",
  "Rarity": "Raridade",
  "Rate": "Acerto",
  "Rated": "Valendo rating",
